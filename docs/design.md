@@ -130,7 +130,7 @@
    - 第 3 级：以上都没有时，展示类似「不背单词」的纯文本语境框——把当前词在例句里高亮放大。
 
 3. **发音回退（`src/audio.js`）**
-   调用 `speak(text, audioUrl, rate)`：有 `audioUrl` 先播音频文件，播放报错或无链接时直接调用浏览器原生 `speechSynthesis`（`lang = 'ja-JP'`）。
+   调用 `speak(text, { audioUrl = '', rate = 1.0 } = {})`：有 `audioUrl` 先播音频文件，播放报错或无链接时直接调用浏览器原生 `speechSynthesis`（`lang = 'ja-JP'`）。
 
 ## 5. 目录结构
 

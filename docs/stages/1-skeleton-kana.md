@@ -12,7 +12,7 @@
 | `README.md` | 不超过 25 行：这是什么、怎么在本地起网页（`python3 -m http.server 8000`）、怎么跑自检 |
 | `index.html` | 网页唯一入口：顶栏标题 + 五个导航按钮（`学习`、`词书`、`语法`、`五十音`、`设置`）+ 主内容容器 `<main id="app-main">` |
 | `style.css` | 清爽日系留白卡片风：柔和浅色底、圆角白卡片、大号清晰日文字体栈（`"Hiragino Sans", "Noto Sans JP", sans-serif`）；电脑宽屏居中（最大宽 `760px`），手机窄屏底部或紧凑顶栏自适应 |
-| `src/store.js` | `loadSave(storage)`：读 `jp_study_save_v1`，缺省字段自动用 `docs/design.md` 里的默认值补齐；`saveSave(data, storage)`：更新 `updatedAt` 并写回；`exportJson(data)` / `parseImportJson(text)`：校验顶层结构后返回存档对象（方便 Node 自检注入内存 `storage` 测试，浏览器默认用 `window.localStorage`） |
+| `src/store.js` | `loadSave(storage)`：读 `jp_study_save_v1`，缺省字段自动用 `docs/design.md` 里的默认值补齐；`saveSave(data, storage)`：更新 `updatedAt` 并写回；`exportJson(data)` 返回格式化 JSON 字符串，`parseImportJson(text)` 校验顶层结构后返回存档对象（方便 Node 自检注入内存 `storage` 测试，浏览器默认用 `window.localStorage`） |
 | `src/audio.js` | `speak(text, { audioUrl = '', rate = 1.0 } = {})`：有 `audioUrl` 先用 `Audio` 播，失败或为空时调 `speechSynthesis`（`lang = 'ja-JP'`，先 `cancel()` 防叠音）；环境不支持时静默返回不报错 |
 | `data/kana.json` | 完整五十音数据：清音（46 个，含拨音 `ん`）、浊音与半浊音（25 个）、拗音（33 个：清拗音 21 + 浊/半浊拗音 12，不含罕用的 `ぢゃ` 行）。每项含 `{ romaji, hira, kata, row, col, type, origin }`，其中 `col` 为 `0~4` 列号方便对齐，`origin` 写简短汉字字源提示（如 `"あ←安，ア←阿"`） |
 | `src/pages/kana.js` | `renderKanaPage(container, { settings, speak })`：渲染交互式五十音随身对照表 |
