@@ -1,0 +1,789 @@
+[
+  {
+    "id": "biaori1_01_01",
+    "deckId": "biaori-1",
+    "lesson": 1,
+    "kanji": "学生",
+    "kana": "がくせい",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "学生",
+    "originHint": "",
+    "mnemonic": "想象学生刚戴上毕业帽。",
+    "emoji": "🎓",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "この店は学生に人気です。",
+        "kana": "このみせはがくせいににんきです。",
+        "cn": "这家店很受学生欢迎。",
+        "source": "自编例句",
+        "grammarIds": []
+      },
+      {
+        "jp": "学生のうちに外国で暮らしたいです。",
+        "kana": "がくせいのうちにがいこくでくらしたいです。",
+        "cn": "我想趁学生时代去国外生活。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_01_02",
+    "deckId": "biaori-1",
+    "lesson": 1,
+    "kanji": "先生",
+    "kana": "せんせい",
+    "pitch": "③",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "老师",
+    "originHint": "",
+    "mnemonic": "站在黑板前的那位就是先生。",
+    "emoji": "🧑‍🏫",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "先生に質問があります。",
+        "kana": "せんせいにしつもんがあります。",
+        "cn": "我有个问题想问老师。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_01_03",
+    "deckId": "biaori-1",
+    "lesson": 1,
+    "kanji": "留学生",
+    "kana": "りゅうがくせい",
+    "pitch": "③",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "留学生",
+    "originHint": "",
+    "mnemonic": "带着行李到国外上学。",
+    "emoji": "🧳",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "隣の部屋に留学生が住んでいます。",
+        "kana": "となりのへやにりゅうがくせいがすんでいます。",
+        "cn": "隔壁住着一名留学生。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_01_04",
+    "deckId": "biaori-1",
+    "lesson": 1,
+    "kanji": "教授",
+    "kana": "きょうじゅ",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "教授",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "午後は教授の研究室に行きます。",
+        "kana": "ごごはきょうじゅのけんきゅうしつにいきます。",
+        "cn": "下午去教授的研究室。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_01_05",
+    "deckId": "biaori-1",
+    "lesson": 1,
+    "kanji": "店員",
+    "kana": "てんいん",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "店员",
+    "originHint": "",
+    "mnemonic": "在店里工作的人。",
+    "emoji": "🏪",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "店員に靴のサイズを伝えました。",
+        "kana": "てんいんにくつのさいずをつたえました。",
+        "cn": "我把鞋码告诉了店员。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_01_06",
+    "deckId": "biaori-1",
+    "lesson": 1,
+    "kanji": "会社員",
+    "kana": "かいしゃいん",
+    "pitch": "③",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "公司职员",
+    "originHint": "",
+    "mnemonic": "会社里的成员，就是公司职员。",
+    "emoji": "💼",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "姉は東京で働く会社員です。",
+        "kana": "あねはとうきょうではたらくかいしゃいんです。",
+        "cn": "姐姐是在东京工作的公司职员。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_01_07",
+    "deckId": "biaori-1",
+    "lesson": 1,
+    "kanji": "大学",
+    "kana": "だいがく",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "大学",
+    "originHint": "",
+    "mnemonic": "从校园大门走进大学。",
+    "emoji": "🏫",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "大学まで自転車で通っています。",
+        "kana": "だいがくまでじてんしゃでかよっています。",
+        "cn": "我骑自行车上大学。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_01_08",
+    "deckId": "biaori-1",
+    "lesson": 1,
+    "kanji": "父",
+    "kana": "ちち",
+    "pitch": "②",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "自己的父亲",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "父は毎朝コーヒーを飲みます。",
+        "kana": "ちちはまいあさこーひーをのみます。",
+        "cn": "爸爸每天早晨喝咖啡。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_01_09",
+    "deckId": "biaori-1",
+    "lesson": 1,
+    "kanji": "中国人",
+    "kana": "ちゅうごくじん",
+    "pitch": "④",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "中国人",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "クラスには中国人が三人います。",
+        "kana": "くらすにはちゅうごくじんがさんにんいます。",
+        "cn": "班里有三名中国人。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_01_10",
+    "deckId": "biaori-1",
+    "lesson": 1,
+    "kanji": "日本人",
+    "kana": "にほんじん",
+    "pitch": "④",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "日本人",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "日本人の友達にこの本を借りました。",
+        "kana": "にほんじんのともだちにこのほんをかりました。",
+        "cn": "我向日本朋友借了这本书。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_02_01",
+    "deckId": "biaori-1",
+    "lesson": 2,
+    "kanji": "本",
+    "kana": "ほん",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "书",
+    "originHint": "",
+    "mnemonic": "翻开一本书，记住「ほん」。",
+    "emoji": "📖",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "この本を貸してくれますか。",
+        "kana": "このほんをかしてくれますか。",
+        "cn": "可以把这本书借给我吗？",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_02_02",
+    "deckId": "biaori-1",
+    "lesson": 2,
+    "kanji": "鉛筆",
+    "kana": "えんぴつ",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "铅笔",
+    "originHint": "",
+    "mnemonic": "铅笔尖断了，就得削一削。",
+    "emoji": "✏️",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "鉛筆で名前を書いてください。",
+        "kana": "えんぴつでなまえをかいてください。",
+        "cn": "请用铅笔写名字。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_02_03",
+    "deckId": "biaori-1",
+    "lesson": 2,
+    "kanji": "傘",
+    "kana": "かさ",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "雨伞",
+    "originHint": "",
+    "mnemonic": "看「傘」字里撑起的伞面。",
+    "emoji": "☂️",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "駅に傘を忘れました。",
+        "kana": "えきにかさをわすれました。",
+        "cn": "我把伞忘在车站了。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_02_04",
+    "deckId": "biaori-1",
+    "lesson": 2,
+    "kanji": "靴",
+    "kana": "くつ",
+    "pitch": "②",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "鞋",
+    "originHint": "",
+    "mnemonic": "进门时把鞋脱在玄关。",
+    "emoji": "👟",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "新しい靴で散歩に行きます。",
+        "kana": "あたらしいくつでさんぽにいきます。",
+        "cn": "我穿着新鞋去散步。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_02_05",
+    "deckId": "biaori-1",
+    "lesson": 2,
+    "kanji": "新聞",
+    "kana": "しんぶん",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "报纸",
+    "originHint": "日语「新聞」指报纸。",
+    "mnemonic": "打开一份报纸读新闻。",
+    "emoji": "📰",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "朝ご飯の前に新聞を読みます。",
+        "kana": "あさごはんのまえにしんぶんをよみます。",
+        "cn": "我在早饭前读报。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_02_06",
+    "deckId": "biaori-1",
+    "lesson": 2,
+    "kanji": "辞書",
+    "kana": "じしょ",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "词典",
+    "originHint": "",
+    "mnemonic": "遇到生词就翻辞書。",
+    "emoji": "📚",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "辞書で漢字の読み方を調べます。",
+        "kana": "じしょでかんじのよみかたをしらべます。",
+        "cn": "我用词典查汉字的读音。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_02_07",
+    "deckId": "biaori-1",
+    "lesson": 2,
+    "kanji": "カメラ",
+    "kana": "かめら",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "照相机",
+    "originHint": "源自英语 camera。",
+    "mnemonic": "按下快门就是一张照片。",
+    "emoji": "📷",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "旅行にカメラを持っていきます。",
+        "kana": "りょこうにかめらをもっていきます。",
+        "cn": "我旅行时会带上相机。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_02_08",
+    "deckId": "biaori-1",
+    "lesson": 2,
+    "kanji": "テレビ",
+    "kana": "てれび",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "电视机",
+    "originHint": "来自英语 television 的简称。",
+    "mnemonic": "用遥控器打开电视。",
+    "emoji": "📺",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "テレビの音を少し下げてください。",
+        "kana": "てれびのおとをすこしさげてください。",
+        "cn": "请把电视音量调小一点。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_02_09",
+    "deckId": "biaori-1",
+    "lesson": 2,
+    "kanji": "机",
+    "kana": "つくえ",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "书桌",
+    "originHint": "日语「机」指桌子。",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "机の上に鍵があります。",
+        "kana": "つくえのうえにかぎがあります。",
+        "cn": "钥匙在书桌上。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_02_10",
+    "deckId": "biaori-1",
+    "lesson": 2,
+    "kanji": "かばん",
+    "kana": "かばん",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "包",
+    "originHint": "",
+    "mnemonic": "出门前把钥匙放进包里。",
+    "emoji": "👜",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "かばんの中を見てください。",
+        "kana": "かばんのなかをみてください。",
+        "cn": "请看看包里面。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_02_11",
+    "deckId": "biaori-1",
+    "lesson": 2,
+    "kanji": "時計",
+    "kana": "とけい",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "钟表",
+    "originHint": "",
+    "mnemonic": "抬腕看表，确认时间。",
+    "emoji": "⌚",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "この時計は五分進んでいます。",
+        "kana": "このとけいはごふんすすんでいます。",
+        "cn": "这块表快了五分钟。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_02_12",
+    "deckId": "biaori-1",
+    "lesson": 2,
+    "kanji": "写真",
+    "kana": "しゃしん",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "照片",
+    "originHint": "",
+    "mnemonic": "快门把眼前一瞬留在照片里。",
+    "emoji": "📸",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "桜の写真を友達に送りました。",
+        "kana": "さくらのしゃしんをともだちにおくりました。",
+        "cn": "我把樱花的照片发给了朋友。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_05_01",
+    "deckId": "biaori-1",
+    "lesson": 5,
+    "kanji": "始まる",
+    "kana": "はじまる",
+    "pitch": "⓪",
+    "pos": "动1",
+    "transitivity": "auto",
+    "pairWordId": "biaori1_17_01",
+    "meaningCn": "开始（事情开始）",
+    "originHint": "",
+    "mnemonic": "钟声一响，课就开始了。",
+    "emoji": "🔔",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "授業が始まる前に席に着きます。",
+        "kana": "じゅぎょうがはじまるまえにせきにつきます。",
+        "cn": "我在上课前坐到座位上。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_05_02",
+    "deckId": "biaori-1",
+    "lesson": 5,
+    "kanji": "勉強する",
+    "kana": "べんきょうする",
+    "pitch": "⓪",
+    "pos": "动3",
+    "transitivity": "trans",
+    "pairWordId": "",
+    "meaningCn": "学习",
+    "originHint": "日语「勉強」常指学习。",
+    "mnemonic": "「勉強」后面接する，就成了动词。",
+    "emoji": "📚",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "毎朝、日本語を勉強する時間を作っています。",
+        "kana": "まいあさ、にほんごをべんきょうするじかんをつくっています。",
+        "cn": "我每天早上都抽时间学日语。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_07_01",
+    "deckId": "biaori-1",
+    "lesson": 7,
+    "kanji": "手紙",
+    "kana": "てがみ",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "书信",
+    "originHint": "日语「手紙」指书信，中文的卫生纸叫トイレットペーパー。",
+    "mnemonic": "想象手里拿着一封信。",
+    "emoji": "✉️",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "祖母から手紙が届きました。",
+        "kana": "そぼからてがみがとどきました。",
+        "cn": "祖母的来信到了。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_07_02",
+    "deckId": "biaori-1",
+    "lesson": 7,
+    "kanji": "読む",
+    "kana": "よむ",
+    "pitch": "①",
+    "pos": "动1",
+    "transitivity": "trans",
+    "pairWordId": "",
+    "meaningCn": "读",
+    "originHint": "",
+    "mnemonic": "目光跟着书上的字走。",
+    "emoji": "📖",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "寝る前に本を読むのが好きです。",
+        "kana": "ねるまえにほんをよむのがすきです。",
+        "cn": "我喜欢睡前读书。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_09_01",
+    "deckId": "biaori-1",
+    "lesson": 9,
+    "kanji": "楽しい",
+    "kana": "たのしい",
+    "pitch": "③",
+    "pos": "形1",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "愉快的",
+    "originHint": "",
+    "mnemonic": "和朋友度过的快乐时光。",
+    "emoji": "🎈",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "みんなで料理をするのは楽しいです。",
+        "kana": "みんなでりょうりをするのはたのしいです。",
+        "cn": "大家一起做饭很开心。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_17_01",
+    "deckId": "biaori-1",
+    "lesson": 17,
+    "kanji": "始める",
+    "kana": "はじめる",
+    "pitch": "⓪",
+    "pos": "动2",
+    "transitivity": "trans",
+    "pairWordId": "biaori1_05_01",
+    "meaningCn": "着手开始做",
+    "originHint": "",
+    "mnemonic": "按下播放键，由你开始。",
+    "emoji": "▶️",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "そろそろ練習を始める時間です。",
+        "kana": "そろそろれんしゅうをはじめるじかんです。",
+        "cn": "差不多该开始练习了。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_23_01",
+    "deckId": "biaori-1",
+    "lesson": 23,
+    "kanji": "決まる",
+    "kana": "きまる",
+    "pitch": "⓪",
+    "pos": "动1",
+    "transitivity": "auto",
+    "pairWordId": "biaori1_24_01",
+    "meaningCn": "定下来",
+    "originHint": "",
+    "mnemonic": "等日程定下来，就能订票了。",
+    "emoji": "📅",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "旅行の日が決まるまで待ちます。",
+        "kana": "りょこうのひがきまるまでまちます。",
+        "cn": "我等旅行日期定下来。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori1_24_01",
+    "deckId": "biaori-1",
+    "lesson": 24,
+    "kanji": "決める",
+    "kana": "きめる",
+    "pitch": "⓪",
+    "pos": "动2",
+    "transitivity": "trans",
+    "pairWordId": "biaori1_23_01",
+    "meaningCn": "决定（作出选择）",
+    "originHint": "",
+    "mnemonic": "亲手勾选一个方案。",
+    "emoji": "☑️",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "集合場所を決めるのは私です。",
+        "kana": "しゅうごうばしょをきめるのはわたしです。",
+        "cn": "集合地点由我来定。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  }
+]

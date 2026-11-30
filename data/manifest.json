@@ -1,0 +1,16 @@
+[
+  {
+    "id": "biaori-1",
+    "title": "新版标准日本语·初级上",
+    "category": "教材",
+    "file": "data/decks/biaori-1.json",
+    "wordCount": 30
+  },
+  {
+    "id": "acg-core",
+    "title": "ACG 二次元高频词",
+    "category": "兴趣",
+    "file": "data/decks/acg-core.json",
+    "wordCount": 15
+  }
+]

@@ -1,0 +1,392 @@
+[
+  {
+    "id": "acgcore_01_01",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "約束",
+    "kana": "やくそく",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "约定",
+    "originHint": "",
+    "mnemonic": "拉钩记住约定。",
+    "emoji": "🤝",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "あの橋で会う約束、覚えてる？",
+        "kana": "あのはしであうやくそく、おぼえてる？",
+        "cn": "还记得在那座桥见面的约定吗？",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_02",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "絆",
+    "kana": "きずな",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "羁绊",
+    "originHint": "",
+    "mnemonic": "把两个人系在一起的绳结。",
+    "emoji": "🪢",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "離れても、私たちの絆は消えない。",
+        "kana": "はなれても、わたしたちのきずなはきえない。",
+        "cn": "即使分开，我们的羁绊也不会消失。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_03",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "世界",
+    "kana": "せかい",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "世界",
+    "originHint": "",
+    "mnemonic": "地图展开，世界就在眼前。",
+    "emoji": "🌏",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "この扉の向こうには別の世界がある。",
+        "kana": "このとびらのむこうにはべつのせかいがある。",
+        "cn": "这扇门的另一边有个不同的世界。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_04",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "魔法",
+    "kana": "まほう",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "魔法",
+    "originHint": "",
+    "mnemonic": "举起魔杖念出咒语。",
+    "emoji": "🪄",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "その魔法、私にも教えて！",
+        "kana": "そのまほう、わたしにもおしえて！",
+        "cn": "那个魔法也教教我吧！",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_05",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "部活",
+    "kana": "ぶかつ",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "社团活动",
+    "originHint": "",
+    "mnemonic": "放学后背着运动包去社团。",
+    "emoji": "🏃",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "放課後は部活があるから、先に帰って。",
+        "kana": "ほうかごはぶかつがあるから、さきにかえって。",
+        "cn": "放学后我有社团活动，你先回去吧。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_06",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "文化祭",
+    "kana": "ぶんかさい",
+    "pitch": "③",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "校园文化节",
+    "originHint": "",
+    "mnemonic": "把教室变成文化节的摊位。",
+    "emoji": "🎪",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "文化祭で一緒にステージに立とう。",
+        "kana": "ぶんかさいでいっしょにすてーじにたとう。",
+        "cn": "文化节时一起上台吧。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_07",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "宿命",
+    "kana": "しゅくめい",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "宿命",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "そんな宿命なら、自分の手で変えてみせる。",
+        "kana": "そんなしゅくめいなら、じぶんのてでかえてみせる。",
+        "cn": "若这就是宿命，我一定亲手改变它。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_08",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "先輩",
+    "kana": "せんぱい",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "前辈",
+    "originHint": "",
+    "mnemonic": "比你早入社的那个人。",
+    "emoji": "🙋",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "先輩、最後の一本だけ付き合ってください。",
+        "kana": "せんぱい、さいごのいっぽんだけつきあってください。",
+        "cn": "前辈，请再陪我练最后一次。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_09",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "仲間",
+    "kana": "なかま",
+    "pitch": "③",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "伙伴",
+    "originHint": "",
+    "mnemonic": "并肩站在一起的是伙伴。",
+    "emoji": "🫂",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "仲間を置いて逃げるわけにはいかない。",
+        "kana": "なかまをおいてにげるわけにはいかない。",
+        "cn": "我不能丢下伙伴逃走。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_10",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "勇気",
+    "kana": "ゆうき",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "勇气",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "君の一言で、前に進む勇気が出た。",
+        "kana": "きみのひとことで、まえにすすむゆうきがでた。",
+        "cn": "你的一句话给了我前进的勇气。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_11",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "秘密",
+    "kana": "ひみつ",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "秘密",
+    "originHint": "",
+    "mnemonic": "食指竖在嘴前，守住秘密。",
+    "emoji": "🤫",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "これは二人だけの秘密だよ。",
+        "kana": "これはふたりだけのひみつだよ。",
+        "cn": "这是我们两个人的秘密哦。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_12",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "冒険",
+    "kana": "ぼうけん",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "冒险",
+    "originHint": "",
+    "mnemonic": "转动指南针，踏上未知的旅途。",
+    "emoji": "🧭",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "明日の朝、僕らの冒険が始まる。",
+        "kana": "あしたのあさ、ぼくらのぼうけんがはじまる。",
+        "cn": "明天早晨，我们的冒险就要开始了。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_13",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "未来",
+    "kana": "みらい",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "未来",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "十年後の未来から手紙が届いた。",
+        "kana": "じゅうねんごのみらいからてがみがとどいた。",
+        "cn": "收到了一封来自十年后的信。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_14",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "夢",
+    "kana": "ゆめ",
+    "pitch": "②",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "梦",
+    "originHint": "",
+    "mnemonic": "月亮升起，故事走进梦里。",
+    "emoji": "🌙",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "昨日の夢にあの竜が出てきた。",
+        "kana": "きのうのゆめにあのりゅうがでてきた。",
+        "cn": "昨天那条龙出现在我的梦里了。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_15",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "奇跡",
+    "kana": "きせき",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "奇迹",
+    "originHint": "",
+    "mnemonic": "最后一刻亮起的那束光。",
+    "emoji": "✨",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "もう一度会えたなんて、奇跡みたいだ。",
+        "kana": "もういちどあえたなんて、きせきみたいだ。",
+        "cn": "能再见到你，简直像奇迹一样。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  }
+]
