@@ -6,7 +6,7 @@
 
 | 文件 | 做什么 |
 |---|---|
-| `src/scheduler.js` | 纯函数艾宾浩斯调度器（间隔表固定为 `[0, 1, 2, 4, 7, 15, 30]` 天）：`buildDailyPlan(words, records, settings, todayStr)` 生成今日计划；`applyReviewResult(record, wordId, isCorrect, todayStr)` 更新阶梯与下次日期 |
+| `src/scheduler.js` | 纯函数艾宾浩斯调度器（间隔表固定为 `[0, 1, 2, 4, 7, 15, 30]` 天）：`buildDailyPlan(words, records, settings, todayStr)` 生成今日计划（结合 `lastDate === todayStr` 与 `record.lastStudyKind` 扣减今日已完成的复习/抽查/新学名额，刷新页面不重置上限）；`applyReviewResult(record, wordId, isCorrect, todayStr, kind)`（`kind` 可选）更新阶梯、下次日期与 `lastStudyKind` |
 | `src/pages/decks.js` | 「词书」页：切换当前词书、按课次筛选学习范围、查看词表掌握状态、发起「本课小测」与「词汇量闪电自测」 |
 | `src/sync.js` | 跨端同步与提醒工具：`pushGist(token, gistId, saveData)` 与 `pullGist(token, gistId)`（调 GitHub REST API `https://api.github.com/gists` 读写 `jp_study_save.json`，首次无 `gistId` 自动新建私有 Gist 并返回新 ID）；`buildReminderIcs(hour, minute)` 生成每日循环提醒 `.ics` 日历文件内容 |
 | `manifest.webmanifest` | 标准 PWA 清单（支持电脑 Chrome/Edge/Safari 或手机添加到桌面/主屏幕全屏打开） |

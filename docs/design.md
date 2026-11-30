@@ -99,13 +99,14 @@
       "slashed": false,
       "lastDate": "2026-11-28",
       "nextDate": "2026-11-30",
-      "wrongCount": 1
+      "wrongCount": 1,
+      "lastStudyKind": "review"
     }
   },
   "studyDays": ["2026-11-28", "2026-11-29", "2026-11-30"]
 }
 ```
-注：`currentLesson` 为 `0` 表示按整本词书顺序学，大于 `0` 表示只学指定课次。
+注：`currentLesson` 为 `0` 表示按整本词书顺序学，大于 `0` 表示只学指定课次；`lastStudyKind` 为可选字段（取值 `'new' | 'review' | 'spot'`，分别代表最近一次是新学、到期复习、熟词抽查；兼容无此字段的旧记录）。
 
 ## 4. 关键可插拔机制
 
