@@ -79,10 +79,6 @@ const minimum = { 'biaori-1': 160, 'biaori-2': 30, 'acg-core': 60 };
 for (const [id, count] of Object.entries(minimum)) {
   const deck = manifest.find(d => d.id === id);
   assert.ok(deck.wordCount >= count, id + ' 词数不足');
-  if (id.startsWith('biaori')) {
-    const first = id === 'biaori-1' ? 1 : 25;
-    assert.ok(json(deck.file).every(w => w.lesson >= first && w.lesson < first + 24));
-  }
 }
 const words = new Map(manifest.flatMap(deck => json(deck.file)).map(w => [w.id, w]));
 const grammar = json('data/grammar.json');

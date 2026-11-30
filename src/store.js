@@ -1,4 +1,6 @@
-const key = 'jp_study_save_v1';
+import { pushLocalSave } from './localClient.js';
+
+export const saveKey = 'jp_study_save_v1';
 const defaults = {
   currentDeckId: 'biaori-1',
   currentLesson: 0,
@@ -36,7 +38,7 @@ function checkSave(data) {
 }
 
 export function loadSave(storage = window.localStorage) {
-  const text = storage.getItem(key);
+  const text = storage.getItem(saveKey);
   const saved = text === null ? {} : readJson(text);
   if (!isObject(saved) || ('settings' in saved && !isObject(saved.settings))) {
     throw new Error('本地存档格式有误。');
@@ -53,10 +55,13 @@ export function loadSave(storage = window.localStorage) {
 }
 
 export function saveSave(data, storage = window.localStorage) {
-  const updatedAt = new Date().toISOString();
+  const previous = Date.parse(data.updatedAt) || 0;
+  const updatedAt = new Date(Math.max(Date.now(), previous + 1)).toISOString();
   const saved = checkSave({ ...data, updatedAt });
-  storage.setItem(key, JSON.stringify(saved));
+  const text = JSON.stringify(saved);
+  storage.setItem(saveKey, text);
   data.updatedAt = updatedAt;
+  pushLocalSave(text);
 }
 
 export function exportJson(data) {

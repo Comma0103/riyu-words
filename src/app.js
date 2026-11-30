@@ -1,5 +1,6 @@
 import { speak } from './audio.js';
-import { loadSave, saveSave } from './store.js';
+import { loadSave, parseImportJson, saveKey, saveSave } from './store.js';
+import { connectLocalSave } from './localClient.js';
 import { localDate, shiftDate } from './scheduler.js';
 import { scheduleNotification } from './sync.js';
 import { renderKanaPage } from './pages/kana.js';
@@ -130,6 +131,8 @@ async function showPage(button) {
   }
 }
 
+await connectLocalSave(saveKey, parseImportJson);
+
 nav.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (button && !button.hasAttribute('aria-current')) showPage(button);
@@ -145,7 +148,7 @@ main.addEventListener('change', event => {
 });
 
 window.addEventListener('storage', event => {
-  if (event.key === 'jp_study_save_v1') refresh();
+  if (event.key === saveKey) refresh();
 });
 window.addEventListener('focus', () => {
   if (pageDate !== localDate(new Date())) refresh();

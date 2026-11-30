@@ -8,6 +8,11 @@ const read = path => readFileSync(path, 'utf8').replace(/^\uFEFF/, '');
 const readJson = path => JSON.parse(read(path));
 const optional = ['transitivity', 'pairWordId', 'originHint', 'mnemonic', 'emoji', 'imageUrl', 'audioUrl'];
 const required = ['id', 'deckId', 'kanji', 'kana', 'pitch', 'pos', 'meaningCn'];
+const lessons = {
+  'biaori-1': [1, 24], 'biaori-2': [25, 48],
+  'biaori-3': [1, 16], 'biaori-4': [17, 32],
+  'biaori-5': [1, 12], 'biaori-6': [13, 24]
+};
 const nonempty = value => typeof value === 'string' && value.trim().length > 0;
 
 function expect(ok, message) {
@@ -102,11 +107,12 @@ function validate(decks, grammar) {
   const words = new Map();
   for (const [id, entries] of decks) {
     expect(Array.isArray(entries) && entries.length, id + ' 的词表为空或格式有误');
+    const [first, last] = Object.hasOwn(lessons, id) ? lessons[id] : [1, 48];
     for (const w of entries) {
       expect(w.deckId === id, '词书编号不符：' + w.id);
       for (const key of required) expect(nonempty(w[key]), id + ' 有词条缺少 ' + key);
       for (const key of optional) expect(typeof w[key] === 'string', w.id + ' 缺少字段 ' + key);
-      expect(Number.isInteger(w.lesson) && w.lesson > 0 && w.lesson <= 48, w.id + ' 课次有误');
+      expect(Number.isInteger(w.lesson) && w.lesson >= first && w.lesson <= last, w.id + ' 课次有误');
       expect(['auto', 'trans', ''].includes(w.transitivity), w.id + ' 自他动词标记有误');
       expect(!words.has(w.id), '词条 ID 重复：' + w.id);
       words.set(w.id, w);
