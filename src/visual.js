@@ -1,4 +1,4 @@
-import { fetchAnimeList, fetchAnimeMedia } from './media.js';
+import { fetchAnimeList, fetchAnimeMedia, translateAnime } from './media.js';
 
 export function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -140,24 +140,28 @@ export function renderWordCard(container, word, settings, speak, pair, topics) {
   renderVisualBox(visual, word, null);
   fetchAnimeList(word.kanji, settings).then(list => {
     if (!list.length || !visual.isConnected) return;
-    let index = word.imageUrl ? -1 : 0;
+    let index = word.imageUrl ? list.findIndex(m => m.imageUrl === word.imageUrl) : 0;
     const caption = element('div');
     visual.after(caption);
     function draw() {
       const media = list[index];
       renderVisualBox(visual, word, media);
       const voice = action('🔊 台词', () => play(media.jp, media.audioUrl));
-      caption.replaceChildren(element('span', media.jp), voice);
+      const sub = element('span', media.cn || media.en || '', 'translation');
+      caption.replaceChildren(highlight(media.jp, word), ' ', voice, sub);
+      if (!media.cn) translateAnime(word.kanji, media).then(text => {
+        if (sub.isConnected && text) sub.textContent = text;
+      });
     }
-    if (index === 0) draw();
+    if (index >= 0) draw();
     if (list.length > 1) caption.after(action('换张动漫图', () => {
       index = (index + 1) % list.length;
       draw();
     }));
     for (const media of list) {
-      const quote = element('p', media.jp);
-      quote.lang = 'ja';
-      quote.append(' ', action('🔊 台词', () => play(media.jp, media.audioUrl)));
+      const quote = element('p');
+      quote.append(highlight(media.jp, word), ' ', action('🔊 台词', () => play(media.jp, media.audioUrl)));
+      if (media.cn || media.en) quote.append(element('span', media.cn || media.en, 'translation'));
       more.append(quote, element('small', media.source));
     }
     more.hidden = false;

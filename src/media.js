@@ -37,7 +37,8 @@ async function search(kanji) {
       if (!isUrl(row?.image) || !isUrl(row.sound) || !hasText(row.sentence) || !hasText(row.title)) continue;
       if (list.some(item => item.imageUrl === row.image)) continue;
       const source = row.title.replaceAll('_', ' ');
-      list.push({ imageUrl: row.image, audioUrl: row.sound, jp: row.sentence, source });
+      const en = typeof row.translation === 'string' ? row.translation.trim() : '';
+      list.push({ imageUrl: row.image, audioUrl: row.sound, jp: row.sentence, source, en, cn: '' });
       if (list.length === 5) break;
     }
     remember(kanji, list);
@@ -68,4 +69,35 @@ export function prefetchMedia(words, settings) {
     const url = word.imageUrl || media?.imageUrl;
     if (url && globalThis.Image) new Image().src = url;
   }));
+}
+
+const translating = new Map();
+export async function translateAnime(kanji, media) {
+  if (media.cn) return media.cn;
+  if (!media.jp) return media.en || '';
+  if (translating.has(media.jp)) return translating.get(media.jp);
+  const job = (async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    try {
+      const url = new URL('https://api.mymemory.translated.net/get');
+      url.search = new URLSearchParams({ q: media.jp.slice(0, 200), langpair: 'ja|zh-CN' });
+      const res = await fetch(url, { signal: controller.signal });
+      if (!res.ok) return media.en || '';
+      const data = await res.json();
+      const cn = data?.responseData?.translatedText?.trim() || '';
+      if (cn && cache?.has(kanji)) {
+        media.cn = cn;
+        remember(kanji, cache.get(kanji));
+      }
+      return cn || media.en || '';
+    } catch {
+      return media.en || '';
+    } finally {
+      clearTimeout(timer);
+      translating.delete(media.jp);
+    }
+  })();
+  translating.set(media.jp, job);
+  return job;
 }
