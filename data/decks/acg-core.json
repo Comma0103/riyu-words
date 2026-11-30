@@ -388,5 +388,1183 @@
         "grammarIds": []
       }
     ]
+  },
+  {
+    "id": "acgcore_01_16",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "物語",
+    "kana": "ものがたり",
+    "pitch": "③",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "故事",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "二人の物語はここから始まる。",
+        "kana": "ふたりのものがたりはここからはじまる。",
+        "cn": "两个人的故事由此开始。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_17",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "主人公",
+    "kana": "しゅじんこう",
+    "pitch": "②",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "主人公",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "この漫画の主人公は猫だ。",
+        "kana": "このまんがのしゅじんこうはねこだ。",
+        "cn": "这部漫画的主角是一只猫。",
+        "source": "自编例句",
+        "grammarIds": [
+          "particle-wa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_18",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "少女",
+    "kana": "しょうじょ",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "少女",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "森で一人の少女に出会った。",
+        "kana": "もりでひとりのしょうじょにであった。",
+        "cn": "我在森林里遇见了一位少女。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_19",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "少年",
+    "kana": "しょうねん",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "少年",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "少年は空を見上げた。",
+        "kana": "しょうねんはそらをみあげた。",
+        "cn": "少年抬头望向天空。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_20",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "勇者",
+    "kana": "ゆうしゃ",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "勇者",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "勇者が町に帰ってきた。",
+        "kana": "ゆうしゃがまちにかえってきた。",
+        "cn": "勇者回到了镇上。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_21",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "魔王",
+    "kana": "まおう",
+    "pitch": "②",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "魔王",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "あの城には魔王が住んでいる。",
+        "kana": "あのしろにはまおうがすんでいる。",
+        "cn": "那座城堡里住着魔王。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_22",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "魔女",
+    "kana": "まじょ",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "魔女",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "森の魔女は薬を作るのが上手だ。",
+        "kana": "もりのまじょはくすりをつくるのがじょうずだ。",
+        "cn": "森林里的魔女很擅长配药。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_23",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "妖精",
+    "kana": "ようせい",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "精灵",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "花の中で妖精が眠っている。",
+        "kana": "はなのなかでようせいがねむっている。",
+        "cn": "精灵正在花丛里睡觉。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_24",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "騎士",
+    "kana": "きし",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "骑士",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "騎士は門の前で馬を降りた。",
+        "kana": "きしはもんのまえでうまをおりた。",
+        "cn": "骑士在大门前下了马。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_25",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "王様",
+    "kana": "おうさま",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "国王",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "王様から手紙が届いた。",
+        "kana": "おうさまからてがみがとどいた。",
+        "cn": "国王的来信到了。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_26",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "姫",
+    "kana": "ひめ",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "公主",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "姫は一人で城を出た。",
+        "kana": "ひめはひとりでしろをでた。",
+        "cn": "公主独自走出了城堡。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_01_27",
+    "deckId": "acg-core",
+    "lesson": 1,
+    "kanji": "王国",
+    "kana": "おうこく",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "王国",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "ここは雪に包まれた王国だ。",
+        "kana": "ここはゆきにつつまれたおうこくだ。",
+        "cn": "这是一个被白雪覆盖的王国。",
+        "source": "自编例句",
+        "grammarIds": [
+          "particle-wa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "acgcore_02_01",
+    "deckId": "acg-core",
+    "lesson": 2,
+    "kanji": "城",
+    "kana": "しろ",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "城堡",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "丘の上に古い城がある。",
+        "kana": "おかのうえにふるいしろがある。",
+        "cn": "山丘上有一座古城堡。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_02_02",
+    "deckId": "acg-core",
+    "lesson": 2,
+    "kanji": "森",
+    "kana": "もり",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "森林",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "森を抜けると村が見える。",
+        "kana": "もりをぬけるとむらがみえる。",
+        "cn": "走出森林就能看到村庄。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_02_03",
+    "deckId": "acg-core",
+    "lesson": 2,
+    "kanji": "洞窟",
+    "kana": "どうくつ",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "洞窟",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "洞窟の中はひんやりしている。",
+        "kana": "どうくつのなかはひんやりしている。",
+        "cn": "洞窟里凉飕飕的。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_02_04",
+    "deckId": "acg-core",
+    "lesson": 2,
+    "kanji": "宝物",
+    "kana": "たからもの",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "珍宝",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "この地図は私の宝物だ。",
+        "kana": "このちずはわたしのたからものだ。",
+        "cn": "这张地图是我的宝贝。",
+        "source": "自编例句",
+        "grammarIds": [
+          "particle-wa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "acgcore_02_05",
+    "deckId": "acg-core",
+    "lesson": 2,
+    "kanji": "扉",
+    "kana": "とびら",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "门扉",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "青い扉の先に海が広がっていた。",
+        "kana": "あおいとびらのさきにうみがひろがっていた。",
+        "cn": "蓝色门扉的那一头是一片大海。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_02_06",
+    "deckId": "acg-core",
+    "lesson": 2,
+    "kanji": "鍵",
+    "kana": "かぎ",
+    "pitch": "②",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "钥匙",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "銀色の鍵を拾った。",
+        "kana": "ぎんいろのかぎをひろった。",
+        "cn": "我捡到了一把银色的钥匙。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_02_07",
+    "deckId": "acg-core",
+    "lesson": 2,
+    "kanji": "呪文",
+    "kana": "じゅもん",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "咒语",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "呪文を唱えると花が咲いた。",
+        "kana": "じゅもんをとなえるとはながさいた。",
+        "cn": "念完咒语，花就开了。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_02_08",
+    "deckId": "acg-core",
+    "lesson": 2,
+    "kanji": "伝説",
+    "kana": "でんせつ",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "传说",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "この島の伝説を聞いたことがある。",
+        "kana": "このしまのでんせつをきいたことがある。",
+        "cn": "我听过这座岛的传说。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_02_09",
+    "deckId": "acg-core",
+    "lesson": 2,
+    "kanji": "記憶",
+    "kana": "きおく",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "记忆",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "子供のころの記憶が戻ってきた。",
+        "kana": "こどものころのきおくがもどってきた。",
+        "cn": "童年的记忆回来了。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_02_10",
+    "deckId": "acg-core",
+    "lesson": 2,
+    "kanji": "願い",
+    "kana": "ねがい",
+    "pitch": "②",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "心愿",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "星に願いをかけた。",
+        "kana": "ほしにねがいをかけた。",
+        "cn": "我向星星许了愿。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_02_11",
+    "deckId": "acg-core",
+    "lesson": 2,
+    "kanji": "希望",
+    "kana": "きぼう",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "希望",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "あの光が最後の希望だ。",
+        "kana": "あのひかりがさいごのきぼうだ。",
+        "cn": "那束光是最后的希望。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_02_12",
+    "deckId": "acg-core",
+    "lesson": 2,
+    "kanji": "運命",
+    "kana": "うんめい",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "命运",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "あの出会いが二人の運命を変えた。",
+        "kana": "あのであいがふたりのうんめいをかえた。",
+        "cn": "那次相遇改变了两个人的命运。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_02_13",
+    "deckId": "acg-core",
+    "lesson": 2,
+    "kanji": "変える",
+    "kana": "かえる",
+    "pitch": "⓪",
+    "pos": "动2",
+    "transitivity": "trans",
+    "pairWordId": "biaori2_29_01",
+    "meaningCn": "改变（某物）",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "自分の手で未来を変える。",
+        "kana": "じぶんのてでみらいをかえる。",
+        "cn": "我要用自己的双手改变未来。",
+        "source": "自编例句",
+        "grammarIds": [
+          "verb-trans"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "acgcore_03_01",
+    "deckId": "acg-core",
+    "lesson": 3,
+    "kanji": "放課後",
+    "kana": "ほうかご",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "放学后",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "放課後、音楽室に集まろう。",
+        "kana": "ほうかご、おんがくしつにあつまろう。",
+        "cn": "放学后在音乐教室集合吧。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_03_02",
+    "deckId": "acg-core",
+    "lesson": 3,
+    "kanji": "幼なじみ",
+    "kana": "おさななじみ",
+    "pitch": "④",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "儿时玩伴",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "幼なじみとは今も同じクラスだ。",
+        "kana": "おさななじみとはいまもおなじくらすだ。",
+        "cn": "我和儿时玩伴现在还在同一个班。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_03_03",
+    "deckId": "acg-core",
+    "lesson": 3,
+    "kanji": "後輩",
+    "kana": "こうはい",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "学弟，学妹",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "後輩に部室の鍵を渡した。",
+        "kana": "こうはいにぶしつのかぎをわたした。",
+        "cn": "我把社团活动室的钥匙交给了学弟。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_03_04",
+    "deckId": "acg-core",
+    "lesson": 3,
+    "kanji": "部長",
+    "kana": "ぶちょう",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "社团部长",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "来年の部長はだれかな。",
+        "kana": "らいねんのぶちょうはだれかな。",
+        "cn": "明年的部长会是谁呢？",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_03_05",
+    "deckId": "acg-core",
+    "lesson": 3,
+    "kanji": "体育館",
+    "kana": "たいいくかん",
+    "pitch": "④",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "体育馆",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "体育館からボールの音がする。",
+        "kana": "たいいくかんからぼーるのおとがする。",
+        "cn": "体育馆里传来球声。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_03_06",
+    "deckId": "acg-core",
+    "lesson": 3,
+    "kanji": "応援",
+    "kana": "おうえん",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "加油，声援",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "みんなの応援が力になった。",
+        "kana": "みんなのおうえんがちからになった。",
+        "cn": "大家的加油给了我力量。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_03_07",
+    "deckId": "acg-core",
+    "lesson": 3,
+    "kanji": "練習",
+    "kana": "れんしゅう",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "练习",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "今日の練習はこれで終わりです。",
+        "kana": "きょうのれんしゅうはこれでおわりです。",
+        "cn": "今天的练习到此结束。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_03_08",
+    "deckId": "acg-core",
+    "lesson": 3,
+    "kanji": "合宿",
+    "kana": "がっしゅく",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "集训，集体住宿",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "夏の合宿で山に行った。",
+        "kana": "なつのがっしゅくでやまにいった。",
+        "cn": "我们夏天去山里集训了。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_03_09",
+    "deckId": "acg-core",
+    "lesson": 3,
+    "kanji": "大会",
+    "kana": "たいかい",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "大赛",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "初めての大会で友達ができた。",
+        "kana": "はじめてのたいかいでともだちができた。",
+        "cn": "我在第一次参加的大赛上交到了朋友。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_03_10",
+    "deckId": "acg-core",
+    "lesson": 3,
+    "kanji": "勝負",
+    "kana": "しょうぶ",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "胜负，较量",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "次の一球で勝負が決まる。",
+        "kana": "つぎのいっきゅうでしょうぶがきまる。",
+        "cn": "下一球决定胜负。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_03_11",
+    "deckId": "acg-core",
+    "lesson": 3,
+    "kanji": "決勝",
+    "kana": "けっしょう",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "决赛",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "明日はいよいよ決勝だ。",
+        "kana": "あしたはいよいよけっしょうだ。",
+        "cn": "明天终于要打决赛了。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_04_01",
+    "deckId": "acg-core",
+    "lesson": 4,
+    "kanji": "変身",
+    "kana": "へんしん",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "变身",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "ヒーローの変身が終わった。",
+        "kana": "ひーろーのへんしんがおわった。",
+        "cn": "英雄完成了变身。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_04_02",
+    "deckId": "acg-core",
+    "lesson": 4,
+    "kanji": "作戦",
+    "kana": "さくせん",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "作战计划",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "新しい作戦をみんなで考えた。",
+        "kana": "あたらしいさくせんをみんなでかんがえた。",
+        "cn": "大家一起想出了新计划。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_04_03",
+    "deckId": "acg-core",
+    "lesson": 4,
+    "kanji": "味方",
+    "kana": "みかた",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "同伴，己方",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "この森には味方がいる。",
+        "kana": "このもりにはみかたがいる。",
+        "cn": "这片森林里有自己人。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_04_04",
+    "deckId": "acg-core",
+    "lesson": 4,
+    "kanji": "敵",
+    "kana": "てき",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "对手，敌人",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "昨日の敵が今日の仲間になった。",
+        "kana": "きのうのてきがきょうのなかまになった。",
+        "cn": "昨天的对手成了今天的伙伴。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_04_05",
+    "deckId": "acg-core",
+    "lesson": 4,
+    "kanji": "正体",
+    "kana": "しょうたい",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "真实身份",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "仮面の人の正体が分かった。",
+        "kana": "かめんのひとのしょうたいがわかった。",
+        "cn": "我弄清了面具人的真实身份。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_04_06",
+    "deckId": "acg-core",
+    "lesson": 4,
+    "kanji": "姿",
+    "kana": "すがた",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "身影，模样",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "霧の中に小さな姿が見えた。",
+        "kana": "きりのなかにちいさなすがたがみえた。",
+        "cn": "雾中出现了一个小小的身影。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_04_07",
+    "deckId": "acg-core",
+    "lesson": 4,
+    "kanji": "再会",
+    "kana": "さいかい",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "重逢",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "二人の再会に思わず泣いた。",
+        "kana": "ふたりのさいかいにおもわずないた。",
+        "cn": "看到两人重逢，我忍不住哭了。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_04_08",
+    "deckId": "acg-core",
+    "lesson": 4,
+    "kanji": "涙",
+    "kana": "なみだ",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "眼泪",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "うれしくて涙が出た。",
+        "kana": "うれしくてなみだがでた。",
+        "cn": "我高兴得流下了眼泪。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "acgcore_04_09",
+    "deckId": "acg-core",
+    "lesson": 4,
+    "kanji": "笑顔",
+    "kana": "えがお",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "笑容",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "あの笑顔をもう一度見たい。",
+        "kana": "あのえがおをもういちどみたい。",
+        "cn": "我想再看一次那个笑容。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
   }
 ]

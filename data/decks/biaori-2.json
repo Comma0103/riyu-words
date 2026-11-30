@@ -1,0 +1,800 @@
+[
+  {
+    "id": "biaori2_25_01",
+    "deckId": "biaori-2",
+    "lesson": 25,
+    "kanji": "数学",
+    "kana": "すうがく",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "数学",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "妹は数学が得意です。",
+        "kana": "いもうとはすうがくがとくいです。",
+        "cn": "妹妹擅长数学。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_25_02",
+    "deckId": "biaori-2",
+    "lesson": 25,
+    "kanji": "空港",
+    "kana": "くうこう",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "机场",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "空港で友達を迎えます。",
+        "kana": "くうこうでともだちをむかえます。",
+        "cn": "我去机场接朋友。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_26_01",
+    "deckId": "biaori-2",
+    "lesson": 26,
+    "kanji": "桜",
+    "kana": "さくら",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "樱花",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "川のそばの桜が咲きました。",
+        "kana": "かわのそばのさくらがさきました。",
+        "cn": "河边的樱花开了。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_26_02",
+    "deckId": "biaori-2",
+    "lesson": 26,
+    "kanji": "風",
+    "kana": "かぜ",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "风",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "海から強い風が吹いてきました。",
+        "kana": "うみからつよいかぜがふいてきました。",
+        "cn": "海上吹来了一阵强风。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_27_01",
+    "deckId": "biaori-2",
+    "lesson": 27,
+    "kanji": "集まる",
+    "kana": "あつまる",
+    "pitch": "③",
+    "pos": "动1",
+    "transitivity": "auto",
+    "pairWordId": "biaori1_20_03",
+    "meaningCn": "聚集",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "昼に部員が集まる。",
+        "kana": "ひるにぶいんがあつまる。",
+        "cn": "中午社团成员会聚在一起。",
+        "source": "自编例句",
+        "grammarIds": [
+          "verb-auto"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "biaori2_27_02",
+    "deckId": "biaori-2",
+    "lesson": 27,
+    "kanji": "入れる",
+    "kana": "いれる",
+    "pitch": "⓪",
+    "pos": "动2",
+    "transitivity": "trans",
+    "pairWordId": "biaori1_15_03",
+    "meaningCn": "放入",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "かばんに水筒を入れる。",
+        "kana": "かばんにすいとうをいれる。",
+        "cn": "我把水壶放进包里。",
+        "source": "自编例句",
+        "grammarIds": [
+          "verb-trans"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "biaori2_28_01",
+    "deckId": "biaori-2",
+    "lesson": 28,
+    "kanji": "意味",
+    "kana": "いみ",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "意思",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "この言葉の意味が分かりますか。",
+        "kana": "このことばのいみがわかりますか。",
+        "cn": "你知道这个词的意思吗？",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_29_01",
+    "deckId": "biaori-2",
+    "lesson": 29,
+    "kanji": "変わる",
+    "kana": "かわる",
+    "pitch": "⓪",
+    "pos": "动1",
+    "transitivity": "auto",
+    "pairWordId": "acgcore_02_13",
+    "meaningCn": "发生变化",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "季節が変わると服も変わります。",
+        "kana": "きせつがかわるとふくもかわります。",
+        "cn": "季节变了，穿的衣服也会变。",
+        "source": "自编例句",
+        "grammarIds": [
+          "verb-auto"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "biaori2_30_01",
+    "deckId": "biaori-2",
+    "lesson": 30,
+    "kanji": "終電",
+    "kana": "しゅうでん",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "末班电车",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "終電に間に合いました。",
+        "kana": "しゅうでんにまにあいました。",
+        "cn": "我赶上了末班电车。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_31_01",
+    "deckId": "biaori-2",
+    "lesson": 31,
+    "kanji": "つく",
+    "kana": "つく",
+    "pitch": "①",
+    "pos": "动1",
+    "transitivity": "auto",
+    "pairWordId": "biaori1_14_09",
+    "meaningCn": "亮起（灯）",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "人が通ると廊下の電気がつく。",
+        "kana": "ひとがとおるとろうかのでんきがつく。",
+        "cn": "有人经过时走廊的灯就会亮。",
+        "source": "自编例句",
+        "grammarIds": [
+          "verb-auto"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "biaori2_31_02",
+    "deckId": "biaori-2",
+    "lesson": 31,
+    "kanji": "階段",
+    "kana": "かいだん",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "楼梯",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "階段で二階に上がります。",
+        "kana": "かいだんでにかいにあがります。",
+        "cn": "我走楼梯上二楼。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_32_01",
+    "deckId": "biaori-2",
+    "lesson": 32,
+    "kanji": "台風",
+    "kana": "たいふう",
+    "pitch": "③",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "台风",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "台風が近づいています。",
+        "kana": "たいふうがちかづいています。",
+        "cn": "台风正在靠近。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_33_01",
+    "deckId": "biaori-2",
+    "lesson": 33,
+    "kanji": "閉まる",
+    "kana": "しまる",
+    "pitch": "②",
+    "pos": "动1",
+    "transitivity": "auto",
+    "pairWordId": "biaori1_11_05",
+    "meaningCn": "关闭，关上",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "もうすぐ店のドアが閉まる。",
+        "kana": "もうすぐみせのどあがしまる。",
+        "cn": "店门就快关了。",
+        "source": "自编例句",
+        "grammarIds": [
+          "verb-auto"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "biaori2_33_02",
+    "deckId": "biaori-2",
+    "lesson": 33,
+    "kanji": "消える",
+    "kana": "きえる",
+    "pitch": "⓪",
+    "pos": "动2",
+    "transitivity": "auto",
+    "pairWordId": "biaori1_14_08",
+    "meaningCn": "消失，熄灭",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "映画の前に明かりが消える。",
+        "kana": "えいがのまえにあかりがきえる。",
+        "cn": "放电影前灯光会熄灭。",
+        "source": "自编例句",
+        "grammarIds": [
+          "verb-auto"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "biaori2_34_01",
+    "deckId": "biaori-2",
+    "lesson": 34,
+    "kanji": "玄関",
+    "kana": "げんかん",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "玄关",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "玄関で靴を脱ぎます。",
+        "kana": "げんかんでくつをぬぎます。",
+        "cn": "我在玄关脱鞋。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_35_01",
+    "deckId": "biaori-2",
+    "lesson": 35,
+    "kanji": "見つける",
+    "kana": "みつける",
+    "pitch": "⓪",
+    "pos": "动2",
+    "transitivity": "trans",
+    "pairWordId": "biaori2_41_01",
+    "meaningCn": "找到，发现",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "夜空に一番星を見つける。",
+        "kana": "よぞらにいちばんぼしをみつける。",
+        "cn": "我在夜空中找到第一颗星星。",
+        "source": "自编例句",
+        "grammarIds": [
+          "verb-trans"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "biaori2_36_01",
+    "deckId": "biaori-2",
+    "lesson": 36,
+    "kanji": "屋上",
+    "kana": "おくじょう",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "楼顶",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "昼休みに屋上で空を見ます。",
+        "kana": "ひるやすみにおくじょうでそらをみます。",
+        "cn": "午休时我在楼顶看天空。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_37_01",
+    "deckId": "biaori-2",
+    "lesson": 37,
+    "kanji": "計画",
+    "kana": "けいかく",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "计划，方案",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "旅行の計画を立てました。",
+        "kana": "りょこうのけいかくをたてました。",
+        "cn": "我拟好了旅行计划。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_38_01",
+    "deckId": "biaori-2",
+    "lesson": 38,
+    "kanji": "試合",
+    "kana": "しあい",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "比赛",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "雨で試合が中止になりました。",
+        "kana": "あめでしあいがちゅうしになりました。",
+        "cn": "比赛因为下雨取消了。",
+        "source": "自编例句",
+        "grammarIds": [
+          "particle-ga"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "biaori2_39_01",
+    "deckId": "biaori-2",
+    "lesson": 39,
+    "kanji": "村",
+    "kana": "むら",
+    "pitch": "②",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "村庄",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "この村には橋が二つあります。",
+        "kana": "このむらにははしがふたつあります。",
+        "cn": "这个村子里有两座桥。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_40_01",
+    "deckId": "biaori-2",
+    "lesson": 40,
+    "kanji": "劇場",
+    "kana": "げきじょう",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "剧场",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "劇場の入口で待っています。",
+        "kana": "げきじょうのいりぐちでまっています。",
+        "cn": "我在剧场门口等。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_41_01",
+    "deckId": "biaori-2",
+    "lesson": 41,
+    "kanji": "見つかる",
+    "kana": "みつかる",
+    "pitch": "⓪",
+    "pos": "动1",
+    "transitivity": "auto",
+    "pairWordId": "biaori2_35_01",
+    "meaningCn": "被找到",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "鍵が見つかるまで探します。",
+        "kana": "かぎがみつかるまでさがします。",
+        "cn": "我会一直找到钥匙为止。",
+        "source": "自编例句",
+        "grammarIds": [
+          "verb-auto"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "biaori2_42_01",
+    "deckId": "biaori-2",
+    "lesson": 42,
+    "kanji": "観客",
+    "kana": "かんきゃく",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "观众",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "観客が一斉に拍手しました。",
+        "kana": "かんきゃくがいっせいにはくしゅしました。",
+        "cn": "观众同时鼓起了掌。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_43_01",
+    "deckId": "biaori-2",
+    "lesson": 43,
+    "kanji": "選手",
+    "kana": "せんしゅ",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "选手",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "選手が水を飲んでいます。",
+        "kana": "せんしゅがみずをのんでいます。",
+        "cn": "选手正在喝水。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_44_01",
+    "deckId": "biaori-2",
+    "lesson": 44,
+    "kanji": "湖",
+    "kana": "みずうみ",
+    "pitch": "③",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "湖泊",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "湖の向こうに山が見えます。",
+        "kana": "みずうみのむこうにやまがみえます。",
+        "cn": "能看见湖对面的山。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_45_01",
+    "deckId": "biaori-2",
+    "lesson": 45,
+    "kanji": "人口",
+    "kana": "じんこう",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "人口",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "この町の人口は増えています。",
+        "kana": "このまちのじんこうはふえています。",
+        "cn": "这座小镇的人口正在增长。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_46_01",
+    "deckId": "biaori-2",
+    "lesson": 46,
+    "kanji": "意見",
+    "kana": "いけん",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "意见",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "先生に自分の意見を伝えました。",
+        "kana": "せんせいにじぶんのいけんをつたえました。",
+        "cn": "我把自己的意见告诉了老师。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_47_01",
+    "deckId": "biaori-2",
+    "lesson": 47,
+    "kanji": "先ほど",
+    "kana": "さきほど",
+    "pitch": "⓪",
+    "pos": "副",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "刚才，方才",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "先ほどお電話した者です。",
+        "kana": "さきほどおでんわしたものです。",
+        "cn": "我是刚才打电话来的人。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_48_01",
+    "deckId": "biaori-2",
+    "lesson": 48,
+    "kanji": "弊社",
+    "kana": "へいしゃ",
+    "pitch": "①",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "敝公司",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "弊社の製品をご紹介します。",
+        "kana": "へいしゃのせいひんをごしょうかいします。",
+        "cn": "我来介绍一下敝公司的产品。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  },
+  {
+    "id": "biaori2_48_02",
+    "deckId": "biaori-2",
+    "lesson": 48,
+    "kanji": "指導",
+    "kana": "しどう",
+    "pitch": "⓪",
+    "pos": "名",
+    "transitivity": "",
+    "pairWordId": "",
+    "meaningCn": "指导",
+    "originHint": "",
+    "mnemonic": "",
+    "emoji": "",
+    "imageUrl": "",
+    "audioUrl": "",
+    "examples": [
+      {
+        "jp": "練習の後で先生の指導を受けます。",
+        "kana": "れんしゅうのあとでせんせいのしどうをうけます。",
+        "cn": "练习后我们接受老师的指导。",
+        "source": "自编例句",
+        "grammarIds": []
+      }
+    ]
+  }
+]

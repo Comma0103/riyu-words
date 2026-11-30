@@ -6,6 +6,7 @@ import { renderKanaPage } from './pages/kana.js';
 import { renderStudyPage } from './pages/study.js';
 import { renderSettingsPage } from './pages/settings.js';
 import { renderDecksPage } from './pages/decks.js';
+import { renderGrammarPage } from './pages/grammar.js';
 
 const main = document.querySelector('#app-main');
 const nav = document.querySelector('nav');
@@ -73,11 +74,6 @@ async function showPage(button) {
   const page = document.createElement('section');
   main.replaceChildren(page);
   const name = button.dataset.page;
-  if (name === 'grammar') {
-    page.className = 'card placeholder';
-    page.textContent = '阶段 4 完成后可用';
-    return;
-  }
   if (name === 'kana') {
     let settings = { speechRate: 1 };
     try {
@@ -102,9 +98,15 @@ async function showPage(button) {
     const words = entries.flat();
     if (name === 'decks') {
       renderDecksPage(page, { decks, words, data, speak, update, restoreWord });
+      return;
+    }
+    const grammar = await readFile('data/grammar.json');
+    if (signal.aborted) return;
+    if (name === 'grammar') {
+      renderGrammarPage(page, { grammar, words, settings: data.settings, speak });
     } else {
       const deck = decks.find(item => item.id === data.settings.currentDeckId);
-      renderStudyPage(page, { deck, words, data, speak, saveRecord, signal, today: pageDate });
+      renderStudyPage(page, { deck, words, grammar, data, speak, saveRecord, signal, today: pageDate });
     }
   } catch {
     page.className = 'card placeholder';

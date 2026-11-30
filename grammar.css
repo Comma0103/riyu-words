@@ -1,0 +1,83 @@
+.grammar-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+}
+.topic {
+  padding: 9px 12px;
+  border-bottom: 3px solid transparent;
+}
+.topic[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+.grammar-content {
+  display: grid;
+  gap: 12px;
+}
+.grammar-content h2 { margin: 22px 0 0; }
+.grammar-content h3 { margin: 0 0 8px; }
+.grammar-card h3 small {
+  margin-inline-start: 12px;
+  font-family: inherit;
+}
+.usage {
+  display: grid;
+  gap: 3px;
+  margin-block: 8px;
+  padding: 6px 12px;
+  border-left: 2px solid var(--line);
+}
+.usage b, .grammar-card .translation, .verb-note { font-size: .9rem; }
+.grammar-card details { margin-top: 12px; }
+.pairs { width: 100%; border-collapse: collapse; }
+.pairs th, .pairs td {
+  width: 50%;
+  text-align: start;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.pairs rt { font-size: .65em; }
+.pairs button { margin-inline-start: 6px; padding: 4px; }
+.pairs .translation { margin-top: 3px; }
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.form-grid > div {
+  background: var(--tint);
+  border-radius: 6px;
+  padding: 8px;
+}
+.form-grid dt { font-size: .85rem; }
+.form-grid dd { margin: 6px 0 0; }
+.form-grid strong { color: #9a3029; }
+.form-grid small { display: block; }
+.verb-note { margin-bottom: 0; color: var(--muted); }
+.practice fieldset {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 16px 0 0;
+  padding: 8px 0;
+}
+.practice legend { padding: 0 8px 0 0; }
+.practice button { margin-right: 8px; }
+.practice button.correct { background: var(--tint); color: var(--accent); }
+.practice .feedback { margin: 6px 0 0; }
+.study-example { margin: 16px 0; line-height: 1.65; }
+.grammar-tag {
+  display: inline-block;
+  vertical-align: top;
+  margin: 4px 6px 0 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--tint);
+  font-size: .85rem;
+}
+.grammar-tag p { margin: 4px 0; }
+@media (max-width: 540px) {
+  .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -29,7 +29,7 @@ assert.deepEqual(JSON.parse(read('package.json')), { private: true, type: 'modul
 console.log(`代码：${fileCount} 个文件，最长 ${longest} 行，第三方依赖 0 个`);
 
 const manifest = JSON.parse(read('data/manifest.json'));
-assert.deepEqual(manifest.map(deck => deck.id), ['biaori-1', 'acg-core']);
+for (const id of ['biaori-1', 'acg-core']) assert.ok(manifest.some(deck => deck.id === id));
 const words = [];
 const keys = ['id', 'deckId', 'lesson', 'kanji', 'kana', 'pitch', 'pos', 'transitivity', 'pairWordId',
   'meaningCn', 'originHint', 'mnemonic', 'emoji', 'imageUrl', 'audioUrl', 'examples'];
@@ -55,7 +55,19 @@ for (const deck of manifest) {
 }
 assert.equal(new Set(words.map(w => w.id)).size, words.length);
 const textbook = words.filter(w => w.deckId === 'biaori-1');
-assert.ok(textbook.filter(w => w.lesson <= 2).length > textbook.length / 2);
+const originalLessons = [
+  '学生 先生 留学生 教授 店員 会社員 大学 父 中国人 日本人',
+  '本 鉛筆 傘 靴 新聞 辞書 カメラ テレビ 机 かばん 時計 写真'
+];
+for (const [i, list] of originalLessons.entries()) {
+  for (const [j, kanji] of list.split(' ').entries()) {
+    const id = 'biaori1_0' + (i + 1) + '_' + String(j + 1).padStart(2, '0');
+    const original = textbook.find(w => w.id === id);
+    assert.equal(original?.kanji, kanji, id);
+    assert.equal(original.lesson, i + 1, id);
+  }
+}
+console.log('原有前两课 22 个词条的 ID、词形和课次均正确');
 assert.ok(['名', '动1', '动2', '动3', '形1'].every(pos => textbook.some(w => w.pos === pos)));
 for (const [auto, trans] of [['始まる', '始める'], ['決まる', '決める']]) {
   const a = textbook.find(w => w.kanji === auto);

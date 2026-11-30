@@ -73,7 +73,7 @@ export function renderVisualBox(container, word, animeMedia) {
   image.src = url;
 }
 
-export function renderWordCard(container, word, settings, speak) {
+export function renderWordCard(container, word, settings, speak, pair, topics) {
   const heading = element('h2', '', 'word');
   heading.lang = 'ja';
   heading.append(writtenWord(word, settings.furiganaMode));
@@ -85,12 +85,22 @@ export function renderWordCard(container, word, settings, speak) {
   const visual = element('div');
   container.append(heading, element('small', tags.filter(Boolean).join(' · ')), visual);
   container.append(element('h3', word.meaningCn));
+  if (pair) {
+    const kind = pair.transitivity === 'trans' ? '他动词' : '自动词';
+    container.append(element('p', '对照' + kind + '：' + pair.kanji + '（' + pair.meaningCn + '）'));
+  }
   if (word.originHint) container.append(element('p', word.originHint));
   function exampleLine(example) {
-    const line = element('p');
+    const line = element('div', '', 'study-example');
     const audio = action('🔊', () => play(example.jp, example.audioUrl));
     audio.setAttribute('aria-label', '朗读例句');
     line.append(highlight(example.jp, word), ' ', audio, element('span', example.cn, 'translation'));
+    for (const id of example.grammarIds) {
+      const entry = topics.find(topic => topic.id === id);
+      const tag = element('details', '', 'grammar-tag');
+      tag.append(element('summary', entry.label), element('p', entry.summary));
+      line.append(tag);
+    }
     return line;
   }
   container.append(exampleLine(word.examples[0]));

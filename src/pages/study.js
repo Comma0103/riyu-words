@@ -3,8 +3,9 @@ import { getActiveQuestions } from '../questions/index.js';
 import { buildDailyPlan, streak } from '../scheduler.js';
 import { action, element, renderWordCard } from '../visual.js';
 
-export function renderStudyPage(container, { deck, words, data, speak, saveRecord, signal, today }) {
+export function renderStudyPage(container, { deck, words, grammar, data, speak, saveRecord, signal, today }) {
   const { settings, records } = data;
+  const topics = [...grammar.particles, ...grammar.changes];
   const plan = buildDailyPlan(words, records, settings, today);
   const reviews = [...plan.review, ...plan.spot];
   const spotIds = new Set(plan.spot.map(word => word.id));
@@ -89,6 +90,8 @@ export function renderStudyPage(container, { deck, words, data, speak, saveRecor
     }
     updateProgress(0);
     const content = element('div');
+    const pair = word.pairWordId && words.find(w => w.id === word.pairWordId);
+    const showWord = () => renderWordCard(content, word, settings, speak, pair, topics);
     card.append(bar, progress, content);
     const next = action('继续', () => {
       if (!question && !queue.slice(1).some(step => step.word.id === word.id) && !record(word, false)) return;
@@ -97,7 +100,7 @@ export function renderStudyPage(container, { deck, words, data, speak, saveRecor
     }, 'primary next');
     let correct = true;
     if (!question) {
-      renderWordCard(content, word, settings, speak);
+      showWord();
       card.append(next);
       return;
     }
@@ -114,7 +117,7 @@ export function renderStudyPage(container, { deck, words, data, speak, saveRecor
         answered = true;
         updateProgress(Number(correct));
         content.replaceChildren(element('p', correct ? '答对了' : '再记一次，这道题稍后重做。', 'feedback'));
-        renderWordCard(content, word, settings, speak);
+        showWord();
         card.append(next);
         next.focus({ preventScroll: true });
       }
