@@ -10,7 +10,8 @@
 | `src/pages/decks.js` | 「词书」页：切换当前词书、按课次筛选学习范围、查看词表掌握状态、发起「本课小测」与「词汇量闪电自测」 |
 | `src/sync.js` | 跨端同步与提醒工具：`pushGist(token, gistId, saveData)` 与 `pullGist(token, gistId)`（调 GitHub REST API `https://api.github.com/gists` 读写 `jp_study_save.json`，首次无 `gistId` 自动新建私有 Gist 并返回新 ID）；`buildReminderIcs(hour, minute)` 生成每日循环提醒 `.ics` 日历文件内容 |
 | `manifest.webmanifest` | 标准 PWA 清单（支持电脑 Chrome/Edge/Safari 或手机添加到桌面/主屏幕全屏打开） |
-| 更新 `index.html`、`src/pages/study.js`、`src/pages/settings.js` | 接入 `scheduler.js` 每日三段队列（先复习、再新学、错题本回炉）、学习首页打卡概览条、设置页备份导入导出 + Gist 同步 + 每日提醒按钮 |
+| `src/exam.js`（可选拆出） | 若 `decks.js` 或 `study.js` 接近 200 行，可将抽测/错题练/词汇量自测的答题面板拆到此文件复用 |
+| 更新 `index.html`、`style.css`、`src/app.js`、`src/pages/study.js`、`src/pages/settings.js`、`docs/progress.md` | 接入 `decks.js`、`scheduler.js` 每日队列（先复习、再新学）、学习首页打卡概览条、设置页备份导入导出 + Gist 同步 + 每日提醒按钮，更新阶段 3 进度 |
 | `checks/stage3.mjs` | 阶段 3 自检脚本 |
 
 ## 二、艾宾浩斯排期规则（`src/scheduler.js`，写死不绕弯）
@@ -24,7 +25,7 @@
 5. **答题结果更新（`applyReviewResult`）**：
    - 首次学完新词小循环：`stage = 1`，`nextDate = today + 1 天`。
    - 复习/抽查**一次答对**：`stage = Math.min(6, stage + 1)`，`nextDate = today + INTERVALS[stage]` 天（`stage === 6` 为 30 天后）。
-   - 复习/抽查**答错**：`wrongCount + 1`，`slashed = false`，`stage = Math.max(1, stage - 1)`（熟词抽查答错退回 `stage = 2`），`nextDate = today + 1 天`，且当天必须在当前轮重测答对才放行。
+   - 复习/抽查**答错**：`wrongCount + 1`；若原本是熟词（`slashed === true` 或 `stage >= 6`）则退回 `stage = 2`，否则 `stage = Math.max(1, stage - 1)`；同时置 `slashed = false`、`nextDate = today + 1 天`，且当天必须在当前轮重测答对才放行。
 
 ## 三、页面分级要求
 
@@ -34,7 +35,7 @@
 |---|---|---|
 | 词书卡片列表（书名、分类标签、已掌握 / 总词数进度条、「设为当前词书」按钮） | 展开查看当前词书按课次分组的单词清单（显示日文、读音、中文、掌握状态圆点，可点小喇叭发音或恢复被误「斩」的词） | JSON 文件路径 |
 | 课次选择器（`全部课次按序学` 或 `只学第 X 课`） | | |
-| 两个特色入口按钮：「阶段/本课抽测（10题）」「错题本专练（`wrongCount > 0` 的词）」与「词库掌握度/词汇量估算自测（20题快速摸底）」 | | |
+| 三个测验入口按钮：「阶段/本课抽测（10题）」「错题本专练（`wrongCount > 0` 的词）」与「词汇量/掌握度估算自测（跨全词库抽最多 20 题估算掌握率）」 | | |
 
 ### 设置页新增块（备份、同步与每日提醒）
 
