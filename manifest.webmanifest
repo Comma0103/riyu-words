@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "日语背词",
+  "short_name": "日语背词",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f1",
+  "theme_color": "#245b4b",
+  "icons": [
+    { "src": "./icons/book-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/book-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

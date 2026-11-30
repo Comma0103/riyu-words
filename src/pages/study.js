@@ -1,12 +1,16 @@
-import { afterAnswer, buildSessionBatch, pickChoices } from '../quiz.js';
+import { afterAnswer, buildSessionBatch, pickChoices, shuffle } from '../quiz.js';
 import { getActiveQuestions } from '../questions/index.js';
+import { buildDailyPlan, streak } from '../scheduler.js';
 import { action, element, renderWordCard } from '../visual.js';
 
-export function renderStudyPage(container, { deck, words, data, speak, saveRecord, signal }) {
+export function renderStudyPage(container, { deck, words, data, speak, saveRecord, signal, today }) {
   const { settings, records } = data;
-  const fresh = words.filter(word => !records[word.id] &&
-    (!settings.currentLesson || word.lesson === settings.currentLesson));
-  const pending = fresh.slice(0, settings.dailyNewLimit);
+  const plan = buildDailyPlan(words, records, settings, today);
+  const reviews = [...plan.review, ...plan.spot];
+  const spotIds = new Set(plan.spot.map(word => word.id));
+  const fresh = plan.fresh;
+  const hasWork = reviews.length + fresh.length > 0;
+  let reviewing;
   const mistakes = new Map();
   let group = [];
   let queue = [];
@@ -17,11 +21,24 @@ export function renderStudyPage(container, { deck, words, data, speak, saveRecor
   const card = element('article', '', 'card study');
   const keys = element('details', '', 'card notes');
   keys.append(element('summary', '键盘快捷键'), element('p', '1–4 选择答案 · Space 发音 · Enter 继续 · X 斩词'));
-  container.replaceChildren(heading, card, keys);
+  const overview = element('p');
+  function updateOverview() {
+    const days = data.studyDays;
+    const checked = days.includes(today) ? '今日已打卡' : '今日未打卡';
+    overview.textContent = checked + ' · 连续 ' + streak(days, today) + ' 天';
+  }
+  updateOverview();
+  container.replaceChildren(heading, overview, card, keys);
 
-  function record(word, slashed) {
+  function record(word, slashed, correct = true) {
     try {
-      saveRecord(word, slashed, mistakes.get(word.id) || 0);
+      let kind = 'new';
+      if (reviewing) kind = spotIds.has(word.id) ? 'spot' : 'review';
+      const mistakesForWord = mistakes.get(word.id) || 0;
+      const result = saveRecord(word, { kind, correct, slashed, mistakes: mistakesForWord }, today);
+      if (!result) return false;
+      if (!data.studyDays.includes(today)) data.studyDays.push(today);
+      updateOverview();
       return true;
     } catch {
       if (!card.querySelector('[role="alert"]')) {
@@ -35,14 +52,19 @@ export function renderStudyPage(container, { deck, words, data, speak, saveRecor
 
   function draw() {
     if (!queue.length) {
-      group = pending.splice(0, 5);
-      queue = buildSessionBatch(group, word => getActiveQuestions(word, settings));
+      reviewing = reviews.length > 0;
+      group = (reviewing ? reviews : fresh).splice(0, 5);
+      if (reviewing) {
+        queue = group.map(word => ({ word, question: shuffle(getActiveQuestions(word, settings))[0] }));
+      } else {
+        queue = buildSessionBatch(group, word => getActiveQuestions(word, settings));
+      }
       total = queue.length;
     }
     card.replaceChildren();
     if (!queue.length) {
       keys.hidden = true;
-      card.append(element('h2', fresh.length ? '这轮学完了' : '当前范围内没有新词了'));
+      card.append(element('h2', hasWork ? '今天的计划已完成' : '今天没有待学的词了'));
       return;
     }
     const { word, question } = queue[0];
@@ -55,13 +77,14 @@ export function renderStudyPage(container, { deck, words, data, speak, saveRecor
       draw();
     });
     slash.classList.add('slash');
+    const kind = reviewing ? '复习' : '新学';
     bar.append(count, slash);
     const progress = element('progress');
     progress.setAttribute('aria-label', '本组学习进度');
     progress.max = total;
     function updateProgress(answeredCount) {
       const position = group.indexOf(word) + 1;
-      count.textContent = `本组第 ${position} / ${group.length} 词 · 剩余 ${left - answeredCount} 题`;
+      count.textContent = `${kind} · 本组第 ${position} / ${group.length} 词 · 剩余 ${left - answeredCount} 题`;
       progress.value = total - queue.length + answeredCount;
     }
     updateProgress(0);
@@ -86,7 +109,8 @@ export function renderStudyPage(container, { deck, words, data, speak, saveRecor
         if (answered || !content.isConnected) return;
         correct = result;
         if (correct && !queue.slice(1).some(step => step.word.id === word.id) && !record(word, false)) return;
-        if (!correct) mistakes.set(word.id, (mistakes.get(word.id) || 0) + 1);
+        if (!correct && reviewing && !record(word, false, false)) return;
+        if (!correct && !reviewing) mistakes.set(word.id, (mistakes.get(word.id) || 0) + 1);
         answered = true;
         updateProgress(Number(correct));
         content.replaceChildren(element('p', correct ? '答对了' : '再记一次，这道题稍后重做。', 'feedback'));

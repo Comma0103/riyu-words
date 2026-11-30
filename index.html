@@ -4,7 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>日语背词</title>
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#245b4b">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/book-192.png">
+  <link rel="apple-touch-icon" href="./icons/book-192.png">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./src/app.js"></script>
 </head>
@@ -19,10 +22,10 @@
       日语背词
     </div>
     <nav aria-label="主导航">
-      <button data-page="study">学习</button>
+      <button data-page="study" aria-current="page">学习</button>
       <button data-page="decks">词书</button>
       <button data-page="grammar">语法</button>
-      <button data-page="kana" aria-current="page">五十音</button>
+      <button data-page="kana">五十音</button>
       <button data-page="settings">设置</button>
     </nav>
   </header>

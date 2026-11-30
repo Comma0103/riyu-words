@@ -62,5 +62,14 @@ export function exportJson(data) {
 }
 
 export function parseImportJson(text) {
-  return checkSave(readJson(text));
+  const data = checkSave(readJson(text));
+  const date = /^\d{4}-\d{2}-\d{2}$/;
+  for (const [id, record] of Object.entries(data.records)) {
+    if (record?.wordId !== id || !Number.isInteger(record.stage) || record.stage < 0 || record.stage > 6 ||
+        !date.test(record.lastDate) || !date.test(record.nextDate) || typeof record.slashed !== 'boolean' ||
+        !Number.isInteger(record.wrongCount) || record.wrongCount < 0) {
+      throw new Error('备份中的单词学习记录有误。');
+    }
+  }
+  return data;
 }
