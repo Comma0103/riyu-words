@@ -4,20 +4,48 @@
     "title": "新版标准日本语·初级上",
     "category": "教材",
     "file": "data/decks/biaori-1.json",
-    "wordCount": 160
+    "wordCount": 1014
   },
   {
     "id": "biaori-2",
     "title": "新版标准日本语·初级下",
     "category": "教材",
     "file": "data/decks/biaori-2.json",
-    "wordCount": 30
+    "wordCount": 1018
+  },
+  {
+    "id": "biaori-3",
+    "title": "新版标准日本语·中级上",
+    "category": "教材",
+    "file": "data/decks/biaori-3.json",
+    "wordCount": 1640
+  },
+  {
+    "id": "biaori-4",
+    "title": "新版标准日本语·中级下",
+    "category": "教材",
+    "file": "data/decks/biaori-4.json",
+    "wordCount": 1779
+  },
+  {
+    "id": "biaori-5",
+    "title": "新版标准日本语·高级上",
+    "category": "教材",
+    "file": "data/decks/biaori-5.json",
+    "wordCount": 1641
+  },
+  {
+    "id": "biaori-6",
+    "title": "新版标准日本语·高级下",
+    "category": "教材",
+    "file": "data/decks/biaori-6.json",
+    "wordCount": 1388
   },
   {
     "id": "acg-core",
     "title": "ACG 二次元高频词",
     "category": "兴趣",
     "file": "data/decks/acg-core.json",
-    "wordCount": 60
+    "wordCount": 93
   }
 ]
