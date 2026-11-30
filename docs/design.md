@@ -1,0 +1,168 @@
+# 整体设计（docs/design.md）
+
+所有阶段共用。讲清楚这个小工具长什么样、分哪几块、数据怎么存。每个阶段具体写什么看 `docs/stages/`。
+
+## 1. 做什么、不做什么
+
+面向有中文母语和较好英语基础、正在重新系统打基础的日语初学者：
+- **输入优先**：先认读、听音、看例句，默认只出点选题；听力和拼写做成开关（默认关）。
+- **图文与语境结合**：支持展示动漫场景图或轻量图标助记，没图时自动退化为清爽的例句高亮卡；单词和例句都带小喇叭发音。
+- **科学复习**：按艾宾浩斯间隔（昨天、前天优先，再按 4/7/15/30 天复习，外加熟词随机抽查），设每日上限防止断签堆积，太熟的词一键「斩」。
+- **轻语法联动**：刷词时例句里能顺手看助词和动词原形；独立设一个「微语法」页，放格助词用法、自他动词对比、动词活用规则表。
+- **电脑为主、手机可用**：纯静态网页，本地一行命令能开，放到 GitHub Pages 手机也能开；本地 `localStorage` 存储，带 JSON 导入导出和可选的 GitHub Gist 一键同步。
+
+**不做**：账号密码、自建后端服务器、在线社区、AI 聊天陪练、付费词书商城、生硬复杂的炫技动效。
+
+## 2. 用词表
+
+一个概念只叫一个名字，代码统一用右列英文名：
+
+| 中文 | 代码名 | 意思 |
+|---|---|---|
+| 词书 | `deck` | 一本词库（如《新标日》初级上册、ACG 常用词），存成一个 JSON 文件 |
+| 课次 | `lesson` | 词书里的第几课（数字，如 `1` 代表第 1 课） |
+| 单词 | `word` | 词库里的一条记录 |
+| 例句 | `example` | 挂在单词下的日文句子、中文翻译及可选音频/配图 |
+| 假名注音 | `furigana` | 汉字上方的平假名读音标注 |
+| 学习记录 | `record` | 某个单词当前的记忆阶梯、下次复习日期和错题次数 |
+| 记忆阶梯 | `stage` | 整数 `0`~`6`，对应新学与 `[1, 2, 4, 7, 15, 30]` 天复习间隔 |
+| 斩 | `slashed` | 用户手动标为“已彻底掌握”，直接跳过常规复习，只做低频随机抽查 |
+| 题型 | `question` | 一种出题插件（如看日选汉、看汉字选读音） |
+| 微语法 | `grammar` | 一条独立的语法卡片（格助词、自他动词对比、动词活用规则） |
+| 设置 | `settings` | 每日词量、题型开关、注音显示方式、语速、Gist 同步参数 |
+| 存档数据 | `saveData` | 本地存储与导入导出同步用的唯一顶层 JSON 对象 |
+
+## 3. 数据格式（唯一标准）
+
+### 3.1 词书目录 `data/manifest.json`
+新增词书只需往 `data/decks/` 放一个 JSON 文件，并在 `manifest.json` 数组里加一项：
+```json
+[
+  { "id": "biaori-1", "title": "新版标准日本语·初级上", "category": "教材", "file": "data/decks/biaori-1.json", "wordCount": 40 },
+  { "id": "acg-core", "title": "ACG 二次元高频词", "category": "兴趣", "file": "data/decks/acg-core.json", "wordCount": 20 }
+]
+```
+
+### 3.2 单词条目 `word`（在 `data/decks/*.json` 数组内）
+```json
+{
+  "id": "biaori1_01_01",
+  "deckId": "biaori-1",
+  "lesson": 1,
+  "kanji": "卒業式",
+  "kana": "そつぎょうしき",
+  "pitch": "③",
+  "pos": "名",
+  "transitivity": "",
+  "pairWordId": "",
+  "meaningCn": "毕业典礼",
+  "originHint": "",
+  "mnemonic": "卒业就是毕业，注意「業（ぎょう）」有长音",
+  "emoji": "🎓",
+  "imageUrl": "",
+  "audioUrl": "",
+  "examples": [
+    {
+      "jp": "卒業式の時間が決まりましたか。",
+      "kana": "そつぎょうしきの じかんが きまりましたか。",
+      "cn": "毕业典礼的时间定下来了吗？",
+      "source": "标日初级",
+      "grammarIds": ["particle-ga", "pair-kimaru"]
+    }
+  ]
+}
+```
+注：动词的 `pos` 统一填 `"动1"`（五段）、`"动2"`（一段）、`"动3"`（サ变/カ变）；`transitivity` 填 `"auto"`（自动词）、`"trans"`（他动词）或 `""`；外来语或同形异义词在 `originHint` 写明（如 `"源自英语 television"` 或 `"注意：日语「手紙」是书信，不是卫生纸"`）。
+
+### 3.3 本地存档 `saveData`（存在 `localStorage` 的 `"jp_study_save_v1"` 键下）
+```json
+{
+  "version": 1,
+  "updatedAt": "2026-11-30T20:00:00Z",
+  "settings": {
+    "currentDeckId": "biaori-1",
+    "currentLesson": 0,
+    "dailyNewLimit": 15,
+    "dailyReviewCap": 60,
+    "furiganaMode": "always",
+    "speechRate": 1.0,
+    "enableListening": false,
+    "enableSpelling": false,
+    "enableAnimeMedia": true,
+    "gistToken": "",
+    "gistId": ""
+  },
+  "records": {
+    "biaori1_01_01": {
+      "wordId": "biaori1_01_01",
+      "stage": 2,
+      "slashed": false,
+      "lastDate": "2026-11-28",
+      "nextDate": "2026-11-30",
+      "wrongCount": 1
+    }
+  },
+  "studyDays": ["2026-11-28", "2026-11-29", "2026-11-30"]
+}
+```
+注：`currentLesson` 为 `0` 表示按整本词书顺序学，大于 `0` 表示只学指定课次。
+
+## 4. 关键可插拔机制
+
+1. **题型插件（`src/questions/<名字>.js`）**
+   每个文件默认导出一个对象，格式固定：
+   ```js
+   export default {
+     id: 'jp-to-cn',
+     name: '看日选汉',
+     defaultOn: true, // false 表示受设置开关控制（如听力、拼写）
+     canAsk(word, settings) { return true; },
+     render(container, { word, choices, settings, speak, onAnswer }) {
+       // 在 container 里画题目；用户作答后调用 onAnswer(isCorrect)
+     }
+   };
+   ```
+   `src/questions/index.js` 只是一个数组，把启用的插件列出来。增删题型不动主流程。
+
+2. **配图三级自动降级（在单词卡与题卡中共用）**
+   - 第 1 级：若 `word.imageUrl` 有图，或开启了 `enableAnimeMedia` 且 `src/media.js` 从 ImmersionKit 公开接口（`https://apiv2.immersionkit.com/look_up_dictionary?keyword=词&category=anime`）拿到了动漫截图，展示真实图片与出处小字；图片加载失败自动跳第 2 级。
+   - 第 2 级：若有 `emoji` 或 `mnemonic`，展示大号图标 + 助记短句框。
+   - 第 3 级：以上都没有时，展示类似「不背单词」的纯文本语境框——把当前词在例句里高亮放大。
+
+3. **发音回退（`src/audio.js`）**
+   调用 `speak(text, audioUrl, rate)`：有 `audioUrl` 先播音频文件，播放报错或无链接时直接调用浏览器原生 `speechSynthesis`（`lang = 'ja-JP'`）。
+
+## 5. 目录结构
+
+不建多余层级，全部平铺清晰：
+
+```text
+AGENTS.md                # 开发与评审约定
+README.md                # 启动与使用说明（阶段 1 建）
+package.json             # 仅 3 行 {"private":true,"type":"module"}，零依赖，供 node 自检识别 ES Module
+index.html               # 唯一网页入口
+style.css                # 全局样式（日系清爽卡片风，电脑/手机自适应）
+docs/
+  design.md              # 本文件
+  progress.md            # 阶段进度表
+  stages/                # 阶段任务单（1~4）
+data/
+  manifest.json          # 词书清单
+  kana.json              # 五十音数据
+  grammar.json           # 微语法数据（阶段 4）
+  decks/                 # 词书 JSON 文件
+src/
+  app.js                 # 顶栏导航与页面切换入口
+  store.js               # localStorage 读写、默认设置补全、JSON 备份导入导出
+  audio.js               # 小喇叭日语朗读封装
+  media.js               # ImmersionKit 动漫截图与原声查询（带内存缓存与超时降级）
+  visual.js              # 三级自动降级视觉框渲染（真图 -> 图标助记 -> 例句高亮）
+  sync.js                # GitHub Gist 跨端同步与每日日历提醒 (.ics) 生成
+  scheduler.js           # 纯函数：艾宾浩斯队列生成与答题后阶梯更新
+  quiz.js                # 纯函数：抽干扰项、组装今日学习/复习小循环
+  conjugator.js          # 纯函数：日语动词活用变形规则（五段/一段/サ变/カ变）
+  questions/             # 题型插件目录（一题一文件）
+  pages/                 # 五张主页面（study.js, decks.js, grammar.js, kana.js, settings.js）
+checks/                  # 阶段自检脚本（stage1.mjs ~ stage4.mjs）
+scripts/                 # 离线词库转换校验脚本（阶段 4）
+```
