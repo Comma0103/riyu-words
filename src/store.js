@@ -9,6 +9,7 @@ const defaults = {
   enableListening: false,
   enableSpelling: false,
   enableAnimeMedia: true,
+  enableSound: true,
   gistToken: '',
   gistId: ''
 };
@@ -43,6 +44,7 @@ export function loadSave(storage = window.localStorage) {
   return checkSave({
     version: 1,
     updatedAt: new Date().toISOString(),
+    session: null,
     records: {},
     studyDays: [],
     ...saved,
@@ -64,6 +66,21 @@ export function exportJson(data) {
 export function parseImportJson(text) {
   const data = checkSave(readJson(text));
   const date = /^\d{4}-\d{2}-\d{2}$/;
+  if (data.session != null) {
+    const s = data.session;
+    const count = n => Number.isSafeInteger(n) && n >= 0;
+    const id = value => typeof value === 'string' && value.length > 0;
+    const ids = list => Array.isArray(list) && list.every(id);
+    if (!isObject(s) || !date.test(s.day) || !id(s.deckId) || !count(s.lesson) ||
+        !['new', 'review', 'spot'].includes(s.kind) || ![null, false, true].includes(s.revealed) ||
+        ![s.fresh, s.review, s.spot, s.group].every(ids) || !count(s.done?.new) || !count(s.done?.review) ||
+        !isObject(s.mistakes) || !Object.values(s.mistakes).every(count) || !Array.isArray(s.queue) ||
+        (s.revealed !== null && !s.queue.length) || !s.queue.every(step =>
+          step && s.group.includes(step.wordId) && id(step.questionId) && typeof step.firstMeet === 'boolean'
+          && ids(step.choices) && step.choices.includes(step.wordId))) {
+      throw new Error('备份中的本组学习进度有误。');
+    }
+  }
   for (const [id, record] of Object.entries(data.records)) {
     if (record?.wordId !== id || !Number.isInteger(record.stage) || record.stage < 0 || record.stage > 6 ||
         !date.test(record.lastDate) || !date.test(record.nextDate) || typeof record.slashed !== 'boolean' ||

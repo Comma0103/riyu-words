@@ -1,4 +1,4 @@
-import { fetchAnimeMedia } from './media.js';
+import { fetchAnimeList, fetchAnimeMedia } from './media.js';
 
 export function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -52,6 +52,25 @@ export function showChoices(container, word, choices, label, onAnswer) {
   container.append(list);
 }
 
+export function choiceThumbnail(word, settings) {
+  const box = element('span', '', 'choice-image');
+  box.dataset.pos = word.pos[0];
+  box.setAttribute('aria-hidden', 'true');
+  box.append(element('b', word.emoji || [...word.kanji][0]));
+  if (!word.emoji) box.append(element('span', word.pos, 'pos-label'));
+  function show(url) {
+    const image = new Image();
+    image.alt = '';
+    image.onload = () => box.replaceChildren(image);
+    image.src = url;
+  }
+  if (word.imageUrl) show(word.imageUrl);
+  else fetchAnimeMedia(word.kanji, settings).then(media => {
+    if (media) show(media.imageUrl);
+  });
+  return box;
+}
+
 export function renderVisualBox(container, word, animeMedia) {
   const fallback = element('div', '', 'visual');
   if (word.emoji || word.mnemonic) {
@@ -60,14 +79,14 @@ export function renderVisualBox(container, word, animeMedia) {
     fallback.append(highlight(word.examples[0].jp, word));
   }
   container.replaceChildren(fallback);
-  const url = word.imageUrl || animeMedia?.imageUrl;
+  const url = animeMedia?.imageUrl || word.imageUrl;
   if (!url) return;
   const image = new Image();
-  image.alt = word.imageUrl ? word.kanji : animeMedia.source;
+  image.alt = animeMedia?.source || word.kanji;
   image.onload = () => {
     if (fallback.parentNode !== container) return;
     const figure = element('figure');
-    figure.append(image, element('figcaption', word.imageUrl ? '词书配图' : animeMedia.source));
+    figure.append(image, element('figcaption', animeMedia?.source || '词书配图'));
     container.replaceChildren(figure);
   };
   image.src = url;
@@ -86,8 +105,15 @@ export function renderWordCard(container, word, settings, speak, pair, topics) {
   container.append(heading, element('small', tags.filter(Boolean).join(' · ')), visual);
   container.append(element('h3', word.meaningCn));
   if (pair) {
-    const kind = pair.transitivity === 'trans' ? '他动词' : '自动词';
-    container.append(element('p', '对照' + kind + '：' + pair.kanji + '（' + pair.meaningCn + '）'));
+    const line = element('p');
+    container.append(line);
+    pair.then(other => {
+      if (!other) return;
+      const kind = other.transitivity === 'trans' ? '他动词' : '自动词';
+      line.textContent = '对照' + kind + '：' + other.kanji + '（' + other.meaningCn + '）';
+    }).catch(() => {
+      line.textContent = '配对词暂时无法读取。';
+    });
   }
   if (word.originHint) container.append(element('p', word.originHint));
   function exampleLine(example) {
@@ -112,13 +138,28 @@ export function renderWordCard(container, word, settings, speak, pair, topics) {
   more.hidden = word.examples.length < 2;
   container.append(more);
   renderVisualBox(visual, word, null);
-  fetchAnimeMedia(word.kanji, settings).then(media => {
-    if (!media || !container.isConnected) return;
-    if (!word.imageUrl) renderVisualBox(visual, word, media);
-    const quote = element('p', media.jp);
-    quote.lang = 'ja';
-    quote.append(' ', action('🔊 台词', () => play(media.jp, media.audioUrl)));
-    more.append(quote, element('small', media.source));
+  fetchAnimeList(word.kanji, settings).then(list => {
+    if (!list.length || !visual.isConnected) return;
+    let index = word.imageUrl ? -1 : 0;
+    const caption = element('div');
+    visual.after(caption);
+    function draw() {
+      const media = list[index];
+      renderVisualBox(visual, word, media);
+      const voice = action('🔊 台词', () => play(media.jp, media.audioUrl));
+      caption.replaceChildren(element('span', media.jp), voice);
+    }
+    if (index === 0) draw();
+    if (list.length > 1) caption.after(action('换张动漫图', () => {
+      index = (index + 1) % list.length;
+      draw();
+    }));
+    for (const media of list) {
+      const quote = element('p', media.jp);
+      quote.lang = 'ja';
+      quote.append(' ', action('🔊 台词', () => play(media.jp, media.audioUrl)));
+      more.append(quote, element('small', media.source));
+    }
     more.hidden = false;
   });
 }

@@ -53,7 +53,7 @@ export function buildReminderIcs(hour, minute) {
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Japanese Study//Daily Reminder//ZH',
     'BEGIN:VEVENT', 'UID:daily-study-' + pad(hour) + pad(minute) + '@jp-study.local',
     'DTSTAMP:' + stamp, 'DTSTART:' + date + 'T' + pad(hour) + pad(minute) + '00',
-    'DURATION:PT5M', 'RRULE:FREQ=DAILY', 'SUMMARY:日语背词',
+    'DURATION:PT5M', 'RRULE:FREQ=DAILY', 'SUMMARY:日雨单词',
     'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:复习今天的日语单词',
     'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''
   ].join('\r\n');
@@ -84,7 +84,7 @@ export function scheduleNotification(time = reminderTime) {
   if (next <= new Date()) next.setDate(next.getDate() + 1);
   timer = setTimeout(() => {
     try {
-      new Notification('日语背词', { body: '今天的单词等你来复习。' });
+      new Notification('日雨单词', { body: '今天的单词等你来复习。' });
     } finally {
       scheduleNotification();
     }

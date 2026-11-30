@@ -1,4 +1,4 @@
-import { action, element, highlight, showChoices, writtenWord } from '../visual.js';
+import { action, choiceThumbnail, element, highlight, writtenWord } from '../visual.js';
 
 export default {
   id: 'jp-to-cn',
@@ -13,8 +13,16 @@ export default {
     const voice = action('🔊', play);
     voice.setAttribute('aria-label', '朗读单词');
     title.append(voice);
-    container.append(title, highlight(word.examples[0].jp, word));
-    const label = choice => [choice.emoji, choice.meaningCn].filter(Boolean).join(' ');
-    showChoices(container, word, choices, label, onAnswer);
+    const example = word.examples.find(e => e.jp.includes(word.kanji) || e.jp.includes(word.kana));
+    container.append(title, highlight((example || word.examples[0]).jp, word));
+    const grid = element('div', '', 'answers picture-choices');
+    choices.forEach((choice, i) => {
+      const button = action('', () => onAnswer(choice.id === word.id), 'option');
+      button.append(choiceThumbnail(choice, settings), element('small', String(i + 1)));
+      button.append(element('span', choice.meaningCn, 'choice-caption'));
+      grid.append(button);
+    });
+    container.append(grid);
+    play();
   }
 };

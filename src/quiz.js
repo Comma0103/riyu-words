@@ -22,12 +22,16 @@ export function pickChoices(targetWord, allWords, count = 4) {
 
 export function buildSessionBatch(words, getQuestions, batchSize = 5) {
   const group = words.slice(0, batchSize);
-  const cards = group.map(word => ({ word, question: null }));
-  const quizzes = group.flatMap(word => {
-    const active = shuffle(getQuestions(word)).slice(0, 1 + Math.floor(Math.random() * 2));
-    return active.map(question => ({ word, question }));
-  });
-  return [...cards, ...quizzes];
+  const first = [];
+  const practice = [];
+  for (const word of group) {
+    const active = shuffle(getQuestions(word));
+    const intro = active.find(q => q.id === 'jp-to-cn') || active[0];
+    const other = active.find(q => q !== intro) || intro;
+    first.push({ word, question: intro, firstMeet: true });
+    practice.push({ word, question: other, firstMeet: false });
+  }
+  return [...first, ...practice];
 }
 
 export function afterAnswer(queue, correct) {

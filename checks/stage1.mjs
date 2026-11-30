@@ -76,6 +76,7 @@ assert.deepEqual(data.settings, {
   enableListening: false,
   enableSpelling: false,
   enableAnimeMedia: true,
+  enableSound: true,
   gistToken: '',
   gistId: ''
 });
@@ -96,5 +97,5 @@ assert.deepEqual(parseImportJson(exportJson(data)), data);
 for (const invalid of ['{', 'null', '{}', JSON.stringify({ ...data, records: [] })]) {
   assert.throws(() => parseImportJson(invalid), { name: 'Error', message: /[\u4e00-\u9fff]/ });
 }
-console.log('存档：11 项默认设置、缺项补全、保存再读、导出再导入、非法导入均通过');
+console.log('存档：12 项默认设置、缺项补全、保存再读、导出再导入、非法导入均通过');
 console.log('阶段 1 自检全部通过');

@@ -1,137 +1,161 @@
-import { afterAnswer, buildSessionBatch, pickChoices, shuffle } from '../quiz.js';
-import { getActiveQuestions } from '../questions/index.js';
-import { buildDailyPlan, streak } from '../scheduler.js';
+import { playCue } from '../audio.js';
+import { prefetchMedia } from '../media.js';
+import { getActiveQuestions, questions } from '../questions/index.js';
+import { streak } from '../scheduler.js';
+import {
+  answerStep, continueStep, createSession, dailyTotals, extraWords, pendingPool, startGroup
+} from '../session.js';
 import { action, element, renderWordCard } from '../visual.js';
 
-export function renderStudyPage(container, { deck, words, grammar, data, speak, saveRecord, signal, today }) {
-  const { settings, records } = data;
-  const topics = [...grammar.particles, ...grammar.changes];
-  const plan = buildDailyPlan(words, records, settings, today);
-  const reviews = [...plan.review, ...plan.spot];
-  const spotIds = new Set(plan.spot.map(word => word.id));
-  const fresh = plan.fresh;
-  const hasWork = reviews.length + fresh.length > 0;
-  let reviewing;
-  const mistakes = new Map();
-  let group = [];
-  let queue = [];
-  let total = 0;
-
+export function renderStudyPage(container, { deck, words, grammar, data, speak, persist,
+  signal, today, deckOf, loadDeck }) {
+  const { settings } = data;
+  let session = data.session;
+  const resumed = session?.day === today && session.deckId === deck.id
+    && session.lesson === settings.currentLesson;
+  if (!resumed) session = createSession(words, data, today, deckOf);
+  let byId;
   const heading = element('div', '', 'page-title');
   heading.append(element('h1', '今日学习'), element('span', deck.title));
+  const overview = element('p');
   const card = element('article', '', 'card study');
   const keys = element('details', '', 'card notes');
   keys.append(element('summary', '键盘快捷键'), element('p', '1–4 选择答案 · Space 发音 · Enter 继续 · X 斩词'));
-  const overview = element('p');
-  function updateOverview() {
-    const days = data.studyDays;
-    const checked = days.includes(today) ? '今日已打卡' : '今日未打卡';
-    overview.textContent = checked + ' · 连续 ' + streak(days, today) + ' 天';
-  }
-  updateOverview();
   container.replaceChildren(heading, overview, card, keys);
 
-  function record(word, slashed, correct = true) {
+  function report(message) {
+    card.querySelector('[role="alert"]')?.remove();
+    const error = element('p', message);
+    error.setAttribute('role', 'alert');
+    card.append(error);
+  }
+
+  function save(next, record) {
+    if (signal.aborted) return false;
+    const active = next.queue.length || next[pendingPool(next)].length;
     try {
-      let kind = 'new';
-      if (reviewing) kind = spotIds.has(word.id) ? 'spot' : 'review';
-      const mistakesForWord = mistakes.get(word.id) || 0;
-      const result = saveRecord(word, { kind, correct, slashed, mistakes: mistakesForWord }, today);
-      if (!result) return false;
-      if (!data.studyDays.includes(today)) data.studyDays.push(today);
-      updateOverview();
+      if (!persist(active ? next : null, record)) return false;
+      session = next;
       return true;
     } catch {
-      if (!card.querySelector('[role="alert"]')) {
-        const error = element('p', '学习记录未能保存，请检查浏览器存储后重试。');
-        error.setAttribute('role', 'alert');
-        card.append(error);
-      }
+      report('本步未能保存，请检查浏览器存储后重试。');
       return false;
     }
   }
 
-  function draw() {
-    if (!queue.length) {
-      reviewing = reviews.length > 0;
-      group = (reviewing ? reviews : fresh).splice(0, 5);
-      if (reviewing) {
-        queue = group.map(word => ({ word, question: shuffle(getActiveQuestions(word, settings))[0] }));
-      } else {
-        queue = buildSessionBatch(group, word => getActiveQuestions(word, settings));
-      }
-      total = queue.length;
-    }
+  function updateOverview() {
+    const total = dailyTotals(session);
+    const done = session.done;
+    const days = streak(data.studyDays, today);
+    const reviews = `今日复习 ${done.review}/${total.review}`;
+    overview.textContent = reviews + ` · 今日新词 ${done.new}/${total.new} · 连续打卡 ${days} 天`;
+  }
+
+  async function openGroup() {
+    updateOverview();
     card.replaceChildren();
-    if (!queue.length) {
-      keys.hidden = true;
-      card.append(element('h2', hasWork ? '今天的计划已完成' : '今天没有待学的词了'));
+    const pending = session[pendingPool(session)];
+    const id = session.queue[0]?.wordId || pending[0];
+    keys.hidden = !id;
+    if (!id) {
+      card.append(element('h2', '今天的计划已完成'));
+      const remaining = extraWords(words, data.records, session.lesson);
+      const extra = action('再背一组新词（+5 词）', () => {
+        const next = structuredClone(session);
+        next.fresh = remaining;
+        if (save(next)) openGroup();
+      }, 'primary');
+      extra.disabled = !remaining.length;
+      card.append(extra);
+      if (extra.disabled) card.append(element('p', '当前范围的词已全部学过。'));
       return;
     }
-    const { word, question } = queue[0];
-    const bar = element('div', '', 'controls');
-    const left = queue.filter(step => step.question).length;
-    const count = element('span');
-    const slash = action('斩！', () => {
-      if (!record(word, true)) return;
-      queue = queue.filter(step => step.word.id !== word.id);
+    try {
+      const owner = deckOf(id) || deck.id;
+      const entries = owner === deck.id ? words : await loadDeck(owner);
+      if (signal.aborted) return;
+      byId = new Map(entries.map(w => [w.id, w]));
+      if (!session.queue.length) {
+        const next = structuredClone(session);
+        startGroup(next, entries, word => getActiveQuestions(word, settings));
+        if (!save(next)) {
+          card.append(action('重试', openGroup));
+          return;
+        }
+      }
+      const ids = new Set(session.queue.flatMap(step => [step.wordId, ...step.choices]));
+      prefetchMedia([...ids].map(id => byId.get(id)), settings);
       draw();
-    });
-    slash.classList.add('slash');
-    const kind = reviewing ? '复习' : '新学';
-    bar.append(count, slash);
+    } catch {
+      if (signal.aborted) return;
+      report('本组词条读取失败，请检查词书后重试。');
+      card.append(action('重试', openGroup));
+    }
+  }
+
+  function advance(slash) {
+    const next = structuredClone(session);
+    let record;
+    if (slash) record = answerStep(next, data.records, true, true);
+    else continueStep(next);
+    if (!save(next, record)) return;
+    if (session.queue.length) draw();
+    else openGroup();
+  }
+
+  function draw() {
+    updateOverview();
+    const step = session.queue[0];
+    const word = byId.get(step.wordId);
+    const active = getActiveQuestions(word, settings);
+    // 既有题型保留原题；插件下线后，改用仍可出的题。
+    const question = questions.find(q => q.id === step.questionId) || active[0];
+    const bar = element('div', '', 'controls');
+    const position = session.group.indexOf(word.id) + 1;
+    const length = session.group.length;
+    const kind = session.kind === 'new' ? '新词' : '复习';
+    const left = session.queue.length - Number(session.revealed === true);
+    bar.append(element('span', `${kind} · 本组第 ${position} / ${length} 词 · 剩余 ${left} 题`));
+    bar.append(action('斩！', () => advance(true), 'replay slash'));
     const progress = element('progress');
     progress.setAttribute('aria-label', '本组学习进度');
-    progress.max = total;
-    function updateProgress(answeredCount) {
-      const position = group.indexOf(word) + 1;
-      count.textContent = `${kind} · 本组第 ${position} / ${group.length} 词 · 剩余 ${left - answeredCount} 题`;
-      progress.value = total - queue.length + answeredCount;
-    }
-    updateProgress(0);
+    progress.max = length * (session.kind === 'new' ? 2 : 1);
+    progress.value = progress.max - left;
     const content = element('div');
-    const pair = word.pairWordId && words.find(w => w.id === word.pairWordId);
-    const showWord = () => renderWordCard(content, word, settings, speak, pair, topics);
-    card.append(bar, progress, content);
-    const next = action('继续', () => {
-      if (!question && !queue.slice(1).some(step => step.word.id === word.id) && !record(word, false)) return;
-      queue = afterAnswer(queue, correct);
-      draw();
-    }, 'primary next');
-    let correct = true;
-    if (!question) {
-      showWord();
+    card.replaceChildren(bar, progress, content);
+    if (session.revealed !== null) {
+      content.append(element('p', session.revealed ? '答对了' : '再记一次，这道题稍后重做。', 'feedback'));
+      const pairId = word.pairWordId;
+      const pair = pairId && (byId.has(pairId) ? Promise.resolve(byId.get(pairId)) :
+        loadDeck(deckOf(pairId)).then(entries => entries.find(w => w.id === pairId)));
+      renderWordCard(content, word, settings, speak, pair, [...grammar.particles, ...grammar.changes]);
+      const next = action('继续', () => advance(false), 'primary next');
       card.append(next);
+      next.focus({ preventScroll: true });
       return;
     }
     content.append(element('p', question.name, 'kind'));
-    let answered = false;
     question.render(content, {
-      word, choices: pickChoices(word, words), settings, speak,
-      onAnswer(result) {
-        if (answered || !content.isConnected) return;
-        correct = result;
-        if (correct && !queue.slice(1).some(step => step.word.id === word.id) && !record(word, false)) return;
-        if (!correct && reviewing && !record(word, false, false)) return;
-        if (!correct && !reviewing) mistakes.set(word.id, (mistakes.get(word.id) || 0) + 1);
-        answered = true;
-        updateProgress(Number(correct));
-        content.replaceChildren(element('p', correct ? '答对了' : '再记一次，这道题稍后重做。', 'feedback'));
-        showWord();
-        card.append(next);
-        next.focus({ preventScroll: true });
+      word, choices: step.choices.map(id => byId.get(id)), settings, speak,
+      onAnswer(correct) {
+        if (!content.isConnected || signal.aborted) return;
+        const next = structuredClone(session);
+        const record = answerStep(next, data.records, correct);
+        if (!save(next, record)) return;
+        playCue(correct, settings);
+        draw();
       }
     });
   }
 
   window.addEventListener('keydown', event => {
-    if (!queue.length || event.repeat || event.isComposing) return;
+    if (!byId || !session.queue.length || event.repeat || event.isComposing) return;
     if (event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
     if (event.target.closest?.('nav, summary') && ['Enter', ' '].includes(event.key)) return;
-    const { word } = queue[0];
-    if (event.code === 'Space' || event.key === ' ') {
+    if (event.key === ' ') {
       event.preventDefault();
+      const word = byId.get(session.queue[0].wordId);
       speak(word.kana, { audioUrl: word.audioUrl, rate: settings.speechRate });
       return;
     }
@@ -144,9 +168,10 @@ export function renderStudyPage(container, { deck, words, grammar, data, speak, 
       button.click();
     }
   }, { signal });
-  draw();
   if (document.activeElement.closest('nav')) {
     container.tabIndex = -1;
     container.focus({ preventScroll: true });
   }
+  if (!resumed && (data.session || session[pendingPool(session)].length) && !save(session)) return;
+  openGroup();
 }

@@ -50,7 +50,7 @@ const advancedForms = [
   ['受身形', 'passive'], ['使役形', 'causative'], ['使役受身形', 'causativePassive']
 ];
 
-function sandbox({ presets, note }, words) {
+function sandbox({ presets, note }, words, otherDecks, loadDeck) {
   const card = element('section', '', 'card grammar-card');
   const label = element('label', '选择动词 ');
   const select = element('select');
@@ -65,7 +65,9 @@ function sandbox({ presets, note }, words) {
     select.append(group);
   }
   options('示例动词', presets);
-  options('词书中的动词', words.filter(w => ['动1', '动2', '动3'].includes(w.pos)));
+  const deckVerbs = entries => entries.filter(w => ['动1', '动2', '动3'].includes(w.pos));
+  options('词书中的动词', deckVerbs(words));
+  for (const deck of otherDecks) select.add(new Option('查看《' + deck.title + '》的动词', deck.id));
   label.append(select);
   const panel = element('div');
   const more = element('details');
@@ -99,7 +101,30 @@ function sandbox({ presets, note }, words) {
     draw(panel, primaryForms);
     draw(advanced, advancedForms);
   }
-  select.onchange = update;
+  const status = element('p');
+  status.setAttribute('role', 'status');
+  label.after(status);
+  select.onchange = async () => {
+    const option = select.selectedOptions[0];
+    const deck = otherDecks.find(d => d.id === option.value);
+    status.textContent = '';
+    if (deck) {
+      try {
+        const entries = deckVerbs(await loadDeck(deck.id));
+        if (select.selectedOptions[0] !== option) return;
+        const index = verbs.length;
+        options(deck.title, entries);
+        option.remove();
+        select.value = entries.length ? index : 0;
+        if (!entries.length) status.textContent = '这本词书没有动词。';
+      } catch {
+        if (select.selectedOptions[0] !== option) return;
+        select.value = 0;
+        status.textContent = '词书暂时无法读取，请重新选择。';
+      }
+    }
+    update();
+  };
   update();
   return card;
 }
@@ -129,7 +154,7 @@ function practice(pool) {
   return card;
 }
 
-export function renderGrammarPage(page, { grammar, words, settings, speak }) {
+export function renderGrammarPage(page, { grammar, loadPairs, loadDeck, decks, settings, speak }) {
   const heading = element('div', '', 'page-title');
   heading.append(element('h1', '微语法'));
   const tabs = element('div', '', 'grammar-tabs');
@@ -138,16 +163,24 @@ export function renderGrammarPage(page, { grammar, words, settings, speak }) {
     ['particles', '格助词', '格助词辨析'], ['changes', '自他动词', '自他动词与变化'],
     ['sandbox', '动词活用沙盘', '动词活用沙盘']
   ];
-  function show(key, title) {
-    content.replaceChildren(element('h2', title));
+  async function show(key, title) {
+    const heading = element('h2', title);
+    content.replaceChildren(heading);
     for (const button of tabs.children) button.setAttribute('aria-pressed', button.value === key);
-    if (key === 'sandbox') {
-      content.append(sandbox(grammar.sandbox, words));
-    } else {
-      content.append(...grammar[key].map(usageCard));
-      if (key === 'changes') {
+    if (key !== 'sandbox') content.append(...grammar[key].map(usageCard));
+    if (key !== 'particles') {
+      try {
+        const words = await (key === 'changes' ? loadPairs() : loadDeck(settings.currentDeckId));
+        if (!heading.isConnected) return;
         const play = w => speak(w.kana, { audioUrl: w.audioUrl, rate: settings.speechRate });
-        content.append(pairTable(grammar.pairs, words, play));
+        if (key === 'changes') content.append(pairTable(grammar.pairs, words, play));
+        else {
+          const others = decks.filter(deck => deck.id !== settings.currentDeckId);
+          content.append(sandbox(grammar.sandbox, words, others, loadDeck));
+        }
+      } catch {
+        if (!heading.isConnected) return;
+        content.append(element('p', '词书读取失败，请重新点选专题。'));
       }
     }
     content.append(practice(grammar.practice[key]));

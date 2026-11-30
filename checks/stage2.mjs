@@ -107,20 +107,18 @@ for (const target of textbook) {
 }
 const queue = buildSessionBatch(textbook, w => getActiveQuestions(w, enabled));
 const group = textbook.slice(0, 5);
-assert.deepEqual(queue.slice(0, 5), group.map(w => ({ word: w, question: null })));
+assert.equal(queue.length, 10);
+assert.deepEqual(queue.slice(0, 5).map(step => step.word), group);
+assert.ok(queue.slice(0, 5).every(step => step.firstMeet && step.question.id === 'jp-to-cn'));
 const quizzes = queue.slice(5);
-assert.ok(quizzes.every(step => group.includes(step.word) && getActiveQuestions(step.word, enabled)
-  .includes(step.question)));
-for (const w of group) {
-  const types = quizzes.filter(step => step.word === w).map(step => step.question.id);
-  assert.ok(types.length === 1 || types.length === 2);
-  assert.equal(new Set(types).size, types.length);
-}
+assert.deepEqual(quizzes.map(step => step.word), group);
+assert.ok(quizzes.every(step => !step.firstMeet && step.question.id !== 'jp-to-cn'
+  && getActiveQuestions(step.word, enabled).includes(step.question)));
 const missed = quizzes[0];
 let rest = afterAnswer(quizzes, false);
 assert.deepEqual(rest, [...quizzes.slice(1), missed]);
 while (rest.length > 1) rest = afterAnswer(rest, true);
 assert.deepEqual(afterAnswer(rest, false), [missed]);
 assert.deepEqual(afterAnswer(rest, true), []);
-console.log('小循环：5 张认词卡，每词 1～2 题，四选一无重复，连续答错两次后答对才出组');
+console.log('小循环：5 道初见题，5 道巩固题，四选一无重复，连续答错两次后答对才出组');
 console.log('阶段 2 自检全部通过');

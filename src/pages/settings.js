@@ -40,6 +40,7 @@ export function renderSettingsPage(container, { decks, settings, studyDays, upda
   select('假名注音', 'furiganaMode', [['always', '常显'], ['hover', '悬停显示'], ['quiz-hidden', '做题隐藏']]);
   select('朗读语速', 'speechRate', [[1, '1.0x'], [0.75, '0.75x']]);
   for (const [name, label] of [
+    ['enableSound', '答题提示音'],
     ['enableListening', '听音辨义题'], ['enableSpelling', '假名拼写题'], ['enableAnimeMedia', '联网匹配动漫截图与原声']
   ]) {
     const input = element('input');
@@ -180,7 +181,7 @@ function reminderControls(status, report) {
   reminders.append(action('下载系统日历每日提醒 (.ics)', () => {
     if (!time.reportValidity()) return;
     const [hour, minute] = time.value.split(':').map(Number);
-    download('日语背词.ics', buildReminderIcs(hour, minute), 'text/calendar;charset=utf-8');
+    download('日雨单词.ics', buildReminderIcs(hour, minute), 'text/calendar;charset=utf-8');
   }), action('开启浏览器桌面通知', async () => {
     if (!time.reportValidity()) return;
     try {
