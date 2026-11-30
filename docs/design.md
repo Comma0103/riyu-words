@@ -125,7 +125,7 @@
    `src/questions/index.js` 只是一个数组，把启用的插件列出来。增删题型不动主流程。
 
 2. **配图三级自动降级（在单词卡与题卡中共用）**
-   - 第 1 级：若 `word.imageUrl` 有图，或开启了 `enableAnimeMedia` 且 `src/media.js` 从 ImmersionKit 公开接口（`https://apiv2.immersionkit.com/look_up_dictionary?keyword=词&category=anime`）拿到了动漫截图，展示真实图片与出处小字；图片加载失败自动跳第 2 级。
+   - 第 1 级：若 `word.imageUrl` 有图，或开启了 `enableAnimeMedia` 且 `src/media.js` 从 ImmersionKit 公开接口（`https://apiv2.immersionkit.com/search?q=词&category=anime&showUrlInMedia=true`）拿到了动漫截图，展示真实图片与出处小字；图片加载失败自动跳第 2 级。
    - 第 2 级：若有 `emoji` 或 `mnemonic`，展示大号图标 + 助记短句框。
    - 第 3 级：以上都没有时，展示类似「不背单词」的纯文本语境框——把当前词在例句里高亮放大。
 

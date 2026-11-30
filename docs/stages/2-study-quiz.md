@@ -9,7 +9,7 @@
 | `data/manifest.json` | 登记两本初始词书：`biaori-1`（新标日·初级上）和 `acg-core`（ACG 二次元高频词） |
 | `data/decks/biaori-1.json` | 内置至少 30 个真实单词：以第 1~2 课词汇为主，并补入涵盖一/二/三类动词、形容词、外来语、同形异义词（如 `手紙`）、成对自他动词（如 `始まる/始める`、`決まる/決める`）的教材词，每个词按《新标日》初级实际所在课次填写 `lesson`（每词至少 1 条自然例句） |
 | `data/decks/acg-core.json` | 内置 15 个二次元高频词（如 `約束`、`絆`、`世界`、`魔法`、`部活`、`文化祭`、`宿命`、`先輩` 等，配番剧感自然日语例句） |
-| `src/media.js` | `fetchAnimeMedia(kanji, settings)`：若 `enableAnimeMedia` 为真，查 `https://apiv2.immersionkit.com/look_up_dictionary?keyword=...&category=anime`（设 2.5 秒超时，结果缓存在内存 Map 中避免重复请求），提取首条有效动漫截图 URL、原声 URL、日文台词与出处番名；断网、超时、跨域或无结果时一律静默返回 `null` |
+| `src/media.js` | `fetchAnimeMedia(kanji, settings)`：若 `enableAnimeMedia` 为真，查 `https://apiv2.immersionkit.com/search?q=...&category=anime&showUrlInMedia=true`（设 2.5 秒超时，结果缓存在内存 Map 中避免重复请求），提取首条有效动漫截图 URL、原声 URL、日文台词与出处番名；断网、超时、跨域或无结果时一律静默返回 `null` |
 | `src/visual.js` | `renderVisualBox(container, word, animeMedia)`：实现三级自动降级视觉框渲染（供认知卡与题卡复用） |
 | `src/quiz.js` | 纯函数：`pickChoices(targetWord, allWords, count = 4)` 优先从同词性词里抽 3 个不重复干扰项并打乱；`buildSessionBatch(words, getQuestions, batchSize = 5)` 生成小循环步骤队列（逐词认知卡 → 每词抽 1~2 道启用题型），并提供答错回炉逻辑（答错把该词题目塞回本组末尾直到答对） |
 | `src/questions/index.js` | 导出全部题型插件列表，以及 `getActiveQuestions(word, settings)` 筛选当前开启且可出的题型 |
