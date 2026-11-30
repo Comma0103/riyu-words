@@ -50,7 +50,23 @@
 .choice-caption {
   position: relative;
   display: block;
-  padding: 8px 12px;
+  padding: 8px 10px;
   background: white;
   font-weight: 600;
+  line-height: 1.4;
+}
+.choice-pos {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--tint);
+  color: var(--accent);
+  font-style: normal;
+  font-size: .78rem;
+  font-weight: 600;
+}
+.study > div > small {
+  display: block;
+  margin-bottom: 8px;
 }
