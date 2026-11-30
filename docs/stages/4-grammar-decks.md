@@ -11,7 +11,7 @@
 | `src/pages/grammar.js`（样式可单拆 `grammar.css`） | 「语法」页：三个清晰子页签（`格助词辨析`、`自他动词与变化`、`动词活用沙盘`）+ 随堂二选一轻测题 |
 | 更新 `index.html`、`src/app.js`、`src/visual.js`、`src/pages/study.js`、`README.md`、`docs/progress.md` | 接通 `grammar.js`；背词轻联动：①若当前动词有 `pairWordId`（如 `始まる`），在卡片上直接一行展示配对词对照（如 `对照他动词：始める（着手开始做）`）；②若例句带 `grammarIds`，例句旁或下方显示小巧语法标签，点击就地展开对应语法摘要，不跳走打断刷词 |
 | `scripts/build-decks.mjs` | 离线词库校验与统计脚本（≤ 200 行）：校验 `data/decks/*.json` 全部词条合法性、自动回填 `data/manifest.json` 的 `wordCount`，支持从本地 JSON/CSV/TSV 词表清洗转换生成标准词库 |
-| 扩充 `data/decks/*.json` 与 `data/manifest.json` | 补齐《新标日·初级上》核心词（≥ 160 词）、新增《新标日·初级下》词书（`biaori-2`，≥ 30 词）、扩充 `acg-core.json`（≥ 60 词），并在 `manifest.json` 注册（可同步将 `checks/stage2.mjs` 中词书列表精确相等断言放宽为包含初始两本词书） |
+| 扩充 `data/decks/*.json` 与 `data/manifest.json` | 保留阶段 2 已有词条及其 ID 不变；补齐《新标日·初级上》核心词（≥ 160 词）、新增《新标日·初级下》词书（`biaori-2`，≥ 30 词）、扩充 `acg-core.json`（≥ 60 词），并在 `manifest.json` 注册（可同步将 `checks/stage2.mjs` 中词书精确列表与前两课过半比例断言调整为兼容扩充词库：包含初始两本词书、原有前两课 22 词仍在且课次正确） |
 | `checks/stage4.mjs` | 阶段 4 自检脚本 |
 
 ## 二、语法内容必须精准覆盖的知识点
