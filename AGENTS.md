@@ -20,13 +20,13 @@
 - **不做任务单没写的功能。** 登录注册、后端服务器、数据库服务、复杂动画、排行榜一律不做。觉得顺手加上更好的点子，写在汇报的“需要决定的事”里问，不要自己加。
 - **不装任何 npm 依赖。** 仓库里没有 `node_modules`。图标直接用干净的 Unicode / Emoji 或内联极简 SVG。
 - **不改约定的数据结构。** `docs/design.md` 里的 JSON 字段名和插件参数一旦定下，要改必须先在汇报里提，同意后再改。
-- **不堆测试、不堆文档。** 每个版本只写一个 `checks/vX.Y.Z.mjs` 自检脚本（用 Node 自带 `node:assert`），跑通任务单验收项并确认既有 `checks/` 全部通过即可，不给每个小函数写单元测试；除任务单点名的文件外，不新建说明文档。
+- **不堆测试、不乱建新文档，但既有文档必须随功能同步。** 每个版本只写一个 `checks/vX.Y.Z.mjs` 自检脚本（用 Node 自带 `node:assert`），跑通任务单验收项并确认既有 `checks/` 全部通过即可，不给每个小函数写单元测试；除任务单点名的文件外，不新建多余说明文档，但**只要本版新增或改动了用户可见功能、操作方式或目录文件，必须在同一提交内同步更新 `README.md` 与 `docs/design.md` 对应段落**（面向用户一两句大白话讲清怎么用即可，不写繁琐实现细节）。
 
 ## 代码规矩
 
 - **单文件不超过 200 行**（数据 JSON 除外）。超过 200 行说明写复杂了或该拆了。
 - 一行不超过 110 个字符，一行只写一条语句，不写炫技的嵌套三元表达式。
-- 纯逻辑文件（`src/scheduler.js`、`src/quiz.js`、`src/conjugator.js`、`src/furigana.js` 等纯函数模块）禁止访问 `window`、`document`、`localStorage`，确保 Node 自检可以直接导入运行。
+- 纯逻辑文件（`src/scheduler.js`、`src/session.js`、`src/quiz.js`、`src/conjugator.js`、`src/verbGrid.js`、`src/furigana.js`、`src/sentence.js`、`src/gistMerge.js`、`src/dictionary.js` 等纯函数模块）禁止访问 `window`、`document`、`localStorage`，确保 Node 自检可以直接导入运行。
 - 命名统一用 `docs/design.md` 用词表里的英文名；注释和报错信息用简短中文。
 
 ## 怎么干活与汇报
@@ -36,7 +36,7 @@
 1. 读当前版本任务单。发现任务单有错、有缺、或与本文件冲突，立刻停下来问，不要自己猜着补。
 2. 照任务单写代码，任务单没写的不做。
 3. 运行 `node scripts/build-decks.mjs --check` 及 `checks/` 下全部自检脚本（含新增的 `checks/vX.Y.Z.mjs`），确认全部通过。
-4. 更新 `docs/progress.md` 里当前版本那一行的状态与一句话备注。
+4. 同步更新文档：更新 `docs/progress.md` 里当前版本那一行的状态与备注；若本版涉及用户可见功能、使用方式或模块文件变动，同步更新 `README.md` 与 `docs/design.md` 对应处，确保文档与代码零脱节。
 5. 本地 `git commit`（提交信息以 `vX.Y.Z：` 开头，后跟一句中文说明；若运行环境允许联网则 `git push`，若沙箱环境禁网无法推送则只本地提交即可，不要报错，由评审侧统一推送并打标签）。
 6. 按下面格式输出**版本汇报**（总长不超过 35 行），然后立刻停下等待评审，不要擅自开始下一版：
 
