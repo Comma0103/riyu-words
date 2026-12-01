@@ -24,9 +24,9 @@
 
 ## 代码规矩
 
-- **单文件不超过 200 行**（数据 JSON 除外）。超过 200 行说明写复杂了或该拆了。
-- 一行不超过 110 个字符，一行只写一条语句，不写炫技的嵌套三元表达式。
-- 纯逻辑文件（`src/scheduler.js`、`src/session.js`、`src/quiz.js`、`src/conjugator.js`、`src/verbGrid.js`、`src/furigana.js`、`src/sentence.js`、`src/gistMerge.js`、`src/dictionary.js` 等纯函数模块）禁止访问 `window`、`document`、`localStorage`，确保 Node 自检可以直接导入运行。
+- **按职责边界拆模块，不按死行数拆文件**。全仓源码只认四类职责文件：①顶栏一级页面（`src/pages/*.js`）；②题型插件（`src/questions/*.js`，一题一文件）；③纯规则模块（`src/scheduler.js`、`src/session.js`、`src/quiz.js`、`src/conjugator.js`、`src/furigana.js`、`src/gistMerge.js`、`src/dictionary.js` 等，禁止访问 `window`、`document`、`localStorage`、`fetch`，确保 Node 自检可直接导入运行）；④外部环境适配模块（`src/store.js`、`src/audio.js`、`src/media.js`、`src/sync.js`、`src/autoSync.js`、`src/localClient.js`）；全站共用唯一主样式表 `style.css`。只有当一个文件同时混杂「纯规则计算 + DOM/网络副作用」或某段逻辑需被 ≥ 2 个平级模块共用时才拆文件；**只有一个调用方的私有细节严禁单拆碎文件**。
+- **可读性三条红线（违者评审直接打回）**：①函数之间及较长函数内部的不同逻辑步骤之间必须留空行，严禁删空行凑紧凑；②CSS 规则含 ≥ 2 条属性时必须一行一条属性多行展开，严禁把多条样式挤成单行；③超过 3 个条件的复合 `if` 必须拆为命名直白的变量或分步返回，多字段对象要么短单行要么一键一行展开，严禁嵌套三元表达式与半截腰斩对象。
+- **防失控兜底线**：日常模块自然实现通常在 100～250 行左右；自动化自检仅保留源码/脚本单文件 ≤ 500 行、`style.css` ≤ 800 行、单行 ≤ 120 字符作为极端失控兜底（纯数据 JSON 不限）。
 - 命名统一用 `docs/design.md` 用词表里的英文名；注释和报错信息用简短中文。
 
 ## 怎么干活与汇报
