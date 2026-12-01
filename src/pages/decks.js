@@ -1,3 +1,4 @@
+import { deckStats } from '../dictionary.js';
 import { loadSave } from '../store.js';
 import { renderExam } from '../exam.js';
 import { action, element } from '../visual.js';
@@ -13,17 +14,15 @@ export function renderDecksPage(container, { decks, words, data, speak, update, 
     const { records } = loadSave();
     const current = words;
     const deck = decks.find(d => d.id === settings.currentDeckId);
-    function progressFor(book) {
-      const mastered = Object.values(records).filter(r => deckOf(r.wordId) === book.id &&
-        (r.slashed || r.stage >= 6)).length;
-      const progress = element('progress');
-      progress.max = book.wordCount;
-      progress.value = mastered;
-      progress.setAttribute('aria-label', '词书掌握进度');
-      return [element('small', `已掌握 ${mastered} / ${book.wordCount} 词`), progress];
-    }
+    const stats = deckStats(deck, records, deckOf);
+    const progress = element('progress');
+    progress.max = stats.total;
+    progress.value = stats.learned;
+    progress.setAttribute('aria-label', '词书学习进度');
+    const nums = `${stats.mastered} / ${stats.learned} / ${stats.total}`;
     const tools = element('section', '', 'card deck');
-    tools.append(element('small', '当前词书'), element('h2', deck.title), ...progressFor(deck));
+    tools.append(element('small', '当前词书'), element('h2', deck.title));
+    tools.append(element('small', '已掌握 · 已学习 · 总共：' + nums), progress);
     const lessons = [...new Set(current.map(word => word.lesson))].sort((a, b) => a - b);
     const label = element('label', '学习范围 ');
     const select = element('select');
@@ -63,8 +62,11 @@ export function renderDecksPage(container, { decks, words, data, speak, update, 
     tools.append(exams);
     const switcher = element('section', '', 'card deck');
     const filters = element('div', '', 'exam-actions');
-    const books = element('div');
-    switcher.append(element('h2', '切换词书'), filters, books);
+    const table = element('table', '', 'deck-table');
+    const head = table.createTHead().insertRow();
+    for (const col of ['词书', '已掌握', '已学习', '总共', '切换']) head.append(element('th', col));
+    const books = table.createTBody();
+    switcher.append(element('h2', '切换词书'), filters, table);
     function filterBooks(selected) {
       category = selected;
       books.replaceChildren();
@@ -72,14 +74,17 @@ export function renderDecksPage(container, { decks, words, data, speak, update, 
         button.setAttribute('aria-pressed', button.textContent === category);
       }
       for (const book of decks.filter(d => category === '全部' || category === d.category)) {
-        const row = element('div', '', 'word-row book-row');
-        const select = action(book === deck ? '当前词书' : '设为当前词书', () => {
+        const { mastered, learned, total } = deckStats(book, records, deckOf);
+        const row = books.insertRow();
+        const name = row.insertCell();
+        name.append(element('b', book.title));
+        for (const num of [mastered, learned, total]) row.insertCell().textContent = String(num);
+        const choose = action(book === deck ? '当前' : '设为当前', () => {
           update('currentDeckId', book.id);
           refresh();
         });
-        select.disabled = book === deck;
-        row.append(element('b', book.title), ...progressFor(book), select);
-        books.append(row);
+        choose.disabled = book === deck;
+        row.insertCell().append(choose);
       }
     }
     for (const name of new Set(['全部', ...decks.map(d => d.category)])) {

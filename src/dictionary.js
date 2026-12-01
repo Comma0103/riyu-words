@@ -59,3 +59,14 @@ export function slashWord(data, id, day) {
   s.group = s.group.filter(value => value !== id);
   if (old?.lastDate !== day) s.done[record.lastStudyKind === 'new' ? 'new' : 'review']++;
 }
+
+export function deckStats(book, records, deckOf) {
+  let mastered = 0;
+  let learned = 0;
+  for (const r of Object.values(records)) {
+    if (deckOf(r.wordId) !== book.id) continue;
+    learned++;
+    if (r.slashed || r.stage >= 6) mastered++;
+  }
+  return { mastered, learned, total: book.wordCount };
+}
