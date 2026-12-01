@@ -1,8 +1,9 @@
 import { addReview, canAddReview, searchWords, slashWord } from '../dictionary.js';
+import { createEquivalents } from '../equivalents.js';
 import { fetchAnimeList, translateAnime } from '../media.js';
 import { localDate } from '../scheduler.js';
 import { loadSave, saveSave } from '../store.js';
-import { action, element, renderWordCard, sentence } from '../visual.js';
+import { action, element, exampleLine, renderWordCard, sentence } from '../visual.js';
 
 function dictionaries(term) {
   const row = element('p', '', 'dict-links');
@@ -55,7 +56,24 @@ async function showAnime(box, term, forms, settings, speak) {
   }
 }
 
-export function renderDictPage(container, { decks, grammar, loadAll, speak, restoreWord, deckOf, signal }) {
+function shortTitle(title) {
+  const textbook = title.match(/^新版标准日本语·([初中高])级([上下])$/);
+  if (textbook) return '新标日·' + textbook[1] + textbook[2];
+  const jlpt = title.match(/^(JLPT N[1-5]) (核心真题词|考频分级词)$/);
+  if (jlpt) return jlpt[1];
+  return title === 'ACG 二次元高频词' ? 'ACG' : title;
+}
+
+export function renderDictPage(container, {
+  decks,
+  grammar,
+  loadAll,
+  speak,
+  restoreWord,
+  deckOf,
+  equivalents = createEquivalents(),
+  signal
+}) {
   const title = element('div', '', 'page-title');
   title.append(element('h1', '查词'));
 
@@ -89,19 +107,36 @@ export function renderDictPage(container, { decks, grammar, loadAll, speak, rest
     }
     if (!panel.isConnected) return;
 
-    const { matches, forms } = searchWords(term, words);
-    const choices = element('div', '', 'exam-actions');
+    const { matches, forms } = searchWords(term, words, loadSave().settings.currentDeckId);
+    const choices = element('div', '', 'dict-choices exam-actions');
+    const books = element('div', '', 'dict-books');
     const detail = element('article', '', 'card deck');
     const links = element('div');
-    panel.append(choices, detail, links);
+    if (matches.length > 1) panel.append(choices);
+    if (matches.length) panel.append(books);
+    panel.append(detail, links);
 
     function choose(index) {
-      const { word, form } = matches[index];
-      const deck = decks.find(d => d.id === word.deckId);
-      refreshCard = () => choose(index);
+      const match = matches[index];
+      books.replaceChildren();
+      for (const deck of decks) {
+        if (!match.entries.some(w => w.deckId === deck.id)) continue;
+        const button = action(shortTitle(deck.title), () => showEntry(index, deck), 'topic');
+        button.dataset.deck = deck.id;
+        books.append(button);
+      }
+      [...choices.children].forEach((button, i) => button.setAttribute('aria-pressed', i === index));
+      showEntry(index, decks.find(d => d.id === match.word.deckId));
+    }
+
+    function showEntry(index, deck) {
+      const { entries, form } = matches[index];
+      const [word, ...others] = entries.filter(w => w.deckId === deck.id);
+      refreshCard = () => showEntry(index, deck);
+      for (const button of books.children) button.setAttribute('aria-pressed', button.dataset.deck === deck.id);
 
       const { settings, records, session } = loadSave();
-      const record = records[word.id];
+      const record = equivalents.effectiveRecord(word.id, records);
       const day = localDate(new Date());
       let state = record ? '第 ' + record.stage + ' 阶' : '未学';
       if (record?.stage === 6) state = '已掌握';
@@ -113,39 +148,48 @@ export function renderDictPage(container, { decks, grammar, loadAll, speak, rest
       const buttons = element('div', '', 'exam-actions');
       buttons.append(action(record?.slashed ? '恢复复习' : '斩！', () => {
         const latest = loadSave();
-        if (latest.records[word.id]?.slashed) restoreWord(word.id);
+        if (equivalents.effectiveRecord(word.id, latest.records)?.slashed) restoreWord(word.id, equivalents);
         else {
-          slashWord(latest, word.id, localDate(new Date()));
+          slashWord(latest, word.id, localDate(new Date()), equivalents);
           saveSave(latest);
         }
-        choose(index);
+        refreshCard();
       }));
 
-      if (canAddReview(session, word.id, day)) {
+      if (canAddReview(session, word.id, day, equivalents, records)) {
         buttons.append(action('加入今日复习', () => {
           const latest = loadSave();
           const current = words.filter(w => w.deckId === latest.settings.currentDeckId);
-          if (addReview(latest, word, localDate(new Date()), current, deckOf)) saveSave(latest);
-          choose(index);
+          if (addReview(latest, word, localDate(new Date()), current, deckOf, equivalents)) saveSave(latest);
+          refreshCard();
         }));
       }
       detail.append(buttons);
 
       const pair = word.pairWordId && Promise.resolve(words.find(w => w.id === word.pairWordId));
       renderWordCard(detail, word, settings, speak, pair, topics);
+      if (others.length) {
+        const more = element('details');
+        more.append(element('summary', '本书其他释义'));
+        const play = (text, audioUrl) => speak(text, { audioUrl, rate: settings.speechRate });
+        for (const other of others) {
+          more.append(element('p', '第 ' + other.lesson + ' 课 · ' + other.pos + ' · ' + other.meaningCn));
+          for (const ex of other.examples) more.append(exampleLine(ex, other, settings.furiganaMode, play, topics));
+        }
+        detail.append(more);
+      }
 
       const raw = element('div');
       const direct = action('直接搜该词动漫原声', () => showAnime(raw, term, forms, settings, speak));
       links.replaceChildren(direct, raw, dictionaries(word.kanji));
-      [...choices.children].forEach((button, i) => button.setAttribute('aria-pressed', i === index));
     }
 
     if (matches.length) {
       if (matches.length > 1) {
         matches.forEach(({ word }, i) => {
-          const deck = decks.find(d => d.id === word.deckId);
-          const button = action(word.kanji + ' · ' + deck.title + ' ' + word.lesson, () => choose(i));
-          choices.append(button);
+          const homograph = matches.some(m => m.word.kanji === word.kanji && m.word.kana !== word.kana);
+          const label = homograph ? word.kanji + '（' + word.kana + '）' : word.kanji;
+          choices.append(action(label, () => choose(i)));
         });
       }
       choose(0);

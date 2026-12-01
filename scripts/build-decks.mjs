@@ -19,9 +19,9 @@ function expect(ok, message) {
   if (!ok) throw new Error(message);
 }
 
-function save(path, data) {
+function save(path, json) {
   const temporary = path + '.' + process.pid + '.tmp';
-  writeFileSync(temporary, JSON.stringify(data, null, 2) + '\n', { flag: 'wx' });
+  writeFileSync(temporary, json + '\n', { flag: 'wx' });
   renameSync(temporary, path);
 }
 
@@ -136,11 +136,38 @@ function validate(decks, grammar) {
   }
 }
 
+function wordKey({ kanji, kana, pos = '' }) {
+  const clean = text => text.normalize('NFKC').replace(/\s/g, '');
+  let spelling = clean(kanji);
+  let reading = clean(kana);
+  const suru = pos === '动3' || pos === '动词' || pos.includes('サ变');
+  const hasEnding = spelling.endsWith('する') && reading.endsWith('する');
+  if (suru && spelling.length > 2 && hasEnding) {
+    spelling = spelling.slice(0, -2);
+    reading = reading.slice(0, -2);
+  }
+  return JSON.stringify([spelling, reading]);
+}
+
+function equivalentGroups(decks) {
+  const byKey = new Map();
+  for (const words of decks.values()) {
+    for (const word of words) {
+      const key = wordKey(word);
+      if (!byKey.has(key)) byKey.set(key, []);
+      byKey.get(key).push(word);
+    }
+  }
+
+  return [...byKey.values()].filter(words => words.some(w => w.deckId !== words[0].deckId))
+    .map(words => words.map(w => w.id));
+}
+
 function main(args) {
   const [mode, input, deckId, output] = args;
   const converting = mode === '--convert' && args.length === 4;
   expect(!args.length || (mode === '--check' && args.length === 1) || converting,
-    '用法：无参数更新词数，--check 只校验，--convert 输入文件 词书编号 输出文件');
+    '用法：无参数更新词数和同词索引，--check 只校验，--convert 输入文件 词书编号 输出文件');
   const manifest = readJson(manifestFile);
   const folder = join(root, 'data/decks');
   const filenames = readdirSync(folder).filter(name => name.endsWith('.json'));
@@ -161,7 +188,7 @@ function main(args) {
   }
   validate(decks, readJson(join(root, 'data/grammar.json')));
   if (converting) {
-    save(output, decks.get(deckId));
+    save(output, JSON.stringify(decks.get(deckId), null, 2));
     console.log('已转换 ' + decks.get(deckId).length + ' 词：' + output);
     return;
   }
@@ -173,7 +200,23 @@ function main(args) {
     total += count;
     console.log(deck.title + '：' + count + ' 词');
   }
-  if (!mode) save(manifestFile, manifest);
+  const groups = equivalentGroups(decks);
+  const indexFile = join(root, 'data/equivalents.json');
+  if (mode === '--check') {
+    let saved;
+    try {
+      saved = readJson(indexFile);
+    } catch {
+      throw new Error('同词索引缺失或格式有误，请重新生成。');
+    }
+    expect(JSON.stringify(saved) === JSON.stringify(groups), '同词索引不符，请重新生成。');
+  } else {
+    save(manifestFile, JSON.stringify(manifest, null, 2));
+    const rows = groups.map(group => '  ' + JSON.stringify(group));
+    save(indexFile, '[\n' + rows.join(',\n') + '\n]');
+  }
+
+  console.log('跨书同词共 ' + groups.length + ' 组');
   console.log(`共 ${total} 词，词条字段、ID、双向配对和语法标签均通过`);
 }
 

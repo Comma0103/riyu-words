@@ -3,13 +3,14 @@ import { prefetchMedia } from '../media.js';
 import { getActiveQuestions, questions } from '../questions/index.js';
 import { streak } from '../scheduler.js';
 import {
-  answerStep, continueStep, createSession, dailyTotals, extraWords, pendingPool, startGroup
+  answerStep, continueStep, dailyTotals, extraWords, pendingPool, resumeSession, startGroup
 } from '../session.js';
 import { action, element, renderWordCard } from '../visual.js';
 
 export function renderStudyPage(container, {
   deck,
   words,
+  equivalents,
   grammar,
   data,
   speak,
@@ -20,10 +21,8 @@ export function renderStudyPage(container, {
   loadDeck
 }) {
   const { settings } = data;
-  let session = data.session;
-  const resumed = session?.day === today && session.deckId === deck.id
-    && session.lesson === settings.currentLesson;
-  if (!resumed) session = createSession(words, data, today, deckOf);
+  let session = resumeSession(words, data, today, deckOf, equivalents);
+  const resumed = session === data.session;
   let byId;
 
   const heading = element('div', '', 'page-title');
@@ -55,7 +54,7 @@ export function renderStudyPage(container, {
   }
 
   function updateOverview() {
-    const total = dailyTotals(session);
+    const total = dailyTotals(session, equivalents);
     const done = session.done;
     const days = streak(data.studyDays, today);
     const reviews = `今日复习 ${done.review}/${total.review}`;
@@ -72,7 +71,7 @@ export function renderStudyPage(container, {
 
     if (!id) {
       card.append(element('h2', '今天的计划已完成'));
-      const remaining = extraWords(words, data.records, session.lesson);
+      const remaining = extraWords(words, data.records, session.lesson, equivalents);
       const extra = action('再背一组新词（+5 词）', () => {
         const next = structuredClone(session);
         next.fresh = remaining;
@@ -112,8 +111,8 @@ export function renderStudyPage(container, {
   function advance(slash) {
     const next = structuredClone(session);
     let record;
-    if (slash) record = answerStep(next, data.records, true, true);
-    else continueStep(next);
+    if (slash) record = answerStep(next, data.records, true, true, equivalents);
+    else continueStep(next, equivalents);
 
     if (!save(next, record)) return;
     if (session.queue.length) draw();
@@ -131,8 +130,10 @@ export function renderStudyPage(container, {
     const bar = element('div', '', 'controls');
     const position = session.group.indexOf(word.id) + 1;
     const length = session.group.length;
-    const kind = session.kind === 'new' ? '新词' : '复习';
-    const left = session.queue.length - Number(session.revealed === true);
+    const kind = { new: '新词', review: '复习', spot: '抽查' }[session.kind];
+    const singleSpot = session.kind === 'spot' && equivalents;
+    const finished = session.revealed === true || (singleSpot && session.revealed === false);
+    const left = session.queue.length - Number(Boolean(finished));
     bar.append(element('span', `${kind} · 本组第 ${position} / ${length} 词 · 剩余 ${left} 题`));
     bar.append(action('斩！', () => advance(true), 'replay slash'));
 
@@ -144,7 +145,8 @@ export function renderStudyPage(container, {
     card.replaceChildren(bar, progress, content);
 
     if (session.revealed !== null) {
-      content.append(element('p', session.revealed ? '答对了' : '再记一次，这道题稍后重做。', 'feedback'));
+      const retry = singleSpot ? '已回到第 2 阶，明天复习。' : '再记一次，这道题稍后重做。';
+      content.append(element('p', session.revealed ? '答对了' : retry, 'feedback'));
 
       const pairId = word.pairWordId;
       let pair;
@@ -169,7 +171,7 @@ export function renderStudyPage(container, {
       onAnswer(correct) {
         if (!content.isConnected || signal.aborted) return;
         const next = structuredClone(session);
-        const record = answerStep(next, data.records, correct);
+        const record = answerStep(next, data.records, correct, false, equivalents);
         if (!save(next, record)) return;
         playCue(correct, settings);
         draw();

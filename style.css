@@ -255,6 +255,15 @@ select, .study input { max-width: 60%; }
 
 /* 查词、词书切换表与同步状态 */
 .dict-search { width: 100%; }
+.dict-books, .dict-choices {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 4px;
+  margin-top: 12px;
+}
+.dict-books { border-bottom: 1px solid var(--line); }
+.dict-books button, .dict-choices button { flex-shrink: 0; }
 .dict-links {
   display: flex;
   flex-wrap: wrap;

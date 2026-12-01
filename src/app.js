@@ -3,7 +3,9 @@ import { renderDictPage } from './pages/dict.js';
 import { speak } from './audio.js';
 import { loadSave, parseImportJson, saveKey, saveSave } from './store.js';
 import { connectLocalSave } from './localClient.js';
-import { localDate, shiftDate } from './scheduler.js';
+import { createEquivalents } from './equivalents.js';
+import { restoreReview } from './dictionary.js';
+import { localDate } from './scheduler.js';
 import { scheduleNotification } from './sync.js';
 import { renderKanaPage } from './pages/kana.js';
 import { renderStudyPage } from './pages/study.js';
@@ -43,7 +45,7 @@ function update(name, value) {
   saveSave(data);
 }
 
-function saveStep(data, session, record, day) {
+function saveStep(data, session, record, day, equivalents) {
   const latest = loadSave();
   const id = record?.wordId;
   const dayChanged = localDate(new Date()) !== day;
@@ -54,7 +56,8 @@ function saveStep(data, session, record, day) {
     return false;
   }
 
-  const recordChanged = id && JSON.stringify(latest.records[id]) !== JSON.stringify(data.records[id]);
+  const recordChanged = id && equivalents.groupOf(id).some(other =>
+    JSON.stringify(latest.records[other]) !== JSON.stringify(data.records[other]));
   const sessionChanged = JSON.stringify(latest.session) !== JSON.stringify(data.session);
   if (recordChanged || sessionChanged) {
     refresh();
@@ -72,15 +75,10 @@ function saveStep(data, session, record, day) {
   return true;
 }
 
-function restoreWord(id) {
+function restoreWord(id, equivalents) {
   const data = loadSave();
-  const record = data.records[id];
-  if (record?.slashed) {
-    record.slashed = false;
-    record.stage = 1;
-    record.nextDate = shiftDate(localDate(new Date()), 1);
-    saveSave(data);
-  }
+  const record = restoreReview(data.records, id, localDate(new Date()), equivalents);
+  saveSave(data);
   return record;
 }
 
@@ -152,13 +150,15 @@ async function showPage(button) {
       return;
     }
 
-    const words = await loadDeck(deck.id);
+    const [words, groups] = await Promise.all([loadDeck(deck.id), readFile('data/equivalents.json')]);
+    const equivalents = createEquivalents(groups);
     if (signal.aborted) return;
 
     if (name === 'decks') {
       renderDecksPage(page, {
         decks,
         words,
+        equivalents,
         data,
         speak,
         update,
@@ -176,15 +176,16 @@ async function showPage(button) {
 
     if (name === 'dict') {
       const loadAll = () => loadDecks(decks.map(d => d.id));
-      renderDictPage(page, { decks, grammar, loadAll, speak, restoreWord, deckOf, signal });
+      renderDictPage(page, { decks, grammar, loadAll, speak, restoreWord, deckOf, equivalents, signal });
       return;
     }
 
     const today = pageDate;
-    const persist = (session, record) => saveStep(data, session, record, today);
+    const persist = (session, record) => saveStep(data, session, record, today, equivalents);
     renderStudyPage(page, {
       deck,
       words,
+      equivalents,
       grammar,
       data,
       speak,

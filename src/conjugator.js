@@ -71,26 +71,59 @@ function allForms(word, spelling) {
   return forms;
 }
 
-function hiragana(text) {
+export function hiragana(text) {
   return text.replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 96));
 }
 
-function matches(query, words) {
+function matches(query, words, dictionary = false) {
   const result = new Map();
   for (const { kanji, kana, pos } of words) {
-    if (!['动1', '动2', '动3'].includes(pos)) continue;
+    const suru = dictionary && (pos === '动词' || pos?.includes('サ变'));
+    if (!suru && !['动1', '动2', '动3'].includes(pos)) continue;
     const word = { kanji, kana, pos };
-    const id = [kanji, kana, pos].join('/');
+    const id = JSON.stringify([kanji, kana, pos]);
     if (result.has(id)) continue;
     const names = new Set();
     for (const spelling of new Set([kanji, kana].filter(Boolean))) {
-      for (const [key, form] of Object.entries(allForms(word, spelling))) {
+      let basic = spelling;
+      if (suru && !basic.endsWith('する')) basic += 'する';
+      const type = suru ? '动3' : pos;
+      const stem = basic.slice(0, basic.endsWith('する') ? -2 : -1);
+      if (kana !== 'ある' && kana !== 'くる' && !query.startsWith(hiragana(stem))) continue;
+
+      const forms = allForms({ kana, pos: type }, basic);
+      if (dictionary && basic.endsWith('する') && type === '动3') {
+        forms['受身过去形'] = forms.passive.slice(0, -1) + 'た';
+      }
+      for (const [key, form] of Object.entries(forms)) {
         if (hiragana(form) === query) names.add(formNames[key] || key);
       }
     }
     if (names.size) result.set(id, { ...word, matchedForms: [...names] });
   }
   return [...result.values()];
+}
+
+const adjectiveEndings = [
+  ['くない', '否定形'], ['かった', '过去形'], ['くなかった', '过去否定形'], ['くて', 'て形'], ['く', '连用形']
+];
+
+export function lookupAdjectiveByForm(query, words) {
+  const input = hiragana(query.trim().normalize('NFKC'));
+  const result = [];
+  for (const { kanji, kana, pos } of words) {
+    if (pos !== '形1') continue;
+    const names = new Set();
+    for (const spelling of new Set([kanji, kana])) {
+      if (!spelling.endsWith('い')) continue;
+      const stem = spelling === 'いい' ? 'よ' : hiragana(spelling.slice(0, -1));
+      for (const [ending, label] of adjectiveEndings) {
+        if (stem + ending === input) names.add(label);
+      }
+    }
+    if (names.size) result.push({ kanji, kana, pos, matchedForms: [...names] });
+  }
+  return result;
 }
 
 const irregular = [
@@ -114,7 +147,7 @@ export function lookupVerbByForm(query, knownVerbs = []) {
   const input = query.trim().normalize('NFKC');
   if (!input) return [];
   const normalized = hiragana(input);
-  const known = matches(normalized, knownVerbs);
+  const known = matches(normalized, knownVerbs, true);
   if (known.length) return known;
   const special = matches(normalized, irregular);
   if (special.length) return special;

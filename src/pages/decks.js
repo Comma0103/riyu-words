@@ -1,4 +1,5 @@
-import { deckStats } from '../dictionary.js';
+import { createEquivalents } from '../equivalents.js';
+import { deckStats, meaningRank } from '../dictionary.js';
 import { loadSave } from '../store.js';
 import { renderExam } from '../exam.js';
 import { action, element } from '../visual.js';
@@ -13,6 +14,7 @@ export function renderDecksPage(container, {
   refresh,
   deckOf,
   loadDecks,
+  equivalents = createEquivalents(),
   signal
 }) {
   const { settings } = data;
@@ -26,7 +28,7 @@ export function renderDecksPage(container, {
     const { records } = loadSave();
     const current = words;
     const deck = decks.find(d => d.id === settings.currentDeckId);
-    const stats = deckStats(deck, records, deckOf);
+    const stats = deckStats(deck, records, deckOf, equivalents);
     const progress = element('progress');
     progress.max = stats.total;
     progress.value = stats.learned;
@@ -105,7 +107,7 @@ export function renderDecksPage(container, {
       }
 
       for (const book of decks.filter(d => category === '全部' || category === d.category)) {
-        const { mastered, learned, total } = deckStats(book, records, deckOf);
+        const { mastered, learned, total } = deckStats(book, records, deckOf, equivalents);
         const row = books.insertRow();
         const name = row.insertCell();
         name.append(element('b', book.title));
@@ -136,8 +138,9 @@ export function renderDecksPage(container, {
     list.append(search, results);
 
     function filter() {
-      const term = search.value.trim();
-      const matches = current.filter(w => [w.kanji, w.kana, w.meaningCn].some(text => text.includes(term)));
+      const term = search.value.trim().normalize('NFKC');
+      const matches = current.filter(w => w.kanji.includes(term) || w.kana.includes(term)
+        || Number.isFinite(meaningRank(w.meaningCn, term)));
       results.replaceChildren();
       if (!matches.length) results.append(element('p', '没有匹配的词。'));
       if (matches.length > 120) results.append(element('p', `显示前 120 词，还有 ${matches.length - 120} 词。`));
@@ -147,10 +150,11 @@ export function renderDecksPage(container, {
         if (word.lesson !== lesson) results.append(element('h2', `第 ${word.lesson} 课`));
         lesson = word.lesson;
 
-        const record = records[word.id];
+        const record = equivalents.effectiveRecord(word.id, records);
         let state = '未学';
         if (record) state = record.stage >= 6 ? '已掌握' : '学习中';
         if (record?.slashed) state = '已斩';
+        if (record && !records[word.id]) state = '他书' + (state === '学习中' ? '已学' : state);
 
         const row = element('div', '', 'word-row');
         const play = () => speak(word.kana, { audioUrl: word.audioUrl, rate: settings.speechRate });
@@ -161,7 +165,7 @@ export function renderDecksPage(container, {
 
         if (record?.slashed) {
           row.append(action('恢复复习', () => {
-            records[word.id] = restoreWord(word.id);
+            restoreWord(word.id, equivalents);
             draw(search.value, true);
           }));
         }
