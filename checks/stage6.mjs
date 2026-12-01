@@ -14,7 +14,7 @@ import { getActiveQuestions } from '../src/questions/index.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = file => readFileSync(join(root, file), 'utf8');
-const lines = new Map();
+const lengths = [];
 function inspect(folder) {
   for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
     if (entry.name === '.git') continue;
@@ -23,17 +23,16 @@ function inspect(folder) {
     if (entry.isDirectory()) inspect(file);
     else if (/\.(html|css|m?js|py)$/.test(file)) {
       const code = read(file).trimEnd().split(/\r?\n/);
-      assert.ok(code.length <= 200 && code.every(line => [...line].length <= 110), file);
-      lines.set(file, code.length);
+      const limit = file === 'style.css' ? 800 : 500;
+      assert.ok(code.length <= limit && code.every(line => [...line].length <= 120), file);
+      lengths.push(code.length);
     }
   }
 }
 inspect('');
-assert.ok(lines.get('launcher.py') <= 150);
-assert.ok(lines.get(join('src', 'localClient.js')) <= 80);
 assert.deepEqual(JSON.parse(read('package.json')), { private: true, type: 'module' });
 if (process.platform !== 'win32') assert.equal(statSync(join(root, '启动日雨单词.command')).mode & 0o777, 0o755);
-console.log(`共 ${lines.size} 个代码文件，最长 ${Math.max(...lines.values())} 行，行宽与启动器行数通过`);
+console.log(`共 ${lengths.length} 个代码文件，最长 ${Math.max(...lengths)} 行，行宽检查通过`);
 
 const manifest = JSON.parse(read('data/manifest.json'));
 for (const id of ['biaori-1', 'biaori-2', 'biaori-3', 'biaori-4', 'biaori-5', 'biaori-6', 'acg-core']) {

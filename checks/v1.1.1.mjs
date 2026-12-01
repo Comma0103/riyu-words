@@ -10,7 +10,8 @@ const files = readdirSync(root, { recursive: true }).filter(path => !path.starts
 assert.ok(!files.includes('node_modules'));
 const sizes = files.filter(path => /\.(html|css|m?js|py)$/.test(path)).map(path => {
   const lines = read(path).trimEnd().split(/\r?\n/);
-  assert.ok(lines.length <= 200 && lines.every(line => [...line].length <= 110), path);
+  const limit = path === 'style.css' ? 800 : 500;
+  assert.ok(lines.length <= limit && lines.every(line => [...line].length <= 120), path);
   return lines.length;
 });
 console.log(`${sizes.length} 个代码文件，最长 ${Math.max(...sizes)} 行，行宽与零依赖通过`);

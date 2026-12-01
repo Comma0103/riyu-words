@@ -16,10 +16,11 @@ function inspect(folder) {
     assert.notEqual(entry.name, 'node_modules');
     const file = join(folder, entry.name);
     if (entry.isDirectory()) inspect(file);
-    else if (/\.(m?js|css|html)$/.test(file)) {
+    else if (/\.(m?js|css|html|py)$/.test(file)) {
       const lines = read(file).trimEnd().split(/\r?\n/);
-      assert.ok(lines.length <= 200, file + ' 超过 200 行');
-      assert.ok(lines.every(line => [...line].length <= 110), file + ' 行过长');
+      const limit = file === 'style.css' ? 800 : 500;
+      assert.ok(lines.length <= limit, file + ' 超过 ' + limit + ' 行');
+      assert.ok(lines.every(line => [...line].length <= 120), file + ' 行过长');
       longest = Math.max(longest, lines.length);
       codeCount++;
     }

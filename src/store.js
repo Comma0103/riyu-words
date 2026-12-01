@@ -29,10 +29,14 @@ function readJson(text) {
 }
 
 function checkSave(data) {
-  if (!isObject(data) || data.version !== 1 || typeof data.updatedAt !== 'string' ||
-      !Number.isFinite(Date.parse(data.updatedAt)) || !isObject(data.settings) ||
-      !isObject(data.records) || !Array.isArray(data.studyDays)) {
-    throw new Error('存档格式有误，请检查版本、日期、设置和学习记录。');
+  const message = '存档格式有误，请检查版本、日期、设置和学习记录。';
+  if (!isObject(data) || data.version !== 1) throw new Error(message);
+
+  const hasTime = typeof data.updatedAt === 'string' && Number.isFinite(Date.parse(data.updatedAt));
+  if (!hasTime) throw new Error(message);
+
+  if (!isObject(data.settings) || !isObject(data.records) || !Array.isArray(data.studyDays)) {
+    throw new Error(message);
   }
   return data;
 }
@@ -43,6 +47,7 @@ export function loadSave(storage = window.localStorage) {
   if (!isObject(saved) || ('settings' in saved && !isObject(saved.settings))) {
     throw new Error('本地存档格式有误。');
   }
+
   return checkSave({
     version: 1,
     updatedAt: new Date().toISOString(),
@@ -73,30 +78,49 @@ export function exportJson(data) {
   return JSON.stringify(checkSave(data), null, 2);
 }
 
+const date = /^\d{4}-\d{2}-\d{2}$/;
+const isCount = value => Number.isSafeInteger(value) && value >= 0;
+const isId = value => typeof value === 'string' && value.length > 0;
+const isIdList = list => Array.isArray(list) && list.every(isId);
+
+function validSession(session) {
+  if (!isObject(session) || !date.test(session.day)) return false;
+  if (!isId(session.deckId) || !isCount(session.lesson)) return false;
+  if (!['new', 'review', 'spot'].includes(session.kind)) return false;
+  if (![null, false, true].includes(session.revealed)) return false;
+
+  const pools = [session.fresh, session.review, session.spot, session.group];
+  if (!pools.every(isIdList)) return false;
+  if (!isCount(session.done?.new) || !isCount(session.done?.review)) return false;
+  if (!isObject(session.mistakes) || !Object.values(session.mistakes).every(isCount)) return false;
+
+  if (!Array.isArray(session.queue)) return false;
+  if (session.revealed !== null && !session.queue.length) return false;
+
+  return session.queue.every(step => {
+    if (!step || !session.group.includes(step.wordId)) return false;
+    if (!isId(step.questionId) || typeof step.firstMeet !== 'boolean') return false;
+    return isIdList(step.choices) && step.choices.includes(step.wordId);
+  });
+}
+
+function validRecord(id, record) {
+  if (record?.wordId !== id) return false;
+  if (!Number.isInteger(record.stage) || record.stage < 0 || record.stage > 6) return false;
+  if (!date.test(record.lastDate) || !date.test(record.nextDate)) return false;
+
+  return typeof record.slashed === 'boolean' && Number.isInteger(record.wrongCount) && record.wrongCount >= 0;
+}
+
 export function parseImportJson(text) {
   const data = checkSave(readJson(text));
-  const date = /^\d{4}-\d{2}-\d{2}$/;
-  if (data.session != null) {
-    const s = data.session;
-    const count = n => Number.isSafeInteger(n) && n >= 0;
-    const id = value => typeof value === 'string' && value.length > 0;
-    const ids = list => Array.isArray(list) && list.every(id);
-    if (!isObject(s) || !date.test(s.day) || !id(s.deckId) || !count(s.lesson) ||
-        !['new', 'review', 'spot'].includes(s.kind) || ![null, false, true].includes(s.revealed) ||
-        ![s.fresh, s.review, s.spot, s.group].every(ids) || !count(s.done?.new) || !count(s.done?.review) ||
-        !isObject(s.mistakes) || !Object.values(s.mistakes).every(count) || !Array.isArray(s.queue) ||
-        (s.revealed !== null && !s.queue.length) || !s.queue.every(step =>
-          step && s.group.includes(step.wordId) && id(step.questionId) && typeof step.firstMeet === 'boolean'
-          && ids(step.choices) && step.choices.includes(step.wordId))) {
-      throw new Error('备份中的本组学习进度有误。');
-    }
+  if (data.session != null && !validSession(data.session)) {
+    throw new Error('备份中的本组学习进度有误。');
   }
+
   for (const [id, record] of Object.entries(data.records)) {
-    if (record?.wordId !== id || !Number.isInteger(record.stage) || record.stage < 0 || record.stage > 6 ||
-        !date.test(record.lastDate) || !date.test(record.nextDate) || typeof record.slashed !== 'boolean' ||
-        !Number.isInteger(record.wrongCount) || record.wrongCount < 0) {
-      throw new Error('备份中的单词学习记录有误。');
-    }
+    if (!validRecord(id, record)) throw new Error('备份中的单词学习记录有误。');
   }
+
   return data;
 }

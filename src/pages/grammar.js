@@ -1,7 +1,39 @@
-import { lookupVerbByForm } from '../conjugator.js';
-import { verbGrid } from '../verbGrid.js';
+import { conjugateVerb, derivedFrom, formNames, lookupVerbByForm } from '../conjugator.js';
 import { shuffle } from '../quiz.js';
 import { action, element } from '../visual.js';
+
+const primary = [['basic'], ['masu'], ['te', 'ta'], ['nai']];
+const advanced = [['potential'], ['volitional'], ['ba'], ['imperative'], ['passive'], ['causative'],
+  ['causativePassive']];
+
+const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+export function verbGrid(word, matched = []) {
+  const { kanji, kana, pos } = word;
+  const forms = conjugateVerb(kanji, kana, pos);
+  const readings = kanji === '来る' ? conjugateVerb(kana, kana, pos) : null;
+  const stem = kanji.slice(0, kanji.endsWith('する') ? -2 : -1);
+  const hit = key => matched.includes(formNames[key]) || matched.some(name => derivedFrom[name] === key);
+
+  function cell(key) {
+    const form = forms[key];
+    const prefix = form.startsWith(stem) ? stem : '';
+    const value = escape(prefix) + '<strong>' + escape(form.slice(prefix.length)) + '</strong>';
+    const ruby = readings ? '<small>' + escape(readings[key]) + '</small>' : '';
+    const cls = hit(key) ? ' class="matched-form"' : '';
+    return '<dd lang="ja"' + cls + '>' + value + ruby + '</dd>';
+  }
+
+  function grid(groups) {
+    const columns = groups.map(keys => {
+      const label = keys.length === 2 ? 'て·た形' : formNames[keys[0]];
+      return '<div><dt>' + label + '</dt>' + keys.map(cell).join('') + '</div>';
+    });
+    return '<dl class="form-grid">' + columns.join('') + '</dl>';
+  }
+
+  return { primary: grid(primary), advanced: grid(advanced), expand: advanced.flat().some(hit) };
+}
 
 function usageCard(entry) {
   const card = element('article', '', 'card grammar-card');
@@ -48,6 +80,7 @@ function sandbox({ presets, note }, words, otherDecks, loadDeck) {
   const label = element('label', '选择动词 ');
   const select = element('select');
   const verbs = [];
+
   function options(title, entries) {
     const group = element('optgroup');
     group.label = title;
@@ -57,6 +90,7 @@ function sandbox({ presets, note }, words, otherDecks, loadDeck) {
     }
     select.append(group);
   }
+
   options('示例动词', presets);
   const deckVerbs = entries => entries.filter(w => ['动1', '动2', '动3'].includes(w.pos));
   options('词书中的动词', deckVerbs(words));
@@ -80,13 +114,16 @@ function sandbox({ presets, note }, words, otherDecks, loadDeck) {
     advanced.innerHTML = grid.advanced;
     if (grid.expand) more.open = true;
   }
+
   const status = element('p');
   status.setAttribute('role', 'status');
   label.after(status);
+
   function lookup() {
     candidates.replaceChildren();
     const query = search.value.trim();
     const results = query ? lookupVerbByForm(query, verbs) : [];
+
     function choose(word) {
       const reading = word.kana ? '（' + word.kana + '）' : '';
       const description = word.kanji + reading + ' · ' + word.pos;
@@ -94,6 +131,7 @@ function sandbox({ presets, note }, words, otherDecks, loadDeck) {
       update(word, word.matchedForms);
       [...candidates.children].forEach((b, i) => b.setAttribute('aria-pressed', results[i] === word));
     }
+
     for (const word of results.length > 1 ? results : []) {
       candidates.append(action(word.kanji + ' · ' + word.pos, () => choose(word)));
     }
@@ -103,6 +141,7 @@ function sandbox({ presets, note }, words, otherDecks, loadDeck) {
       update();
     }
   }
+
   search.oninput = lookup;
   select.onchange = async () => {
     const option = select.selectedOptions[0];
@@ -157,8 +196,7 @@ function practice(pool) {
   return card;
 }
 
-export function renderGrammarPage(page, { grammar, loadPairs, loadSandbox, loadDeck, decks,
-  settings, speak }) {
+export function renderGrammarPage(page, { grammar, loadPairs, loadSandbox, loadDeck, decks, settings, speak }) {
   const heading = element('div', '', 'page-title');
   heading.append(element('h1', '微语法'));
   const tabs = element('div', '', 'grammar-tabs');
@@ -167,6 +205,7 @@ export function renderGrammarPage(page, { grammar, loadPairs, loadSandbox, loadD
     ['particles', '格助词', '格助词辨析'], ['changes', '自他动词', '自他动词与变化'],
     ['sandbox', '动词活用沙盘', '动词活用沙盘']
   ];
+
   async function show(key, title) {
     const heading = element('h2', title);
     content.replaceChildren(heading);
@@ -189,6 +228,7 @@ export function renderGrammarPage(page, { grammar, loadPairs, loadSandbox, loadD
     }
     content.append(practice(grammar.practice[key]));
   }
+
   for (const [key, label, title] of topics) {
     const button = action(label, () => show(key, title), 'topic');
     button.value = key;

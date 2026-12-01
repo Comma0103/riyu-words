@@ -7,14 +7,25 @@ import {
 } from '../session.js';
 import { action, element, renderWordCard } from '../visual.js';
 
-export function renderStudyPage(container, { deck, words, grammar, data, speak, persist,
-  signal, today, deckOf, loadDeck }) {
+export function renderStudyPage(container, {
+  deck,
+  words,
+  grammar,
+  data,
+  speak,
+  persist,
+  signal,
+  today,
+  deckOf,
+  loadDeck
+}) {
   const { settings } = data;
   let session = data.session;
   const resumed = session?.day === today && session.deckId === deck.id
     && session.lesson === settings.currentLesson;
   if (!resumed) session = createSession(words, data, today, deckOf);
   let byId;
+
   const heading = element('div', '', 'page-title');
   heading.append(element('h1', '今日学习'), element('span', deck.title));
   const overview = element('p');
@@ -54,9 +65,11 @@ export function renderStudyPage(container, { deck, words, grammar, data, speak, 
   async function openGroup() {
     updateOverview();
     card.replaceChildren();
+
     const pending = session[pendingPool(session)];
     const id = session.queue[0]?.wordId || pending[0];
     keys.hidden = !id;
+
     if (!id) {
       card.append(element('h2', '今天的计划已完成'));
       const remaining = extraWords(words, data.records, session.lesson);
@@ -70,11 +83,13 @@ export function renderStudyPage(container, { deck, words, grammar, data, speak, 
       if (extra.disabled) card.append(element('p', '当前范围的词已全部学过。'));
       return;
     }
+
     try {
       const owner = deckOf(id) || deck.id;
       const entries = owner === deck.id ? words : await loadDeck(owner);
       if (signal.aborted) return;
       byId = new Map(entries.map(w => [w.id, w]));
+
       if (!session.queue.length) {
         const next = structuredClone(session);
         startGroup(next, entries, word => getActiveQuestions(word, settings));
@@ -83,6 +98,7 @@ export function renderStudyPage(container, { deck, words, grammar, data, speak, 
           return;
         }
       }
+
       const ids = new Set(session.queue.flatMap(step => [step.wordId, ...step.choices]));
       prefetchMedia([...ids].map(id => byId.get(id)), settings);
       draw();
@@ -98,6 +114,7 @@ export function renderStudyPage(container, { deck, words, grammar, data, speak, 
     let record;
     if (slash) record = answerStep(next, data.records, true, true);
     else continueStep(next);
+
     if (!save(next, record)) return;
     if (session.queue.length) draw();
     else openGroup();
@@ -110,6 +127,7 @@ export function renderStudyPage(container, { deck, words, grammar, data, speak, 
     const active = getActiveQuestions(word, settings);
     // 既有题型保留原题；插件下线后，改用仍可出的题。
     const question = questions.find(q => q.id === step.questionId) || active[0];
+
     const bar = element('div', '', 'controls');
     const position = session.group.indexOf(word.id) + 1;
     const length = session.group.length;
@@ -117,26 +135,37 @@ export function renderStudyPage(container, { deck, words, grammar, data, speak, 
     const left = session.queue.length - Number(session.revealed === true);
     bar.append(element('span', `${kind} · 本组第 ${position} / ${length} 词 · 剩余 ${left} 题`));
     bar.append(action('斩！', () => advance(true), 'replay slash'));
+
     const progress = element('progress');
     progress.setAttribute('aria-label', '本组学习进度');
     progress.max = length * (session.kind === 'new' ? 2 : 1);
     progress.value = progress.max - left;
     const content = element('div');
     card.replaceChildren(bar, progress, content);
+
     if (session.revealed !== null) {
       content.append(element('p', session.revealed ? '答对了' : '再记一次，这道题稍后重做。', 'feedback'));
+
       const pairId = word.pairWordId;
-      const pair = pairId && (byId.has(pairId) ? Promise.resolve(byId.get(pairId)) :
-        loadDeck(deckOf(pairId)).then(entries => entries.find(w => w.id === pairId)));
+      let pair;
+      if (pairId) {
+        if (byId.has(pairId)) pair = Promise.resolve(byId.get(pairId));
+        else pair = loadDeck(deckOf(pairId)).then(entries => entries.find(w => w.id === pairId));
+      }
       renderWordCard(content, word, settings, speak, pair, [...grammar.particles, ...grammar.changes]);
+
       const next = action('继续', () => advance(false), 'primary next');
       card.append(next);
       next.focus({ preventScroll: true });
       return;
     }
+
     content.append(element('p', question.name, 'kind'));
     question.render(content, {
-      word, choices: step.choices.map(id => byId.get(id)), settings, speak,
+      word,
+      choices: step.choices.map(id => byId.get(id)),
+      settings,
+      speak,
       onAnswer(correct) {
         if (!content.isConnected || signal.aborted) return;
         const next = structuredClone(session);
@@ -149,16 +178,19 @@ export function renderStudyPage(container, { deck, words, grammar, data, speak, 
   }
 
   window.addEventListener('keydown', event => {
-    if (!byId || !session.queue.length || event.repeat || event.isComposing) return;
+    if (!byId || !session.queue.length) return;
+    if (event.repeat || event.isComposing) return;
     if (event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
     if (event.target.closest?.('nav, summary') && ['Enter', ' '].includes(event.key)) return;
+
     if (event.key === ' ') {
       event.preventDefault();
       const word = byId.get(session.queue[0].wordId);
       speak(word.kana, { audioUrl: word.audioUrl, rate: settings.speechRate });
       return;
     }
+
     let button;
     if (event.key === 'Enter') button = card.querySelector('.next');
     if (event.key.toLowerCase() === 'x') button = card.querySelector('.slash');
@@ -168,10 +200,15 @@ export function renderStudyPage(container, { deck, words, grammar, data, speak, 
       button.click();
     }
   }, { signal });
+
   if (document.activeElement.closest('nav')) {
     container.tabIndex = -1;
     container.focus({ preventScroll: true });
   }
-  if (!resumed && (data.session || session[pendingPool(session)].length) && !save(session)) return;
+
+  if (!resumed) {
+    const hasPlan = data.session || session[pendingPool(session)].length;
+    if (hasPlan && !save(session)) return;
+  }
   openGroup();
 }

@@ -16,10 +16,11 @@ function visit(dir) {
     assert.notEqual(entry.name, 'node_modules', '仓库含第三方依赖目录');
     const path = join(dir, entry.name);
     if (entry.isDirectory()) visit(path);
-    else if (/\.(?:html|css|m?js)$/.test(path)) {
+    else if (/\.(?:html|css|m?js|py)$/.test(path)) {
       const lines = read(path).trimEnd().split(/\r?\n/);
-      assert.ok(lines.length <= 200, path + ' 超过 200 行');
-      assert.ok(lines.every(line => [...line].length <= 110), path + ' 有行超过 110 字符');
+      const limit = path === 'style.css' ? 800 : 500;
+      assert.ok(lines.length <= limit, path + ' 超过 ' + limit + ' 行');
+      assert.ok(lines.every(line => [...line].length <= 120), path + ' 有行超过 120 字符');
       lengths.push(lines.length);
     }
   }

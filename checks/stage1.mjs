@@ -27,13 +27,15 @@ const read = path => readFileSync(join(root, path), 'utf8');
 assert.deepEqual(JSON.parse(read('package.json')), { private: true, type: 'module' });
 console.log('依赖：0 个依赖字段，无 node_modules');
 
-const scripts = files.filter(path => path.endsWith('.js'));
+const scripts = files.filter(path => /\.(html|css|m?js|py)$/.test(path));
 const lengths = scripts.map(path => {
-  const count = read(path).trimEnd().split(/\r?\n/).length;
-  assert.ok(count <= 200, `${path} 超过 200 行`);
-  return count;
+  const lines = read(path).trimEnd().split(/\r?\n/);
+  const limit = path === 'style.css' ? 800 : 500;
+  assert.ok(lines.length <= limit, path + ' 超过 ' + limit + ' 行');
+  assert.ok(lines.every(line => [...line].length <= 120), path + ' 行过长');
+  return lines.length;
 });
-console.log(`代码：${scripts.length} 个 .js 文件，最长 ${Math.max(...lengths)} 行`);
+console.log('代码：' + scripts.length + ' 个文件，最长 ' + Math.max(...lengths) + ' 行');
 
 const kana = JSON.parse(read('data/kana.json'));
 const clear = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん';

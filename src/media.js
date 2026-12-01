@@ -63,7 +63,8 @@ async function search(kanji) {
     const hasText = value => typeof value === 'string' && value.trim();
     const list = [];
     for (const row of data.examples) {
-      if (!isUrl(row?.image) || !isUrl(row.sound) || !hasText(row.sentence) || !hasText(row.title)) continue;
+      if (!isUrl(row?.image) || !isUrl(row.sound)) continue;
+      if (!hasText(row.sentence) || !hasText(row.title)) continue;
       if (list.some(item => item.imageUrl === row.image)) continue;
       const source = row.title.replaceAll('_', ' ');
       const en = typeof row.translation === 'string' ? row.translation.trim() : '';

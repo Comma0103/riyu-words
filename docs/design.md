@@ -144,7 +144,7 @@ AGENTS.md                # 开发与评审约定
 README.md                # 启动与使用说明（阶段 1 建）
 package.json             # 仅 3 行 {"private":true,"type":"module"}，零依赖，供 node 自检识别 ES Module
 index.html               # 唯一网页入口
-style.css                # 全局样式（日系清爽卡片风，电脑/手机自适应）
+style.css                # 全站唯一样式表（日系清爽卡片风，电脑/手机自适应）
 docs/
   design.md              # 本文件
   progress.md            # 基础阶段与版本进度表
@@ -163,8 +163,7 @@ src/
   store.js               # localStorage 读写、默认设置补全、JSON 备份导入导出
   audio.js               # 小喇叭日语朗读封装（含外链音频超时自动回退系统日语朗读）
   media.js               # 动漫截图与双语台词查询（含预置种子、并发限流与本地缓存）
-  furigana.js            # 纯函数：例句汉字与平假名自动对齐拆分、方括号注音解析（阶段 7）
-  sentence.js            # 纯函数：例句目标词高亮、挖空与振假名合并切分
+  furigana.js            # 纯函数：例句振假名对齐、方括号注音解析、目标词高亮与挖空
   visual.js              # 三级自动降级视觉框与带振假名例句渲染
   gistMerge.js           # 纯函数：多端存档按词三路基线合并
   sync.js                # GitHub Gist 跨端自动/手动合并同步与每日日历提醒 (.ics) 生成
@@ -173,9 +172,9 @@ src/
   dictionary.js          # 纯函数：跨词书检索、变形还原匹配与加入今日复习/斩词更新
   quiz.js                # 纯函数：抽干扰项、组装今日学习/复习小循环
   conjugator.js          # 纯函数：日语动词正向活用变形与任意变形反查原形（阶段 4 / 阶段 7）
-  verbGrid.js            # 纯函数：动词 12 种活用网格 HTML 组装与命中格高亮
   questions/             # 题型插件目录（一题一文件）
   pages/                 # 六张主页面（study.js, decks.js, dict.js, grammar.js, kana.js, settings.js）
+    grammar.js           # 微语法页、动词活用表与反查结果高亮
 checks/                  # 阶段与版本自检脚本（stage1.mjs ~ stage7.mjs, v1.1.0.mjs ...）
 scripts/                 # 离线词库转换校验脚本（阶段 4）
 ```

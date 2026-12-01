@@ -1,5 +1,5 @@
 import { fetchAnimeList, fetchAnimeMedia, translateAnime } from './media.js';
-import { sentenceParts } from './sentence.js';
+import { sentenceParts } from './furigana.js';
 
 export function element(tag, text, className) {
   const node = document.createElement(tag);

@@ -16,10 +16,11 @@ function checkFolder(folder) {
     assert.notEqual(entry.name, 'node_modules', '仓库内有依赖目录');
     const name = join(folder, entry.name);
     if (entry.isDirectory()) checkFolder(name);
-    if (!/\.(?:m?js|css|html)$/.test(name)) continue;
+    if (!/\.(?:m?js|css|html|py)$/.test(name)) continue;
     const lines = read(name).trimEnd().split(/\r?\n/);
-    assert.ok(lines.length <= 200, name + ' 超过 200 行');
-    assert.ok(lines.every(line => [...line].length <= 110), name + ' 有行超过 110 个字符');
+    const limit = name === 'style.css' ? 800 : 500;
+    assert.ok(lines.length <= limit, name + ' 超过 ' + limit + ' 行');
+    assert.ok(lines.every(line => [...line].length <= 120), name + ' 有行超过 120 个字符');
     longest = Math.max(longest, lines.length);
     fileCount++;
   }

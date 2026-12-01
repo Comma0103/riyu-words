@@ -32,7 +32,8 @@ export function renderExam(container, { title, pool, count, allWords, settings, 
   let score = 0;
   let word;
   window.addEventListener('keydown', event => {
-    if (event.repeat || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.repeat || event.isComposing) return;
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
     const navigation = event.target.closest?.('nav, summary') || event.target === leave;
     if (navigation && ['Enter', ' '].includes(event.key)) return;

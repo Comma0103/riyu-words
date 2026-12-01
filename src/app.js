@@ -23,11 +23,15 @@ async function fetchJson(path) {
 }
 
 const files = new Map();
+
 function readFile(path) {
-  if (!files.has(path)) files.set(path, fetchJson(path).catch(error => {
-    files.delete(path);
-    throw error;
-  }));
+  if (!files.has(path)) {
+    const request = fetchJson(path).catch(error => {
+      files.delete(path);
+      throw error;
+    });
+    files.set(path, request);
+  }
   return files.get(path);
 }
 
@@ -42,18 +46,27 @@ function update(name, value) {
 function saveStep(data, session, record, day) {
   const latest = loadSave();
   const id = record?.wordId;
-  if (localDate(new Date()) !== day || data.settings.currentDeckId !== latest.settings.currentDeckId ||
-      data.settings.currentLesson !== latest.settings.currentLesson ||
-      (id && JSON.stringify(latest.records[id]) !== JSON.stringify(data.records[id])) ||
-      JSON.stringify(latest.session) !== JSON.stringify(data.session)) {
+  const dayChanged = localDate(new Date()) !== day;
+  const deckChanged = data.settings.currentDeckId !== latest.settings.currentDeckId;
+  const lessonChanged = data.settings.currentLesson !== latest.settings.currentLesson;
+  if (dayChanged || deckChanged || lessonChanged) {
     refresh();
     return false;
   }
+
+  const recordChanged = id && JSON.stringify(latest.records[id]) !== JSON.stringify(data.records[id]);
+  const sessionChanged = JSON.stringify(latest.session) !== JSON.stringify(data.session);
+  if (recordChanged || sessionChanged) {
+    refresh();
+    return false;
+  }
+
   latest.session = session;
   if (record) {
     latest.records[record.wordId] = record;
     if (!latest.studyDays.includes(day)) latest.studyDays.push(day);
   }
+
   saveSave(latest);
   Object.assign(data, latest);
   return true;
@@ -82,10 +95,12 @@ async function showPage(button) {
   currentPage = new AbortController();
   const { signal } = currentPage;
   pageDate = localDate(new Date());
+
   nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
   button.setAttribute('aria-current', 'page');
   const page = document.createElement('section');
   main.replaceChildren(page);
+
   const name = button.dataset.page;
   if (name === 'kana') {
     let settings = { speechRate: 1 };
@@ -97,50 +112,88 @@ async function showPage(button) {
     renderKanaPage(page, { settings, speak });
     return;
   }
+
   try {
     const data = loadSave();
     const decks = await readFile('data/manifest.json');
     if (signal.aborted) return;
+
     if (name === 'settings') {
       const { settings, studyDays } = data;
       renderSettingsPage(page, { decks, settings, studyDays, update, refresh, syncNow });
       return;
     }
+
     const deck = decks.find(item => item.id === data.settings.currentDeckId);
     const loadDeck = id => readFile(decks.find(item => item.id === id).file);
     const owners = new Map(decks.map(d => [d.id.replaceAll('-', ''), d.id]));
     const deckOf = id => owners.get(id.split('_')[0]);
     const loadDecks = async ids => (await Promise.all([...new Set(ids)].map(loadDeck))).flat();
+
     if (name === 'grammar') {
       const grammar = await readFile('data/grammar.json');
       const loadPairs = () => loadDecks(grammar.pairs.flat().map(deckOf));
       if (signal.aborted) return;
+
       const loadSandbox = async () => {
         await loadDeck(deck.id);
         return loadDecks(decks.filter(d => files.has(d.file)).map(d => d.id));
       };
-      renderGrammarPage(page, { grammar, loadPairs, loadSandbox, loadDeck, decks,
-        settings: data.settings, speak });
+
+      renderGrammarPage(page, {
+        grammar,
+        loadPairs,
+        loadSandbox,
+        loadDeck,
+        decks,
+        settings: data.settings,
+        speak
+      });
       return;
     }
+
     const words = await loadDeck(deck.id);
     if (signal.aborted) return;
+
     if (name === 'decks') {
-      renderDecksPage(page, { decks, words, data, speak, update, restoreWord, refresh, deckOf, loadDecks,
-        signal });
+      renderDecksPage(page, {
+        decks,
+        words,
+        data,
+        speak,
+        update,
+        restoreWord,
+        refresh,
+        deckOf,
+        loadDecks,
+        signal
+      });
       return;
     }
+
     const grammar = await readFile('data/grammar.json');
     if (signal.aborted) return;
+
     if (name === 'dict') {
       const loadAll = () => loadDecks(decks.map(d => d.id));
       renderDictPage(page, { decks, grammar, loadAll, speak, restoreWord, deckOf, signal });
       return;
     }
+
     const today = pageDate;
     const persist = (session, record) => saveStep(data, session, record, today);
-    renderStudyPage(page, { deck, words, grammar, data, speak, persist,
-      signal, today, deckOf, loadDeck });
+    renderStudyPage(page, {
+      deck,
+      words,
+      grammar,
+      data,
+      speak,
+      persist,
+      signal,
+      today,
+      deckOf,
+      loadDeck
+    });
   } catch {
     page.className = 'card placeholder';
     page.textContent = '词书或本地存档读取失败，请检查设置后重试。';
@@ -152,10 +205,12 @@ function updatePage(data) {
   const name = nav.querySelector('[aria-current]')?.dataset.page;
   if (!page) return;
   if (!page.hasChildNodes()) return refresh();
+
   if (name === 'settings' || name === 'dict') {
     page.dispatchEvent(new CustomEvent('study-update', { detail: data }));
     return;
   }
+
   if (name === 'decks' && page.querySelector('.exam-card')) return;
   if (page.contains(document.activeElement) && document.activeElement.matches('input, textarea, select')) {
     document.activeElement.addEventListener('blur', () => {
@@ -188,8 +243,10 @@ window.addEventListener('storage', event => {
     updatePage(data);
   }
 });
+
 window.addEventListener('focus', () => {
   if (pageDate !== localDate(new Date())) refresh();
 });
+
 scheduleNotification();
 showPage(nav.querySelector('[data-page="study"]'));

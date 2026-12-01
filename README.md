@@ -72,7 +72,8 @@
 ### 二次开发注意事项
 
 1. **零第三方依赖**：前端仅用原生 HTML + CSS + 浏览器 ES Module，本地启动器仅用 Python 3 标准库，仓库内不安装任何 `node_modules` 或 `pip` 包。
-2. **严控复杂度**：除纯数据 JSON 外，所有代码与脚本单文件不超过 **200 行**，单行不超过 **110 个字符**；`src/scheduler.js`、`src/quiz.js`、`src/conjugator.js`、`src/furigana.js`、`src/gistMerge.js`、`src/dictionary.js` 等纯逻辑模块禁止访问 `window`、`document`、`localStorage`。
+2. **严控复杂度**时，按页面、题型、纯规则和外部服务或浏览器操作分工。单页专用的细节放回该页，多个模块共用同一段代码，或规则计算和页面、网络操作混在一起时，再考虑拆分。纯规则可以直接在 Node 中运行，不读写 `window`、`document`、`localStorage`，也不调用 `fetch`。
+   全站样式集中在 `style.css`，多条 CSS 声明逐行写，函数与逻辑步骤之间留空行。超过三个条件的判断分步写，多行对象每行一个字段。自检上限为源码或脚本每文件 500 行、`style.css` 800 行、每行 120 个字符。纯数据 JSON 不限。
 3. **运行自检**：提交改动前请运行词库校验与自检脚本，确保退出码全部为 `0`：
    ```sh
    node scripts/build-decks.mjs --check
