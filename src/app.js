@@ -1,3 +1,5 @@
+import { connectAutoSync } from './autoSync.js';
+import { renderDictPage } from './pages/dict.js';
 import { speak } from './audio.js';
 import { loadSave, parseImportJson, saveKey, saveSave } from './store.js';
 import { connectLocalSave } from './localClient.js';
@@ -39,8 +41,10 @@ function update(name, value) {
 
 function saveStep(data, session, record, day) {
   const latest = loadSave();
+  const id = record?.wordId;
   if (localDate(new Date()) !== day || data.settings.currentDeckId !== latest.settings.currentDeckId ||
       data.settings.currentLesson !== latest.settings.currentLesson ||
+      (id && JSON.stringify(latest.records[id]) !== JSON.stringify(data.records[id])) ||
       JSON.stringify(latest.session) !== JSON.stringify(data.session)) {
     refresh();
     return false;
@@ -99,7 +103,7 @@ async function showPage(button) {
     if (signal.aborted) return;
     if (name === 'settings') {
       const { settings, studyDays } = data;
-      renderSettingsPage(page, { decks, settings, studyDays, update, refresh });
+      renderSettingsPage(page, { decks, settings, studyDays, update, refresh, syncNow });
       return;
     }
     const deck = decks.find(item => item.id === data.settings.currentDeckId);
@@ -127,9 +131,15 @@ async function showPage(button) {
       return;
     }
     const grammar = await readFile('data/grammar.json');
+    if (signal.aborted) return;
+    if (name === 'dict') {
+      const loadAll = () => loadDecks(decks.map(d => d.id));
+      renderDictPage(page, { decks, grammar, loadAll, speak, restoreWord, deckOf, signal });
+      return;
+    }
     const today = pageDate;
     const persist = (session, record) => saveStep(data, session, record, today);
-    if (!signal.aborted) renderStudyPage(page, { deck, words, grammar, data, speak, persist,
+    renderStudyPage(page, { deck, words, grammar, data, speak, persist,
       signal, today, deckOf, loadDeck });
   } catch {
     page.className = 'card placeholder';
@@ -137,7 +147,25 @@ async function showPage(button) {
   }
 }
 
+function updatePage(data) {
+  const page = main.firstElementChild;
+  const name = nav.querySelector('[aria-current]')?.dataset.page;
+  if (!page) return;
+  if (!page.hasChildNodes()) return refresh();
+  if (name === 'settings' || name === 'dict') {
+    page.dispatchEvent(new CustomEvent('study-update', { detail: data }));
+    return;
+  }
+  if (name === 'decks' && page.querySelector('.exam-card')) return;
+  if (page.contains(document.activeElement) && document.activeElement.matches('input, textarea, select')) {
+    document.activeElement.addEventListener('blur', () => {
+      setTimeout(() => { if (page.isConnected) refresh(); }, 0);
+    }, { once: true });
+  } else refresh();
+}
+
 await connectLocalSave(saveKey, parseImportJson);
+const syncNow = connectAutoSync(document.querySelector('#cloud-status'), updatePage);
 
 nav.addEventListener('click', event => {
   const button = event.target.closest('button');
@@ -154,7 +182,11 @@ main.addEventListener('change', event => {
 });
 
 window.addEventListener('storage', event => {
-  if (event.key === saveKey) refresh();
+  if (event.key === saveKey) {
+    const data = loadSave();
+    if (!data.settings.gistToken) document.querySelector('#cloud-status').hidden = true;
+    updatePage(data);
+  }
 });
 window.addEventListener('focus', () => {
   if (pageDate !== localDate(new Date())) refresh();

@@ -1,11 +1,11 @@
 import { loadSave, saveSave, parseImportJson } from '../store.js';
 import { localDate, shiftDate, streak } from '../scheduler.js';
 import {
-  backupJson, buildReminderIcs, currentReminderTime, download, pullGist, pushGist, scheduleNotification
+  backupJson, buildReminderIcs, currentReminderTime, download, scheduleNotification
 } from '../sync.js';
 import { action, element } from '../visual.js';
 
-export function renderSettingsPage(container, { decks, settings, studyDays, update, refresh }) {
+export function renderSettingsPage(container, { decks, settings, studyDays, update, refresh, syncNow }) {
   const title = element('div', '', 'page-title');
   title.append(element('h1', '设置'));
   const form = element('div', '', 'card settings');
@@ -54,7 +54,17 @@ export function renderSettingsPage(container, { decks, settings, studyDays, upda
     element('p', '动漫截图和原声来自 Immersion Kit。离线或没有配图时，先显示图标助记，没有助记就高亮例句。'));
   container.replaceChildren(title, form, notes);
   form.append(error);
-  addDailyTools(container, settings, studyDays, update, refresh);
+  addDailyTools(container, settings, studyDays, update, refresh, syncNow);
+  container.addEventListener('study-update', ({ detail }) => {
+    for (const input of container.querySelectorAll('[name]')) {
+      if (input === document.activeElement &&
+          !(input.name === 'gistId' && input.value === input.defaultValue)) continue;
+      if (input.type === 'checkbox') input.checked = detail.settings[input.name];
+      else input.value = detail.settings[input.name] ?? '';
+      if (input.name === 'gistId') input.defaultValue = input.value;
+    }
+    container.querySelector('.study-days').parentElement.replaceWith(checkInHistory(detail.studyDays));
+  });
   form.onchange = ({ target }) => {
     if (!target.reportValidity()) return;
     let value = target.value;
@@ -87,18 +97,17 @@ function checkInHistory(studyDays) {
   return history;
 }
 
-function addDailyTools(container, settings, studyDays, update, refresh) {
+function addDailyTools(container, settings, studyDays, update, refresh, syncNow) {
   const status = element('p');
   status.setAttribute('role', 'status');
   function report(error) {
     status.textContent = error instanceof TypeError ? '网络请求失败，请检查连接后重试。' : error.message;
   }
-  function restore(data, gistId) {
+  function restore(data) {
     const local = loadSave();
     data.settings.gistToken = local.settings.gistToken;
-    if (gistId) data.settings.gistId = gistId;
     saveSave(data);
-    refresh(gistId ? '已从云端恢复学习记录。' : '已从文件恢复学习记录。');
+    refresh('已从文件恢复学习记录。');
   }
   const backup = element('section', '', 'card deck');
   const file = element('input');
@@ -120,49 +129,30 @@ function addDailyTools(container, settings, studyDays, update, refresh) {
 
   const gist = element('details', '', 'card notes');
   gist.append(element('summary', 'GitHub Gist 电脑 / 手机同步'));
-  for (const line of ['1. 打开 GitHub 设置中的 Developer settings。',
-    '2. 选择 Personal access tokens → Tokens (classic)，创建 Token 并只勾选 gist。',
-    '3. 复制 Token 到本机。首次上传后，在另一台设备填入同一 Gist ID。']) {
-    gist.append(element('p', line));
-  }
+  gist.append(element('p', '填入勾选 gist 权限的 Token 后即自动跨端合并同步（新设备留空 Gist ID 会自动识别已有备份）。'));
   function credential(label, key, type) {
     const row = element('label', label + ' ');
     const input = element('input');
     input.type = type;
     input.autocomplete = 'off';
     input.name = key;
-    input.value = settings[key];
-    input.onchange = () => update(key, input.value.trim());
+    input.defaultValue = settings[key];
+    input.onchange = () => {
+      update(key, input.value.trim());
+      if (key === 'gistToken') syncNow();
+    };
     row.append(input);
     gist.append(row);
-    return input;
   }
-  const token = credential('Token', 'gistToken', 'password');
-  const id = credential('Gist ID（首次可留空）', 'gistId', 'text');
-  async function sync(upload) {
-    push.disabled = true;
-    pull.disabled = true;
-    status.textContent = upload ? '正在上传…' : '正在拉取…';
-    try {
-      const gistId = id.value.trim();
-      if (upload) {
-        id.value = await pushGist(token.value, gistId, loadSave());
-        update('gistId', id.value);
-        status.textContent = '已上传到云端。';
-      } else {
-        restore(await pullGist(token.value, gistId), gistId);
-      }
-    } catch (error) {
-      report(error);
-    } finally {
-      push.disabled = false;
-      pull.disabled = false;
-    }
+  credential('Token', 'gistToken', 'password');
+  credential('Gist ID（首次可留空）', 'gistId', 'text');
+  for (const [label, mode] of [['立即同步', 'merge'], ['上传到云端', 'push'], ['从云端拉取', 'pull']]) {
+    gist.append(action(label, async () => {
+      if (!loadSave().settings.gistToken) status.textContent = '请先填写 GitHub Token。';
+      else if (await syncNow(mode)) status.textContent = label + '完成。';
+      else status.textContent = '同步未完成，请查看顶栏提示。';
+    }));
   }
-  const push = action('上传到云端', () => sync(true));
-  const pull = action('从云端拉取', () => sync(false));
-  gist.append(push, pull);
-
   container.append(checkInHistory(studyDays), backup, reminderControls(status, report), gist, status);
 }
 

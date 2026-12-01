@@ -57,10 +57,15 @@ export function loadSave(storage = window.localStorage) {
 export function saveSave(data, storage = window.localStorage) {
   const previous = Date.parse(data.updatedAt) || 0;
   const updatedAt = new Date(Math.max(Date.now(), previous + 1)).toISOString();
-  const saved = checkSave({ ...data, updatedAt });
-  const text = JSON.stringify(saved);
-  storage.setItem(saveKey, text);
+  writeSave({ ...data, updatedAt }, storage);
   data.updatedAt = updatedAt;
+  if (storage === globalThis.window?.localStorage) window.dispatchEvent(new Event('study-save'));
+}
+
+// 云端合并保留原时间，本地落盘后无需再次触发上传。
+export function writeSave(data, storage = window.localStorage) {
+  const text = JSON.stringify(checkSave(data));
+  storage.setItem(saveKey, text);
   pushLocalSave(text);
 }
 

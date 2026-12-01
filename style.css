@@ -140,6 +140,7 @@ select, .study input { max-width: 60%; }
   body { width: calc(100% - 20px); }
   header { padding: 12px 0 8px; }
   nav { width: 100%; }
+  nav button { flex: 1; padding: 9px 4px; font-size: 14px; white-space: nowrap; }
   .card { padding: 12px; }
   .page-title { margin-top: 20px; }
   .switches span { padding: 7px 9px; }
@@ -183,3 +184,11 @@ select, .study input { max-width: 60%; }
 }
 .notes input { max-width: 100%; }
 .deck > button, .notes > button { margin: 6px 6px 0 0; }
+
+.dict-search { width: 100%; }
+.dict-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.dict-links a { color: var(--accent); }
+.book-row progress { width: 64px; }
+.book-row b { flex: 1 1 150px; }
+.exam-actions [aria-pressed="true"] { color: white; background: var(--accent); }
+#cloud-status { font: 400 12px/1.4 sans-serif; }

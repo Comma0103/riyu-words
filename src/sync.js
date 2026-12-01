@@ -1,44 +1,91 @@
 import { exportJson, parseImportJson } from './store.js';
+import { mergeSave, sameData } from './gistMerge.js';
 
+export { mergeSave };
 const filename = 'jp_study_save.json';
 
 export function backupJson(data) {
   return exportJson({ ...data, settings: { ...data.settings, gistToken: '' } });
 }
 
-async function gistRequest(token, gistId, method, body) {
+async function gistRequest(token, path, method, body, keepalive = false) {
   if (!token.trim()) throw new Error('请先填写 GitHub Token。');
-  const url = 'https://api.github.com/gists' + (gistId ? '/' + encodeURIComponent(gistId) : '');
+  const url = 'https://api.github.com/gists' + path;
+  const text = JSON.stringify(body);
+  if (keepalive && text && new Blob([text]).size > 60 * 1024) {
+    throw new Error('存档较大，回到页面后继续同步。');
+  }
   const response = await fetch(url, {
-    method,
+    method, keepalive, cache: 'no-store',
     headers: {
       Accept: 'application/vnd.github+json',
       Authorization: 'Bearer ' + token.trim(),
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify(body)
+    body: text
   });
   if (!response.ok) throw new Error(`GitHub 返回 ${response.status}，请检查 Token、Gist ID 和网络。`);
   return response.json();
 }
 
-export async function pushGist(token, gistId, saveData) {
-  const body = { files: { [filename]: { content: backupJson(saveData) } } };
+function cloudSave(data) {
+  const settings = { ...data.settings };
+  delete settings.gistToken;
+  return { ...data, settings };
+}
+
+async function upload(token, gistId, data, keepalive) {
+  const content = exportJson(cloudSave(data));
+  const body = { files: { [filename]: { content } } };
   if (!gistId) body.public = false;
-  const result = await gistRequest(token, gistId, gistId ? 'PATCH' : 'POST', body);
+  const path = gistId ? '/' + encodeURIComponent(gistId) : '';
+  const result = await gistRequest(token, path, gistId ? 'PATCH' : 'POST', body, keepalive);
   if (!result.id) throw new Error('GitHub 没有返回 Gist ID。');
   return result.id;
 }
 
-export async function pullGist(token, gistId) {
+export function pushGist(token, gistId, saveData) {
+  return upload(token, gistId, saveData, false);
+}
+
+export async function findBackupGist(token, keepalive = false) {
+  const gists = await gistRequest(token, '?per_page=30', 'GET', undefined, keepalive);
+  return gists.find(gist => Object.hasOwn(gist.files || {}, filename))?.id || '';
+}
+
+export async function pullGist(token, gistId, keepalive = false) {
   if (!gistId) throw new Error('请填写要拉取的 Gist ID。');
-  const gist = await gistRequest(token, gistId, 'GET');
+  const gist = await gistRequest(token, '/' + encodeURIComponent(gistId), 'GET', undefined, keepalive);
   const file = gist.files?.[filename];
   if (!file) throw new Error('此 Gist 中没有日语学习备份。');
   if (!file.truncated) return parseImportJson(file.content);
-  const raw = await fetch(file.raw_url);
+  const raw = await fetch(file.raw_url, { keepalive, cache: 'no-store' });
   if (!raw.ok) throw new Error('未能下载完整的学习备份。');
   return parseImportJson(await raw.text());
+}
+
+export async function syncWithGist(localSave, options = {}) {
+  const { gistToken, gistId } = localSave.settings;
+  let id = gistId || await findBackupGist(gistToken, options.keepalive);
+  let saveData = localSave;
+  let pushed = false;
+  if (id) {
+    const remote = await pullGist(gistToken, id, options.keepalive);
+    const base = options.base;
+    const otherGist = base?.settings?.gistId && base.settings.gistId !== id;
+    const merged = mergeSave(localSave, remote, otherGist ? null : base);
+    saveData = { ...merged, settings: { ...merged.settings, gistId: id } };
+    const comparable = { ...remote, settings: { ...remote.settings, gistId: id } };
+    if (!sameData(cloudSave(saveData), cloudSave(comparable))) {
+      await upload(gistToken, id, saveData, options.keepalive);
+      pushed = true;
+    }
+  } else {
+    id = await upload(gistToken, '', localSave, options.keepalive);
+    saveData = { ...localSave, settings: { ...localSave.settings, gistId: id } };
+    pushed = true;
+  }
+  return { saveData, gistId: id, changedLocal: !sameData(saveData, localSave), pushed };
 }
 
 export function buildReminderIcs(hour, minute) {

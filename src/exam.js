@@ -1,11 +1,21 @@
 import { pickChoices, shuffle } from './quiz.js';
 import { getActiveQuestions } from './questions/index.js';
-import { action, element } from './visual.js';
+import { loadSave, saveSave } from './store.js';
+import { action, element, exampleLine } from './visual.js';
+
+export function clearWrongAnswer(id) {
+  const data = loadSave();
+  const record = data.records[id];
+  if (record?.wrongCount) {
+    record.wrongCount = 0;
+    saveSave(data);
+  }
+}
 
 export function renderExam(container, { title, pool, count, allWords, settings, speak, back,
-  estimate, signal }) {
+  estimate, wrongPractice, signal }) {
   container.replaceChildren(element('h1', title));
-  const card = element('article', '', 'card');
+  const card = element('article', '', 'card exam-card');
   const keys = new AbortController();
   const leave = action('返回词书', () => {
     keys.abort();
@@ -52,10 +62,16 @@ export function renderExam(container, { title, pool, count, allWords, settings, 
     question.render(card, {
       word, settings, speak, choices: pickChoices(word, allWords),
       onAnswer(correct) {
+        if (wrongPractice && correct) clearWrongAnswer(word.id);
         score += Number(correct);
         index++;
         card.replaceChildren(element('h2', correct ? '答对了' : '再记一下'));
-        card.append(element('p', `${word.kanji}（${word.kana}） · ${word.meaningCn}`));
+        const wordLine = element('p', `${word.kanji}（${word.kana}） · ${word.meaningCn}`);
+        const play = (text, audioUrl) => speak(text, { audioUrl, rate: settings.speechRate });
+        const voice = action('🔊', () => play(word.kana, word.audioUrl));
+        voice.setAttribute('aria-label', '朗读单词');
+        wordLine.append(' ', voice);
+        card.append(wordLine, exampleLine(word.examples[0], word, settings.furiganaMode, play));
         const next = action(index === words.length ? '查看结果' : '下一题', draw, 'primary next');
         card.append(next);
         next.focus();

@@ -101,6 +101,22 @@ export function renderVisualBox(container, word, animeMedia, mode) {
   image.src = url;
 }
 
+export function exampleLine(example, word, mode, play, topics = []) {
+  const line = element('div', '', 'study-example');
+  const audio = action('🔊', () => play(example.jp, example.audioUrl));
+  audio.setAttribute('aria-label', '朗读例句');
+  const translation = element('span', example.cn, 'translation');
+  line.append(sentence(example, word, mode), ' ', audio, translation);
+  for (const id of example.grammarIds) {
+    const entry = topics.find(topic => topic.id === id);
+    if (!entry) continue;
+    const tag = element('details', '', 'grammar-tag');
+    tag.append(element('summary', entry.label), element('p', entry.summary));
+    line.append(tag);
+  }
+  return line;
+}
+
 export function renderWordCard(container, word, settings, speak, pair, topics) {
   const heading = element('h2', '', 'word');
   heading.lang = 'ja';
@@ -125,25 +141,12 @@ export function renderWordCard(container, word, settings, speak, pair, topics) {
     });
   }
   if (word.originHint) container.append(element('p', word.originHint));
-  function exampleLine(example) {
-    const line = element('div', '', 'study-example');
-    const audio = action('🔊', () => play(example.jp, example.audioUrl));
-    audio.setAttribute('aria-label', '朗读例句');
-    const translation = element('span', example.cn, 'translation');
-    line.append(sentence(example, word, settings.furiganaMode), ' ', audio, translation);
-    for (const id of example.grammarIds) {
-      const entry = topics.find(topic => topic.id === id);
-      const tag = element('details', '', 'grammar-tag');
-      tag.append(element('summary', entry.label), element('p', entry.summary));
-      line.append(tag);
-    }
-    return line;
-  }
-  container.append(exampleLine(word.examples[0]));
+  const exampleView = ex => exampleLine(ex, word, settings.furiganaMode, play, topics);
+  container.append(exampleView(word.examples[0]));
   const more = element('details');
   more.append(element('summary', '更多例句与出处'));
   for (const example of word.examples.slice(1)) {
-    more.append(exampleLine(example), element('small', example.source));
+    more.append(exampleView(example), element('small', example.source));
   }
   more.hidden = word.examples.length < 2;
   container.append(more);
