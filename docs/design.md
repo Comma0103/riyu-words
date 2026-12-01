@@ -1,6 +1,6 @@
 # 整体设计（docs/design.md）
 
-所有阶段共用。讲清楚这个小工具长什么样、分哪几块、数据怎么存。每个阶段具体写什么看 `docs/stages/`。
+所有阶段与后续版本共用。讲清楚这个小工具长什么样、分哪几块、数据怎么存。基础阶段归档见 `docs/stages/`，后续功能版本任务单见 `docs/releases/`。
 
 ## 1. 做什么、不做什么
 
@@ -147,8 +147,9 @@ index.html               # 唯一网页入口
 style.css                # 全局样式（日系清爽卡片风，电脑/手机自适应）
 docs/
   design.md              # 本文件
-  progress.md            # 阶段进度表
-  stages/                # 阶段任务单（1~4）
+  progress.md            # 基础阶段与版本进度表
+  stages/                # v1.0.0 前的基础阶段任务单（1~7）
+  releases/              # v1.0.0 后的功能与修复版本任务单（如 v1.1.0.md）
 data/
   manifest.json          # 词书清单
   kana.json              # 五十音数据
@@ -156,19 +157,19 @@ data/
   anime-seeds.json       # 高频词与 ACG 词预置动漫图例/双语台词文本种子（阶段 7，不含图片二进制）
   decks/                 # 词书 JSON 文件
 src/
-  app.js                 # 顶栏导航与页面切换入口
+  app.js                 # 顶栏导航、自动云同步挂载与页面切换入口
   localClient.js         # 电脑双击模式心跳、落盘与关页停服桥接（阶段 6）
   store.js               # localStorage 读写、默认设置补全、JSON 备份导入导出
   audio.js               # 小喇叭日语朗读封装（含外链音频超时自动回退系统日语朗读）
   media.js               # 动漫截图与双语台词查询（含预置种子、并发限流与本地缓存）
   furigana.js            # 纯函数：例句汉字与平假名自动对齐拆分、方括号注音解析（阶段 7）
   visual.js              # 三级自动降级视觉框与带振假名例句渲染
-  sync.js                # GitHub Gist 跨端同步与每日日历提醒 (.ics) 生成
+  sync.js                # GitHub Gist 跨端自动/手动合并同步与每日日历提醒 (.ics) 生成
   scheduler.js           # 纯函数：艾宾浩斯队列生成与答题后阶梯更新
   quiz.js                # 纯函数：抽干扰项、组装今日学习/复习小循环
   conjugator.js          # 纯函数：日语动词正向活用变形与任意变形反查原形（阶段 4 / 阶段 7）
   questions/             # 题型插件目录（一题一文件）
-  pages/                 # 五张主页面（study.js, decks.js, grammar.js, kana.js, settings.js）
-checks/                  # 阶段自检脚本（stage1.mjs ~ stage4.mjs）
+  pages/                 # 主页面（study.js, decks.js, dict.js, grammar.js, kana.js, settings.js）
+checks/                  # 阶段与版本自检脚本（stage1.mjs ~ stage7.mjs, v1.1.0.mjs ...）
 scripts/                 # 离线词库转换校验脚本（阶段 4）
 ```
