@@ -26,7 +26,7 @@
 
 - **单文件不超过 200 行**（数据 JSON 除外）。超过 200 行说明写复杂了或该拆了。
 - 一行不超过 110 个字符，一行只写一条语句，不写炫技的嵌套三元表达式。
-- 纯逻辑文件（`src/scheduler.js`、`src/quiz.js`、`src/conjugator.js`）禁止访问 `window`、`document`、`localStorage`，确保 `node checks/stageN.mjs` 可以直接导入运行。
+- 纯逻辑文件（`src/scheduler.js`、`src/quiz.js`、`src/conjugator.js`、`src/furigana.js`）禁止访问 `window`、`document`、`localStorage`，确保 `node checks/stageN.mjs` 可以直接导入运行。
 - 命名统一用 `docs/design.md` 用词表里的英文名；注释和报错信息用简短中文。
 
 ## 怎么干活与汇报

@@ -153,17 +153,20 @@ data/
   manifest.json          # 词书清单
   kana.json              # 五十音数据
   grammar.json           # 微语法数据（阶段 4）
+  anime-seeds.json       # 高频词与 ACG 词预置动漫图例/双语台词文本种子（阶段 7，不含图片二进制）
   decks/                 # 词书 JSON 文件
 src/
   app.js                 # 顶栏导航与页面切换入口
+  localClient.js         # 电脑双击模式心跳、落盘与关页停服桥接（阶段 6）
   store.js               # localStorage 读写、默认设置补全、JSON 备份导入导出
-  audio.js               # 小喇叭日语朗读封装
-  media.js               # ImmersionKit 动漫截图与原声查询（带内存缓存与超时降级）
-  visual.js              # 三级自动降级视觉框渲染（真图 -> 图标助记 -> 例句高亮）
+  audio.js               # 小喇叭日语朗读封装（含外链音频超时自动回退系统日语朗读）
+  media.js               # 动漫截图与双语台词查询（含预置种子、并发限流与本地缓存）
+  furigana.js            # 纯函数：例句汉字与平假名自动对齐拆分、方括号注音解析（阶段 7）
+  visual.js              # 三级自动降级视觉框与带振假名例句渲染
   sync.js                # GitHub Gist 跨端同步与每日日历提醒 (.ics) 生成
   scheduler.js           # 纯函数：艾宾浩斯队列生成与答题后阶梯更新
   quiz.js                # 纯函数：抽干扰项、组装今日学习/复习小循环
-  conjugator.js          # 纯函数：日语动词活用变形规则（五段/一段/サ变/カ变）
+  conjugator.js          # 纯函数：日语动词正向活用变形与任意变形反查原形（阶段 4 / 阶段 7）
   questions/             # 题型插件目录（一题一文件）
   pages/                 # 五张主页面（study.js, decks.js, grammar.js, kana.js, settings.js）
 checks/                  # 阶段自检脚本（stage1.mjs ~ stage4.mjs）
