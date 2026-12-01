@@ -81,3 +81,9 @@
 @media (max-width: 540px) {
   .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.grammar-card input[type="search"] { display: block; width: 100%; margin-bottom: 12px; }
+.verb-candidates { display: flex; gap: 6px; flex-wrap: wrap; }
+.verb-candidates:not(:empty) { margin-bottom: 12px; }
+.verb-candidates [aria-pressed="true"] { outline: 2px solid var(--accent); }
+.form-grid .matched-form { background: #f5e8a8; border-inline-start: 3px solid var(--accent); }

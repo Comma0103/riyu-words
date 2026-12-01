@@ -1,4 +1,5 @@
-import { conjugateVerb } from '../conjugator.js';
+import { lookupVerbByForm } from '../conjugator.js';
+import { verbGrid } from '../verbGrid.js';
 import { shuffle } from '../quiz.js';
 import { action, element } from '../visual.js';
 
@@ -42,14 +43,6 @@ function pairTable(pairs, words, play) {
   return card;
 }
 
-const primaryForms = [
-  ['基本形', 'basic'], ['ます形', 'masu'], ['て·た形', 'te', 'ta'], ['ない形', 'nai']
-];
-const advancedForms = [
-  ['可能形', 'potential'], ['意志形', 'volitional'], ['ば假定形', 'ba'], ['命令形', 'imperative'],
-  ['受身形', 'passive'], ['使役形', 'causative'], ['使役受身形', 'causativePassive']
-];
-
 function sandbox({ presets, note }, words, otherDecks, loadDeck) {
   const card = element('section', '', 'card grammar-card');
   const label = element('label', '选择动词 ');
@@ -73,40 +66,49 @@ function sandbox({ presets, note }, words, otherDecks, loadDeck) {
   const more = element('details');
   const advanced = element('div');
   more.append(element('summary', '展开中高级全部活用列'), advanced);
-  card.append(label, panel, more, element('p', note, 'verb-note'));
+  const search = element('input');
+  search.type = 'search';
+  search.placeholder = '输入任意变形反查，如 書かれる、行って、食べませんでした、こない';
+  search.setAttribute('aria-label', '输入任意变形反查');
+  const candidates = element('div', '', 'verb-candidates');
+  card.append(search, label, candidates, panel, more, element('p', note, 'verb-note'));
 
-  function update() {
-    const { kanji, kana, pos } = verbs[select.value];
-    const forms = conjugateVerb(kanji, kana, pos);
-    const readings = conjugateVerb(kana, kana, pos);
-    const stem = kanji.slice(0, kanji.endsWith('する') ? -2 : -1);
-    function draw(target, columns) {
-      const grid = element('dl', '', 'form-grid');
-      for (const [title, ...keys] of columns) {
-        const column = element('div');
-        column.append(element('dt', title));
-        for (const key of keys) {
-          const form = forms[key];
-          const prefix = form.startsWith(stem) ? stem : '';
-          const value = element('dd', prefix);
-          value.lang = 'ja';
-          value.append(element('strong', form.slice(prefix.length)));
-          if (kanji === '来る') value.append(element('small', readings[key]));
-          column.append(value);
-        }
-        grid.append(column);
-      }
-      target.replaceChildren(grid);
-    }
-    draw(panel, primaryForms);
-    draw(advanced, advancedForms);
+  function update(word = verbs[select.value], matched = []) {
+    if (!word) return;
+    const grid = verbGrid(word, matched);
+    panel.innerHTML = grid.primary;
+    advanced.innerHTML = grid.advanced;
+    if (grid.expand) more.open = true;
   }
   const status = element('p');
   status.setAttribute('role', 'status');
   label.after(status);
+  function lookup() {
+    candidates.replaceChildren();
+    const query = search.value.trim();
+    const results = query ? lookupVerbByForm(query, verbs) : [];
+    function choose(word) {
+      const reading = word.kana ? '（' + word.kana + '）' : '';
+      const description = word.kanji + reading + ' · ' + word.pos;
+      status.textContent = '识别为：' + description + ' · 匹配：' + word.matchedForms.join('、');
+      update(word, word.matchedForms);
+      [...candidates.children].forEach((b, i) => b.setAttribute('aria-pressed', results[i] === word));
+    }
+    for (const word of results.length > 1 ? results : []) {
+      candidates.append(action(word.kanji + ' · ' + word.pos, () => choose(word)));
+    }
+    if (results.length) choose(results[0]);
+    else {
+      status.textContent = query ? '没有找到匹配的动词。' : '';
+      update();
+    }
+  }
+  search.oninput = lookup;
   select.onchange = async () => {
     const option = select.selectedOptions[0];
     const deck = otherDecks.find(d => d.id === option.value);
+    search.value = '';
+    candidates.replaceChildren();
     status.textContent = '';
     if (deck) {
       try {
@@ -123,7 +125,8 @@ function sandbox({ presets, note }, words, otherDecks, loadDeck) {
         status.textContent = '词书暂时无法读取，请重新选择。';
       }
     }
-    update();
+    if (search.value) lookup();
+    else update();
   };
   update();
   return card;
@@ -154,7 +157,8 @@ function practice(pool) {
   return card;
 }
 
-export function renderGrammarPage(page, { grammar, loadPairs, loadDeck, decks, settings, speak }) {
+export function renderGrammarPage(page, { grammar, loadPairs, loadSandbox, loadDeck, decks,
+  settings, speak }) {
   const heading = element('div', '', 'page-title');
   heading.append(element('h1', '微语法'));
   const tabs = element('div', '', 'grammar-tabs');
@@ -170,12 +174,12 @@ export function renderGrammarPage(page, { grammar, loadPairs, loadDeck, decks, s
     if (key !== 'sandbox') content.append(...grammar[key].map(usageCard));
     if (key !== 'particles') {
       try {
-        const words = await (key === 'changes' ? loadPairs() : loadDeck(settings.currentDeckId));
+        const words = await (key === 'changes' ? loadPairs() : loadSandbox());
         if (!heading.isConnected) return;
         const play = w => speak(w.kana, { audioUrl: w.audioUrl, rate: settings.speechRate });
         if (key === 'changes') content.append(pairTable(grammar.pairs, words, play));
         else {
-          const others = decks.filter(deck => deck.id !== settings.currentDeckId);
+          const others = decks.filter(deck => !words.some(word => word.deckId === deck.id));
           content.append(sandbox(grammar.sandbox, words, others, loadDeck));
         }
       } catch {

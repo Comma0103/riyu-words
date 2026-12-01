@@ -1,5 +1,9 @@
 const cacheKey = 'jp_media_cache_v1';
 const pending = new Map();
+const queue = [];
+let active = 0;
+const seeds = fetch(new URL('../data/anime-seeds.json', import.meta.url))
+  .then(reply => reply.ok ? reply.json() : {}).catch(() => ({}));
 
 function readCache() {
   try {
@@ -11,14 +15,39 @@ function readCache() {
 }
 let cache;
 
-function remember(kanji, list) {
-  cache.set(kanji, list);
-  if (cache.size > 300) cache.delete(cache.keys().next().value);
+function mergeSeed(old, supplied) {
+  const list = supplied.map(seed => {
+    const saved = old.find(item => item.imageUrl === seed.imageUrl || item.jp === seed.jp);
+    return { ...seed, ...saved, cn: saved?.cn || seed.cn, furigana: saved?.furigana || seed.furigana };
+  });
+  return list.concat(old.filter(item => !list.some(seed => seed.imageUrl === item.imageUrl))).slice(0, 5);
+}
+
+function saveCache() {
   try {
     globalThis.localStorage?.setItem(cacheKey, JSON.stringify([...cache]));
   } catch {
     // 存储空间不足时继续使用本页缓存。
   }
+}
+
+function remember(kanji, list) {
+  cache.set(kanji, list);
+  if (cache.size > 300) cache.delete(cache.keys().next().value);
+  saveCache();
+}
+
+function loadCache(supplied) {
+  cache = readCache();
+  let changed = false;
+  for (const [kanji, old] of cache) {
+    if (!Array.isArray(supplied[kanji])) continue;
+    const merged = mergeSeed(old, supplied[kanji]);
+    if (JSON.stringify(old) === JSON.stringify(merged)) continue;
+    cache.set(kanji, merged);
+    changed = true;
+  }
+  if (changed) saveCache();
 }
 
 async function search(kanji) {
@@ -38,7 +67,8 @@ async function search(kanji) {
       if (list.some(item => item.imageUrl === row.image)) continue;
       const source = row.title.replaceAll('_', ' ');
       const en = typeof row.translation === 'string' ? row.translation.trim() : '';
-      list.push({ imageUrl: row.image, audioUrl: row.sound, jp: row.sentence, source, en, cn: '' });
+      const furigana = row.sentence_with_furigana || '';
+      list.push({ imageUrl: row.image, audioUrl: row.sound, jp: row.sentence, furigana, source, en, cn: '' });
       if (list.length === 5) break;
     }
     remember(kanji, list);
@@ -50,16 +80,44 @@ async function search(kanji) {
   }
 }
 
-export async function fetchAnimeList(kanji, settings) {
+function runQueue() {
+  while (active < 3 && queue.length) {
+    const first = Math.max(0, queue.findIndex(job => job.visible));
+    const [job] = queue.splice(first, 1);
+    active++;
+    search(job.kanji).then(job.resolve).finally(() => {
+      active--;
+      pending.delete(job.kanji);
+      runQueue();
+    });
+  }
+}
+
+async function requestList(kanji, settings, visible) {
   if (!settings.enableAnimeMedia || !kanji) return [];
-  cache ??= readCache();
-  if (cache.has(kanji)) return cache.get(kanji);
-  if (!pending.has(kanji)) pending.set(kanji, search(kanji).finally(() => pending.delete(kanji)));
-  return pending.get(kanji);
+  const supplied = await seeds || {};
+  if (!cache) loadCache(supplied);
+  const list = cache.get(kanji) || supplied[kanji];
+  if (Array.isArray(list)) return list;
+  const existing = pending.get(kanji);
+  if (existing) {
+    if (visible) existing.visible = true;
+    return existing.promise;
+  }
+  const job = { kanji, visible };
+  job.promise = new Promise(resolve => { job.resolve = resolve; });
+  pending.set(kanji, job);
+  queue.push(job);
+  runQueue();
+  return job.promise;
+}
+
+export function fetchAnimeList(kanji, settings) {
+  return requestList(kanji, settings, true);
 }
 
 export async function fetchAnimeMedia(kanji, settings) {
-  const list = await fetchAnimeList(kanji, settings);
+  const list = await requestList(kanji, settings, false);
   return list[0] || null;
 }
 
@@ -86,9 +144,10 @@ export async function translateAnime(kanji, media) {
       if (!res.ok) return media.en || '';
       const data = await res.json();
       const cn = data?.responseData?.translatedText?.trim() || '';
-      if (cn && cache?.has(kanji)) {
+      if (cn && cache) {
         media.cn = cn;
-        remember(kanji, cache.get(kanji));
+        const list = cache.get(kanji) || (await seeds)?.[kanji];
+        if (list) remember(kanji, list.map(item => item.imageUrl === media.imageUrl ? media : item));
       }
       return cn || media.en || '';
     } catch {

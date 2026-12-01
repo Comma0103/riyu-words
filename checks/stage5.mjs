@@ -129,23 +129,25 @@ try {
     timeout = ms;
     return timer(fn, ms, ...args);
   };
-  globalThis.fetch = async () => {
+  const word = { kanji: '预取测试词' };
+  globalThis.fetch = async url => {
+    if (url.hostname !== 'apiv2.immersionkit.com') return { ok: false };
     requests++;
     const examples = Array.from({ length: 6 }, (_, i) => ({
       image: 'https://example.test/' + i, sound: 'https://example.test/audio', sentence: '例文', title: '番組'
     }));
     return { ok: true, json: async () => ({ examples: [null, {}, ...examples] }) };
   };
-  await prefetchMedia([upper[0], upper[0]], data.settings);
-  const list = await fetchAnimeList(upper[0].kanji, data.settings);
+  await prefetchMedia([word, word], data.settings);
+  const list = await fetchAnimeList(word.kanji, data.settings);
   assert.equal(list.length, 5);
-  assert.deepEqual(await fetchAnimeMedia(upper[0].kanji, data.settings), list[0]);
+  assert.deepEqual(await fetchAnimeMedia(word.kanji, data.settings), list[0]);
   assert.equal(timeout, 8000);
   const rows = JSON.parse(storage.getItem(key));
   assert.equal(rows.length, 300);
   assert.equal(rows[0][0], '1');
   const reloaded = await import('../src/media.js?reopen');
-  assert.deepEqual(await reloaded.fetchAnimeList(upper[0].kanji, data.settings), list);
+  assert.deepEqual(await reloaded.fetchAnimeList(word.kanji, data.settings), list);
   assert.deepEqual(await fetchAnimeList('关闭', { enableAnimeMedia: false }), []);
   assert.equal(requests, 1);
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: undefined });

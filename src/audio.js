@@ -1,4 +1,4 @@
-let currentAudio = null;
+let stopAudio;
 let context;
 
 export function playCue(isCorrect, settings) {
@@ -27,8 +27,7 @@ export function playCue(isCorrect, settings) {
 }
 
 export function speak(text, { audioUrl = '', rate = 1.0 } = {}) {
-  currentAudio?.pause();
-  currentAudio = null;
+  stopAudio?.();
   const speech = globalThis.speechSynthesis;
   speech?.cancel();
 
@@ -45,19 +44,41 @@ export function speak(text, { audioUrl = '', rate = 1.0 } = {}) {
     return;
   }
 
-  try {
-    const audio = new Audio(audioUrl);
-    currentAudio = audio;
-    audio.playbackRate = rate;
-    const onFailure = () => {
-      if (currentAudio !== audio) return;
-      currentAudio = null;
+  return new Promise(ready => {
+    let audio;
+    let timer;
+    function stop() {
+      clearTimeout(timer);
+      stopAudio = undefined;
+      if (audio) {
+        audio.onplaying = null;
+        audio.onerror = null;
+        audio.onended = null;
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+      }
+      ready();
+    }
+    function fallback() {
+      if (stopAudio !== stop) return;
+      stop();
       readAloud();
-    };
-    audio.onerror = onFailure;
-    audio.play()?.catch(onFailure);
-  } catch {
-    currentAudio = null;
-    readAloud();
-  }
+    }
+    stopAudio = stop;
+    try {
+      audio = new Audio(audioUrl);
+      audio.playbackRate = rate;
+      audio.onplaying = () => {
+        clearTimeout(timer);
+        ready();
+      };
+      audio.onerror = fallback;
+      audio.onended = stop;
+      timer = setTimeout(fallback, 2500);
+      audio.play()?.catch(fallback);
+    } catch {
+      fallback();
+    }
+  });
 }

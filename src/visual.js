@@ -1,4 +1,5 @@
 import { fetchAnimeList, fetchAnimeMedia, translateAnime } from './media.js';
+import { sentenceParts } from './sentence.js';
 
 export function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -10,14 +11,23 @@ export function element(tag, text, className) {
 export function action(label, handle, className = 'replay') {
   const button = element('button', label, className);
   button.type = 'button';
-  button.onclick = handle;
+  button.onclick = event => {
+    const ready = handle(event);
+    if (!label.startsWith('🔊') || !ready?.then) return;
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    ready.finally(() => {
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+    });
+  };
   return button;
 }
 
-export function writtenWord(word, mode, answering = false) {
-  if (word.kanji === word.kana || (answering && mode === 'quiz-hidden')) return element('span', word.kanji);
-  const ruby = element('ruby', word.kanji);
-  ruby.append(element('rt', word.kana));
+function annotated(base, rt, mode, answering) {
+  if (!rt || (answering && mode === 'quiz-hidden')) return base;
+  const ruby = element('ruby');
+  ruby.append(base, element('rt', rt));
   if (mode === 'hover') {
     ruby.className = 'on-hover';
     ruby.tabIndex = 0;
@@ -25,28 +35,27 @@ export function writtenWord(word, mode, answering = false) {
   return ruby;
 }
 
-export function highlight(text, word) {
+export function writtenWord(word, mode, answering = false) {
+  const rt = word.kanji === word.kana ? '' : word.kana;
+  return annotated(word.kanji, rt, mode, answering);
+}
+
+export function sentence(example, word, mode, { answering = false, blank = false } = {}) {
   const line = element('span');
-  const forms = [word.kanji, word.kana].filter(Boolean);
-  let rest = text;
-  while (rest) {
-    const start = forms.map(form => rest.indexOf(form)).filter(index => index >= 0);
-    if (!start.length) break;
-    const next = Math.min(...start);
-    const form = forms.find(value => rest.startsWith(value, next));
-    line.append(rest.slice(0, next), element('mark', form));
-    rest = rest.slice(next + form.length);
-  }
-  line.append(rest);
   line.lang = 'ja';
+  for (const { spans, rt } of sentenceParts(example, word, blank)) {
+    const base = document.createDocumentFragment();
+    for (const span of spans) base.append(span.marked ? element('mark', span.text) : span.text);
+    line.append(annotated(base, rt, mode, answering));
+  }
   return line;
 }
 
 export function showChoices(container, word, choices, label, onAnswer) {
   const list = element('div', '', 'answers');
   choices.forEach((choice, i) => {
-    const button = action(label(choice), () => onAnswer(choice.id === word.id), 'option');
-    button.prepend(element('small', String(i + 1)));
+    const button = action('', () => onAnswer(choice.id === word.id), 'option');
+    button.append(element('small', String(i + 1)), label(choice));
     list.append(button);
   });
   container.append(list);
@@ -71,12 +80,12 @@ export function choiceThumbnail(word, settings) {
   return box;
 }
 
-export function renderVisualBox(container, word, animeMedia) {
+export function renderVisualBox(container, word, animeMedia, mode) {
   const fallback = element('div', '', 'visual');
   if (word.emoji || word.mnemonic) {
     fallback.append(element('strong', word.emoji), element('span', word.mnemonic));
   } else {
-    fallback.append(highlight(word.examples[0].jp, word));
+    fallback.append(sentence(word.examples[0], word, mode));
   }
   container.replaceChildren(fallback);
   const url = animeMedia?.imageUrl || word.imageUrl;
@@ -120,7 +129,8 @@ export function renderWordCard(container, word, settings, speak, pair, topics) {
     const line = element('div', '', 'study-example');
     const audio = action('🔊', () => play(example.jp, example.audioUrl));
     audio.setAttribute('aria-label', '朗读例句');
-    line.append(highlight(example.jp, word), ' ', audio, element('span', example.cn, 'translation'));
+    const translation = element('span', example.cn, 'translation');
+    line.append(sentence(example, word, settings.furiganaMode), ' ', audio, translation);
     for (const id of example.grammarIds) {
       const entry = topics.find(topic => topic.id === id);
       const tag = element('details', '', 'grammar-tag');
@@ -137,30 +147,31 @@ export function renderWordCard(container, word, settings, speak, pair, topics) {
   }
   more.hidden = word.examples.length < 2;
   container.append(more);
-  renderVisualBox(visual, word, null);
+  renderVisualBox(visual, word, null, settings.furiganaMode);
   fetchAnimeList(word.kanji, settings).then(list => {
     if (!list.length || !visual.isConnected) return;
-    let index = word.imageUrl ? list.findIndex(m => m.imageUrl === word.imageUrl) : 0;
+    let index = Math.max(0, list.findIndex(m => m.imageUrl === word.imageUrl));
     const caption = element('div');
     visual.after(caption);
     function draw() {
       const media = list[index];
-      renderVisualBox(visual, word, media);
+      renderVisualBox(visual, word, media, settings.furiganaMode);
       const voice = action('🔊 台词', () => play(media.jp, media.audioUrl));
       const sub = element('span', media.cn || media.en || '', 'translation');
-      caption.replaceChildren(highlight(media.jp, word), ' ', voice, sub);
+      caption.replaceChildren(sentence(media, word, settings.furiganaMode), ' ', voice, sub);
       if (!media.cn) translateAnime(word.kanji, media).then(text => {
         if (sub.isConnected && text) sub.textContent = text;
       });
     }
-    if (index >= 0) draw();
+    draw();
     if (list.length > 1) caption.after(action('换张动漫图', () => {
       index = (index + 1) % list.length;
       draw();
     }));
     for (const media of list) {
       const quote = element('p');
-      quote.append(highlight(media.jp, word), ' ', action('🔊 台词', () => play(media.jp, media.audioUrl)));
+      const voice = action('🔊 台词', () => play(media.jp, media.audioUrl));
+      quote.append(sentence(media, word, settings.furiganaMode), ' ', voice);
       if (media.cn || media.en) quote.append(element('span', media.cn || media.en, 'translation'));
       more.append(quote, element('small', media.source));
     }

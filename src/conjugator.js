@@ -54,3 +54,83 @@ export function conjugateVerb(kanji, kana, pos) {
   }
   throw new Error('请选择一类、二类或三类动词。');
 }
+
+export const formNames = {
+  basic: '基本形', masu: 'ます形', te: 'て形', ta: 'た形', nai: 'ない形', potential: '可能形',
+  volitional: '意志形', ba: 'ば假定形', passive: '受身形', causative: '使役形',
+  causativePassive: '使役受身形', imperative: '命令形'
+};
+
+export const derivedFrom = { ました: 'masu', ません: 'masu', ませんでした: 'masu', たい: 'masu', なかった: 'nai' };
+
+function allForms(word, spelling) {
+  const forms = conjugateVerb(spelling, word.kana, word.pos);
+  for (const [ending, key] of Object.entries(derivedFrom)) {
+    forms[ending] = forms[key].slice(0, -2) + ending;
+  }
+  return forms;
+}
+
+function hiragana(text) {
+  return text.replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 96));
+}
+
+function matches(query, words) {
+  const result = new Map();
+  for (const { kanji, kana, pos } of words) {
+    if (!['动1', '动2', '动3'].includes(pos)) continue;
+    const word = { kanji, kana, pos };
+    const id = [kanji, kana, pos].join('/');
+    if (result.has(id)) continue;
+    const names = new Set();
+    for (const spelling of new Set([kanji, kana].filter(Boolean))) {
+      for (const [key, form] of Object.entries(allForms(word, spelling))) {
+        if (hiragana(form) === query) names.add(formNames[key] || key);
+      }
+    }
+    if (names.size) result.set(id, { ...word, matchedForms: [...names] });
+  }
+  return [...result.values()];
+}
+
+const irregular = [
+  ['来る', 'くる', '动3'], ['する', 'する', '动3'], ['行く', 'いく', '动1'],
+  ['問う', 'とう', '动1'], ['乞う', 'こう', '动1'], ['ある', 'ある', '动1']
+].map(([kanji, kana, pos]) => ({ kanji, kana, pos }));
+
+// 用同一张正向活用表生成词尾，音便与延伸形不用另写一遍规则。
+const endings = [];
+for (const [pos, bases] of [['动1', Object.keys(godan)], ['动2', ['る']], ['动3', ['する']]]) {
+  for (const base of bases) {
+    const forms = allForms({ kana: '', pos }, '仮' + base);
+    for (const ending of new Set(Object.values(forms))) {
+      endings.push({ base, suffix: ending.slice(1), pos });
+    }
+  }
+}
+endings.sort((a, b) => b.suffix.length - a.suffix.length);
+
+export function lookupVerbByForm(query, knownVerbs = []) {
+  const input = query.trim().normalize('NFKC');
+  if (!input) return [];
+  const normalized = hiragana(input);
+  const known = matches(normalized, knownVerbs);
+  if (known.length) return known;
+  const special = matches(normalized, irregular);
+  if (special.length) return special;
+  const candidates = [];
+  for (const { base, suffix, pos } of endings) {
+    if (!normalized.endsWith(suffix)) continue;
+    const stem = input.slice(0, input.length - suffix.length);
+    if (!stem || !/^[\p{sc=Han}々ぁ-ゖァ-ヶー]+$/u.test(stem)) continue;
+    const last = hiragana(stem.at(-1));
+    const ichidan = 'いきぎしじちぢにひびぴみりえけげせぜてでねへべぺめれ';
+    if (pos === '动2' && /[ぁ-ゖ]/u.test(last) && !ichidan.includes(last)) {
+      continue;
+    }
+    const kanji = stem + base;
+    const kana = /\p{sc=Han}/u.test(kanji) ? '' : hiragana(kanji);
+    candidates.push({ kanji, kana, pos });
+  }
+  return matches(normalized, candidates);
+}

@@ -2,7 +2,7 @@ import { renderExam } from '../exam.js';
 import { action, element } from '../visual.js';
 
 export function renderDecksPage(container, { decks, words, data, speak, update, restoreWord,
-  refresh, deckOf, loadDecks }) {
+  refresh, deckOf, loadDecks, signal }) {
   const { settings, records } = data;
   function draw(query = '', expanded = false) {
     const title = element('div', '', 'page-title');
@@ -46,7 +46,8 @@ export function renderDecksPage(container, { decks, words, data, speak, update, 
     tools.append(label);
     const exams = element('div', '', 'exam-actions');
     function start(title, pool, count, estimate = false, allWords = words) {
-      renderExam(container, { title, pool, count, allWords, settings, speak, back: () => draw(), estimate });
+      renderExam(container, { title, pool, count, allWords, settings, speak, back: () => draw(), estimate,
+        signal });
     }
     async function widerExam(estimate) {
       const ids = estimate ? decks.map(d => d.id) : Object.keys(records).filter(id => records[id].wrongCount);

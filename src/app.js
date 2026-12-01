@@ -111,13 +111,19 @@ async function showPage(button) {
       const grammar = await readFile('data/grammar.json');
       const loadPairs = () => loadDecks(grammar.pairs.flat().map(deckOf));
       if (signal.aborted) return;
-      renderGrammarPage(page, { grammar, loadPairs, loadDeck, decks, settings: data.settings, speak });
+      const loadSandbox = async () => {
+        await loadDeck(deck.id);
+        return loadDecks(decks.filter(d => files.has(d.file)).map(d => d.id));
+      };
+      renderGrammarPage(page, { grammar, loadPairs, loadSandbox, loadDeck, decks,
+        settings: data.settings, speak });
       return;
     }
     const words = await loadDeck(deck.id);
     if (signal.aborted) return;
     if (name === 'decks') {
-      renderDecksPage(page, { decks, words, data, speak, update, restoreWord, refresh, deckOf, loadDecks });
+      renderDecksPage(page, { decks, words, data, speak, update, restoreWord, refresh, deckOf, loadDecks,
+        signal });
       return;
     }
     const grammar = await readFile('data/grammar.json');
