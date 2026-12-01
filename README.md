@@ -1,27 +1,99 @@
 # 日雨单词
 
-电脑上先安装 Python 3。macOS 双击 `启动日雨单词.command`，Windows 双击 `启动日雨单词.bat`，默认浏览器会自动打开学习页。Linux 可在仓库目录运行 `python3 launcher.py`。
+> 「辞書は言葉の海を渡る舟だ。」  
+> —— 三浦しをん『舟を編む』（词典是渡过语言之海的舟。）
 
-每一步都会保存在浏览器，并异步写入仓库目录的 `user_save.local.json`。关掉最后一个标签页约 3 秒后，本地服务会自动退出。下次启动会读取浏览器和磁盘中较新的存档，接着上次的题目学习。
+**日雨单词**是一个零依赖、打开即用的个人日语背单词与微语法小工具（在线体验：[comma0103.github.io/riyu-words](https://comma0103.github.io/riyu-words/)）。它面向有中文基础的日语自学者，把百词斩式的图文初见认词、番剧原声台词、艾宾浩斯间隔复习与随手可查的轻语法本合在一个清爽页面里，不设注册登录，不依赖后端服务器，所有学习记录完全掌握在自己手中。
 
-手机浏览器可直接打开[日雨单词网页版](https://comma0103.github.io/riyu-words/)，也可添加到主屏幕。网页版使用当前浏览器保存进度，换设备时可用设置里的 JSON 备份或 Gist 同步。
+### 核心特色
 
-在「词书」选教材和课次，在「学习」先复习，再每组学 5 个新词。选图后看单词介绍，第二轮换题型巩固。切页或刷新后可接着上一步学。例句旁的语法标签可点开。
-「语法」有助词用法、自他动词对照和动词活用沙盘，每个专题都能随手练 3 题。
-「五十音」可以点读假名、查字源。
+- **先认再练的小组循环**：每天先清到期旧词，再按 5 词一组学新词；第一轮看日文选场景图并原地展开完整词卡，第二轮换题型交叉巩固，答错自动滚回组尾重做。
+- **番剧实景与全汉字注音**：自动匹配动漫截图、角色原声台词与中文翻译；所有教材例句与动漫台词均自动标注平假名（振假名），支持常显、悬停显示或做题时隐藏。
+- **科学排期与无感续学**：按 `1 / 2 / 4 / 7 / 15 / 30` 天记忆阶梯安排复习，熟词一键「斩」并保留低频抽查；每一步答题实时落盘，切页、刷新或关闭重开都能接着原题继续。
+- **轻语法与变形反查**：整理常用格助词、自他动词配对表与 12 种动词活用表；支持直接输入受身、使役、过去否定等任意变形反查动词原形。
+- **电脑双击即开，手机在线即用**：零打包、零第三方依赖；电脑端双击启动自动读写本地磁盘存档，关掉网页约 3 秒后台自动退出；手机端添加到主屏幕即可全屏使用。
 
-## 词库维护
+---
 
-离线转换本地词表（输入支持 JSON 数组、带表头的 CSV 或 TSV）：
+## 快速上手
 
-```sh
-node scripts/build-decks.mjs --convert words.csv my-deck data/decks/my-deck.json
-```
+### 1. 打开方式（二选一）
 
-每行提供稳定的 `id` 以及 `lesson, kanji, kana, pitch, pos, meaningCn`。
-例句可填 `jp, exampleKana, cn, source`，多个语法 ID 用空格隔开填入 `grammarIds`。
-也可用 `examples` 填完整例句数组（表格里写 JSON）。动词可填 `transitivity` 和 `pairWordId`。
-新词书按现有格式登记到 `data/manifest.json`，运行 `node scripts/build-decks.mjs` 回填词数。
-`node scripts/build-decks.mjs --check` 校验六册教材的课次和全部词书数据。依次运行 `node checks/stage1.mjs` 至 `node checks/stage6.mjs` 可完成全部自检。
+- **手机 / 平板 / 任意浏览器（免安装）**  
+  直接访问 [https://comma0103.github.io/riyu-words/](https://comma0103.github.io/riyu-words/)。在手机 Safari 或 Chrome 菜单中选择「添加到主屏幕」，即可全屏打开使用。
+- **电脑本地双击版（推荐长期使用，浏览器 + 本地文件双备份）**  
+  1. 确保电脑已安装 Python 3（macOS 与主流 Linux 通常自带，Windows 可从 Python 官网安装）。
+  2. 下载或克隆本仓库后：
+     - **macOS**：双击 `启动日雨单词.command`
+     - **Windows**：双击 `启动日雨单词.bat`
+     - **Linux / 终端**：在仓库根目录运行 `python3 launcher.py`
+  3. 默认浏览器会自动打开学习页，每步进度同步写入本地 `user_save.local.json`；学完直接关闭浏览器标签页，后台服务会在约 3 秒后自动保存并退出。
 
-新增词条的声调取一个东京音调，用圈号表示。声调数据来自 Uros O. 的 [Kanjium](https://github.com/mifunetoshiro/kanjium)，依 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 使用和分享。
+### 2. 初次使用与日常流程
+
+1. **初次选书**：进入顶栏「词书」，选择正在学的词书（如《新版标准日本语·初级上》）及课次范围；需要调整每日新词量、语速或开启听力/拼写题时，前往「设置」。
+2. **每日背词**：打开即进入「学习」页，先复习今日到期词，再学新词。做题时可用键盘快捷键：`1–4` 选择答案、`Space` 朗读发音、`Enter` 下一题、`X` 斩掉熟词。
+3. **跨设备同步**：换手机或电脑时，可在「设置」页导出 / 导入 `jp_study_save.json` 本地备份，或配置 GitHub Gist（仅需勾选 `gist` 权限的个人 Token）在多端同步进度。
+
+---
+
+## 功能与模块一览
+
+| 模块 | 主要内容 |
+|---|---|
+| **学习** | 5 词小组两轮记忆；三级配图自动降级（动漫场景图 → 图标助记 → 例句高亮）；例句行内助词标签与成对自他动词对照；完成后支持「+5 词」加餐。 |
+| **词书** | 内置《新版标准日本语》初 / 中 / 高级全六册与 ACG 高频词（共 8,500+ 词，按需懒加载）；支持选课、10 题本课抽测、错题本专练、词汇量估算自测及词表检索。 |
+| **语法** | **格助词辨析**、**自他动词配对**、**动词活用沙盘**三大专题；沙盘覆盖 12 种活用与常见礼貌/否定延伸形逆推反查，每个专题均附 3 道随手练习。 |
+| **五十音** | 清音、浊音 / 半浊音、拗音共 104 个假名完整排布；支持平假名 / 片假名切换、点按朗读发音，以及展开查看汉字草书与偏旁字源助记。 |
+| **设置** | 每日新词与复习上限、假名注音显示策略、0.75x / 1.0x 语速、6 种题型开关、14 天打卡日历、`.ics` 系统日历每日提醒导出、本地备份与 GitHub Gist 同步。 |
+
+---
+
+## 开发者指南
+
+### 文档导航
+
+改动代码或扩充内容前，请按需查阅仓库内的设计说明：
+
+- [`AGENTS.md`](./AGENTS.md)：项目开发铁律、代码行数与风格规矩、版本协作约定。
+- [`docs/design.md`](./docs/design.md)：整体设计、统一中英用词表、存档与词库 JSON 字段定义、可插拔机制说明。
+- [`docs/progress.md`](./docs/progress.md)：基础建设阶段与后续版本演进记录（具体任务单位于 `docs/stages/` 等目录）。
+
+### 常见扩充操作
+
+- **新增或下线题型插件**：在 `src/questions/` 下按固定接口新建单文件题型模块，并在 `src/questions/index.js` 数组中挂上一行即可生效；删掉该行即下线，无需改动主流程。
+- **转换与校验自定义词书**：支持从 JSON 数组、带表头的 CSV 或 TSV 离线生成标准词书：
+  ```sh
+  node scripts/build-decks.mjs --convert words.csv my-deck data/decks/my-deck.json
+  ```
+  每行需包含稳定的 `id`（前缀与去掉连字符的 `deckId` 一致，如 `mydeck_01_01`）以及 `lesson, kanji, kana, pitch, pos, meaningCn` 和例句字段。在 `data/manifest.json` 登记新词书后，运行无参数的 `node scripts/build-decks.mjs` 回填词数，并用 `--check` 做全量校验。
+
+### 二次开发注意事项
+
+1. **零第三方依赖**：前端仅用原生 HTML + CSS + 浏览器 ES Module，本地启动器仅用 Python 3 标准库，仓库内不安装任何 `node_modules` 或 `pip` 包。
+2. **严控复杂度**：除纯数据 JSON 外，所有代码与脚本单文件不超过 **200 行**，单行不超过 **110 个字符**；`src/scheduler.js`、`src/quiz.js`、`src/conjugator.js`、`src/furigana.js` 等纯逻辑模块禁止访问 `window`、`document`、`localStorage`。
+3. **运行自检**：提交改动前请运行词库校验与自检脚本，确保退出码全部为 `0`：
+   ```sh
+   node scripts/build-decks.mjs --check
+   for f in checks/*.mjs; do node "$f"; done
+   ```
+
+---
+
+## 致谢、协议与联系
+
+### 致谢
+
+- 单词东京标准声调数据整理自 Uros O. 的 [Kanjium](https://github.com/mifunetoshiro/kanjium)，依 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 协议使用与分享。
+- 《新版标准日本语》词表与例句整理参考了开源社区公开学习资料（如 [`smartsl/biaori`](https://github.com/smartsl/biaori)，MIT）。
+- 在线动漫截图、角色原声切片与台词检索由 [Immersion Kit](https://www.immersionkit.com/) 公开接口提供，在线台词翻译兜底由 MyMemory 接口支持。
+
+### 开源协议
+
+本项目源代码基于 [MIT License](./LICENSE) 开源；仓库内整理收录的词表、声调等外部语料遵循各自原开源协议。
+
+### 联系与交流
+
+如果你在使用中有任何改进建议、词条勘误或新点子，欢迎直接在仓库提交 Issue / Pull Request，或发邮件联系作者：
+
+- **Qilong Ma**：[mql22@tsinghua.org.cn](mailto:mql22@tsinghua.org.cn)
