@@ -42,6 +42,41 @@
     "wordCount": 1388
   },
   {
+    "id": "jlpt-n5",
+    "title": "JLPT N5 核心真题词",
+    "category": "考级",
+    "file": "data/decks/jlpt-n5.json",
+    "wordCount": 807
+  },
+  {
+    "id": "jlpt-n4",
+    "title": "JLPT N4 核心真题词",
+    "category": "考级",
+    "file": "data/decks/jlpt-n4.json",
+    "wordCount": 757
+  },
+  {
+    "id": "jlpt-n3",
+    "title": "JLPT N3 考频分级词",
+    "category": "考级",
+    "file": "data/decks/jlpt-n3.json",
+    "wordCount": 1818
+  },
+  {
+    "id": "jlpt-n2",
+    "title": "JLPT N2 考频分级词",
+    "category": "考级",
+    "file": "data/decks/jlpt-n2.json",
+    "wordCount": 3214
+  },
+  {
+    "id": "jlpt-n1",
+    "title": "JLPT N1 考频分级词",
+    "category": "考级",
+    "file": "data/decks/jlpt-n1.json",
+    "wordCount": 4058
+  },
+  {
     "id": "acg-core",
     "title": "ACG 二次元高频词",
     "category": "兴趣",
