@@ -107,7 +107,10 @@ async function showPage(button) {
     } catch {
       console.warn('本地存档读取失败，本次使用默认语速。');
     }
-    renderKanaPage(page, { settings, speak });
+    const loadWords = async () => (await Promise.all([
+      readFile('data/decks/biaori-1.json'), readFile('data/decks/jlpt-n5.json')
+    ])).flat();
+    renderKanaPage(page, { settings, speak, loadWords, signal });
     return;
   }
 
@@ -204,7 +207,7 @@ async function showPage(button) {
 function updatePage(data) {
   const page = main.firstElementChild;
   const name = nav.querySelector('[aria-current]')?.dataset.page;
-  if (!page) return;
+  if (!page || name === 'kana') return;
   if (!page.hasChildNodes()) return refresh();
 
   if (name === 'settings' || name === 'dict') {
