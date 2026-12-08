@@ -1,6 +1,14 @@
 let stopAudio;
 let context;
 
+export function spokenWord(word) {
+  const spelling = word.kanji.replace(/[〜～]/g, '').trim();
+  if (/[〜～]/.test(word.kanji) || /^\p{sc=Han}$/u.test(spelling)) {
+    return word.kana.replace(/[〜～]/g, '').trim();
+  }
+  return spelling;
+}
+
 export function playCue(isCorrect, settings) {
   if (!settings.enableSound) return;
   try {
@@ -36,6 +44,12 @@ export function speak(text, { audioUrl = '', rate = 1.0 } = {}) {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'ja-JP';
     utterance.rate = rate;
+
+    const voices = (speech.getVoices?.() || []).filter(voice =>
+      /^ja(?:[-_]|$)/i.test(voice.lang) && !/Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley/i.test(voice.name));
+    const preferred = /Kyoko|O-Ren|Otoya|Siri|Google|Nanami|Haruka|Sayaka|Ichiro|Ayumi/i;
+    const voice = voices.find(v => preferred.test(v.name)) || voices[0];
+    if (voice) utterance.voice = voice;
     speech.speak(utterance);
   }
 

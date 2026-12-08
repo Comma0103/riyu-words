@@ -1,4 +1,4 @@
-import { playCue } from '../audio.js';
+import { playCue, spokenWord } from '../audio.js';
 import { prefetchMedia } from '../media.js';
 import { getActiveQuestions, questions } from '../questions/index.js';
 import { streak } from '../scheduler.js';
@@ -112,7 +112,11 @@ export function renderStudyPage(container, {
     const next = structuredClone(session);
     let record;
     if (slash) record = answerStep(next, data.records, true, true, equivalents);
-    else continueStep(next, equivalents);
+    else {
+      // 初见答错后回到组尾，重做时由用户点读。
+      if (next.revealed === false) next.queue[0].firstMeet = false;
+      continueStep(next, equivalents);
+    }
 
     if (!save(next, record)) return;
     if (session.queue.length) draw();
@@ -166,6 +170,7 @@ export function renderStudyPage(container, {
     question.render(content, {
       word,
       choices: step.choices.map(id => byId.get(id)),
+      firstMeet: step.firstMeet,
       settings,
       speak,
       onAnswer(correct) {
@@ -189,7 +194,7 @@ export function renderStudyPage(container, {
     if (event.key === ' ') {
       event.preventDefault();
       const word = byId.get(session.queue[0].wordId);
-      speak(word.kana, { audioUrl: word.audioUrl, rate: settings.speechRate });
+      speak(spokenWord(word), { audioUrl: word.audioUrl, rate: settings.speechRate });
       return;
     }
 

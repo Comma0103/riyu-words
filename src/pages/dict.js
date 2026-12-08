@@ -3,22 +3,7 @@ import { createEquivalents } from '../equivalents.js';
 import { fetchAnimeList, translateAnime } from '../media.js';
 import { localDate } from '../scheduler.js';
 import { loadSave, saveSave } from '../store.js';
-import { action, element, exampleLine, renderWordCard, sentence } from '../visual.js';
-
-function dictionaries(term) {
-  const row = element('p', '', 'dict-links');
-  for (const [label, base] of [
-    ['在欧路词典打开', 'eudic://dict/'], ['Weblio 辞典', 'https://www.weblio.jp/content/'],
-    ['Jisho', 'https://jisho.org/search/']
-  ]) {
-    const link = element('a', label);
-    link.href = base + encodeURIComponent(term);
-    if (base.startsWith('https')) link.target = '_blank';
-    row.append(link);
-  }
-
-  return row;
-}
+import { action, dictionaries, element, exampleLine, renderWordCard, sentence } from '../visual.js';
 
 async function showAnime(box, term, forms, settings, speak) {
   box.textContent = '正在查找动漫原声…';
@@ -91,7 +76,8 @@ export function renderDictPage(container, {
 
   async function search() {
     clearTimeout(timer);
-    const term = input.value.trim().normalize('NFKC');
+    const query = input.value.trim();
+    const term = query.normalize('NFKC');
     refreshCard = null;
     result.replaceChildren();
     if (!term) return;
@@ -166,22 +152,22 @@ export function renderDictPage(container, {
       }
       detail.append(buttons);
 
-      const pair = word.pairWordId && Promise.resolve(words.find(w => w.id === word.pairWordId));
-      renderWordCard(detail, word, settings, speak, pair, topics);
+      let more;
       if (others.length) {
-        const more = element('details');
+        more = element('details');
         more.append(element('summary', '本书其他释义'));
         const play = (text, audioUrl) => speak(text, { audioUrl, rate: settings.speechRate });
         for (const other of others) {
           more.append(element('p', '第 ' + other.lesson + ' 课 · ' + other.pos + ' · ' + other.meaningCn));
           for (const ex of other.examples) more.append(exampleLine(ex, other, settings.furiganaMode, play, topics));
         }
-        detail.append(more);
       }
+      const pair = word.pairWordId && Promise.resolve(words.find(w => w.id === word.pairWordId));
+      renderWordCard(detail, word, settings, speak, pair, topics, more);
 
       const raw = element('div');
       const direct = action('直接搜该词动漫原声', () => showAnime(raw, term, forms, settings, speak));
-      links.replaceChildren(direct, raw, dictionaries(word.kanji));
+      links.replaceChildren(direct, raw);
     }
 
     if (matches.length) {
@@ -195,7 +181,7 @@ export function renderDictPage(container, {
       choose(0);
     } else {
       detail.append(element('p', '词书中没有匹配的词。'));
-      links.append(dictionaries(term));
+      links.append(dictionaries(query));
       if (/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u.test(term)) {
         const raw = element('div');
         detail.append(raw);

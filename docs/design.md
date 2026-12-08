@@ -118,6 +118,12 @@
 
 五十音随身表下方可以练罗马音、拼假名、平片互认和听音。首题用单假名，练真词时才读标日初上与 JLPT N5。点按和拖拽都能填入假名，答完可看原词，答错可对照字源。
 
+学习揭晓卡和查词卡在声调数字旁按拍显示高低，右折表示拍后下降，尾高词在末拍也标出下降。多种声调按首个数字画线。读音混有词性注记等文字、无法分拍时，只显示原声调标记。
+
+两种卡底部共用欧路、Weblio、Jisho 辞书栏，词库外查询也可跳转。外查时去掉词缀标记，サ变动词如「経験する」用词头「経験」。点欧路会尝试复制词头，约 900 毫秒后页面仍在前台获焦才提示未检测到客户端。复制成功会明说，其他情况显示词头供手动复制。
+
+假名拼写题与词书页本册搜索都支持平片假名互通。
+
 五十音熟练度单独保存在当前浏览器的 `jp_kana_stats_v1`，按字形分别记 `right` 与 `wrong`。每题同一字形计一次，拼假名按槽位判分，罗马音按整题判分。答对比答错多至少 3 次算练熟，错多于对算薄弱。未练和薄弱字形更常抽到。可在字源总表底部重置这些记录。
 
 ## 4. 关键可插拔机制
@@ -130,12 +136,13 @@
      name: '看日选汉',
      defaultOn: true, // false 表示受设置开关控制（如听力、拼写）
      canAsk(word, settings) { return true; },
-     render(container, { word, choices, settings, speak, onAnswer }) {
+     render(container, { word, choices, settings, speak, onAnswer, firstMeet = false }) {
        // 在 container 里画题目；用户作答后调用 onAnswer(isCorrect)
      }
    };
    ```
    `src/questions/index.js` 只是一个数组，把启用的插件列出来。增删题型不动主流程。
+   `firstMeet` 是可选布尔值，默认 `false`。学习页在新词初见时传 `true`，「看日选汉」自动读一次。巩固、错题重做和复习可点喇叭重听。
 
 2. **配图三级自动降级（在单词卡与题卡中共用）**
    - 第 1 级：若 `word.imageUrl` 有图，或开启了 `enableAnimeMedia` 且 `src/media.js` 从 ImmersionKit 公开接口（`https://apiv2.immersionkit.com/search?q=词&category=anime&showUrlInMedia=true`）拿到了动漫截图，展示真实图片与出处小字；图片加载失败自动跳第 2 级。
@@ -144,6 +151,7 @@
 
 3. **发音回退（`src/audio.js`）**
    调用 `speak(text, { audioUrl = '', rate = 1.0 } = {})`：有 `audioUrl` 先播音频文件，播放报错或无链接时直接调用浏览器原生 `speechSynthesis`（`lang = 'ja-JP'`）。
+   单词朗读用原词，带波浪号的词缀和无送假名的单汉字用去掉标记的假名。系统合成时优先选自然日语音色，如 Kyoko，跳过搞怪音色。
 
 ## 5. 目录结构
 
@@ -174,8 +182,8 @@ src/
   store.js               # localStorage 读写、默认设置补全、JSON 备份导入导出
   audio.js               # 小喇叭日语朗读封装（含外链音频超时自动回退系统日语朗读）
   media.js               # 动漫截图与双语台词查询（含预置种子、并发限流与本地缓存）
-  furigana.js            # 纯函数：例句振假名对齐、方括号注音解析、目标词高亮与挖空
-  visual.js              # 三级自动降级视觉框与带振假名例句渲染
+  furigana.js            # 纯函数：拍节声调、例句振假名对齐、方括号注音解析、目标词高亮与挖空
+  visual.js              # 共用单词卡、辞书栏、配图与带振假名的例句
   gistMerge.js           # 纯函数：多端存档按词三路基线合并
   sync.js                # GitHub Gist 跨端自动/手动合并同步与每日日历提醒 (.ics) 生成
   equivalents.js         # 纯函数：同词写法与读音归一、同组词条和有效学习记录查询

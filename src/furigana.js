@@ -2,6 +2,28 @@ const blocks = /[\p{sc=Han}々〆ヶ]+|[^\p{sc=Han}々〆ヶ]+/gu;
 const han = /[\p{sc=Han}々〆ヶ]/u;
 const plain = text => ({ text, rt: '' });
 
+export function pitchMorae(kana, pitch) {
+  const reading = kana.replace(/[〜～\s]/gu, '').normalize('NFKC');
+  if (!/^[ぁ-ゖァ-ヺー]+$/u.test(reading)) return [];
+
+  const morae = [];
+  for (const ch of reading) {
+    if (morae.length && 'ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ'.includes(ch)) morae[morae.length - 1] += ch;
+    else morae.push(ch);
+  }
+
+  // ③⓪ 表示两种读法，先取第一种，再把圈号转成数字。
+  const first = String(pitch).match(/[⓪①-⑳]|[0-9０-９]+/u);
+  if (!first) return [];
+  const n = Number(first[0].normalize('NFKC'));
+  if (n > morae.length) return [];
+  return morae.map((text, i) => ({
+    text,
+    high: n === 1 ? i === 0 : i > 0 && (n === 0 || i < n),
+    drop: i + 1 === n
+  }));
+}
+
 function normalize(text) {
   return text.normalize('NFKC').replace(/[\p{P}\p{Z}\s]/gu, '')
     .replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 96));

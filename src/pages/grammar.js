@@ -1,3 +1,4 @@
+import { spokenWord } from '../audio.js';
 import { conjugateVerb, derivedFrom, formNames, lookupVerbByForm } from '../conjugator.js';
 import { shuffle } from '../quiz.js';
 import { action, element } from '../visual.js';
@@ -215,7 +216,7 @@ export function renderGrammarPage(page, { grammar, loadPairs, loadSandbox, loadD
       try {
         const words = await (key === 'changes' ? loadPairs() : loadSandbox());
         if (!heading.isConnected) return;
-        const play = w => speak(w.kana, { audioUrl: w.audioUrl, rate: settings.speechRate });
+        const play = w => speak(spokenWord(w), { audioUrl: w.audioUrl, rate: settings.speechRate });
         if (key === 'changes') content.append(pairTable(grammar.pairs, words, play));
         else {
           const others = decks.filter(deck => !words.some(word => word.deckId === deck.id));

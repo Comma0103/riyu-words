@@ -270,6 +270,32 @@ select, .study input { max-width: 60%; }
   gap: 12px;
 }
 .dict-links a { color: var(--accent); }
+.dict-links [role="status"]:not(:empty) { flex-basis: 100%; }
+
+.pitch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: calc(100% - .65em);
+  margin-inline-start: .65em;
+  color: var(--accent);
+  vertical-align: baseline;
+}
+.pitch > span {
+  position: relative;
+  padding: .5em .08em 0;
+}
+.pitch > span::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: .45em;
+  box-sizing: border-box;
+}
+.pitch .low::before { border-bottom: 2px solid; }
+.pitch .high::before { border-top: 2px solid; }
+.pitch .low + .high::before { border-left: 2px solid; }
+.pitch .drop::before { border-right: 2px solid; }
+
 .deck-table {
   width: 100%;
   border-collapse: collapse;

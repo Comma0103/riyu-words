@@ -3,6 +3,15 @@ import { createEquivalents, wordKey } from './equivalents.js';
 import { applyReviewResult, shiftDate } from './scheduler.js';
 import { createSession } from './session.js';
 
+export function dictionaryHeadword(target) {
+  const raw = typeof target === 'string';
+  const spelling = (raw ? target : target.kanji).trim().replace(/^[〜～]+|[〜～]+$/gu, '').trim();
+  const term = raw ? spelling.normalize('NFKC') : spelling;
+  const suru = raw || ['动3', '动词'].includes(target.pos) || target.pos?.includes('サ变');
+  if (suru && term.length > 2 && term.endsWith('する')) return term.slice(0, -2);
+  return term;
+}
+
 function textRank(text, query) {
   if (text === query) return 1;
   if (text.startsWith(query) || text.endsWith(query)) return 4;

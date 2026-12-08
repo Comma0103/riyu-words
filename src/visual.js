@@ -1,5 +1,7 @@
+import { spokenWord } from './audio.js';
+import { dictionaryHeadword } from './dictionary.js';
 import { fetchAnimeList, fetchAnimeMedia, translateAnime } from './media.js';
-import { sentenceParts } from './furigana.js';
+import { pitchMorae, sentenceParts } from './furigana.js';
 
 export function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -117,17 +119,96 @@ export function exampleLine(example, word, mode, play, topics = []) {
   return line;
 }
 
-export function renderWordCard(container, word, settings, speak, pair, topics) {
+let cancelLookup;
+
+async function checkEudic(term, status) {
+  cancelLookup?.();
+  const events = new AbortController();
+  const { signal } = events;
+  let copied = false;
+  let elapsed = false;
+
+  function show() {
+    if (signal.aborted || !status.isConnected) return;
+    const copy = copied ? '已复制词头『' + term + '』' : '可手动复制词头『' + term + '』';
+    status.textContent = '当前设备未检测到欧路词典客户端。' + copy + '。请安装欧路，或点 Weblio / Jisho 网页查词。';
+  }
+
+  function cancel() {
+    clearTimeout(timer);
+    events.abort();
+    status.textContent = '';
+    cancelLookup = undefined;
+  }
+
+  const timer = setTimeout(() => {
+    elapsed = true;
+    if (document.hidden || !document.hasFocus()) cancel();
+    else show();
+  }, 900);
+  cancelLookup = cancel;
+  window.addEventListener('blur', cancel, { signal });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) cancel();
+  }, { signal });
+
+  try {
+    await navigator.clipboard.writeText(term);
+    copied = true;
+    if (elapsed) show();
+  } catch {
+    // 无剪贴板权限时，保留可手动复制的词头。
+  }
+}
+
+export function dictionaries(target) {
+  const term = dictionaryHeadword(target);
+  const row = element('p', '', 'dict-links');
+  const status = element('small');
+  status.setAttribute('role', 'status');
+  for (const [label, base] of [
+    ['在欧路词典打开', 'eudic://dict/'], ['Weblio 辞典', 'https://www.weblio.jp/content/'],
+    ['Jisho', 'https://jisho.org/search/']
+  ]) {
+    const link = element('a', label);
+    link.href = base + encodeURIComponent(term);
+    if (base.startsWith('https')) link.target = '_blank';
+    else link.onclick = () => checkEudic(term, status);
+    row.append(link);
+  }
+  row.append(status);
+  return row;
+}
+
+function wordMeta(word) {
+  const tags = [word.pos, { auto: '自动词', trans: '他动词' }[word.transitivity], '声调 ' + word.pitch];
+  const meta = element('small', tags.filter(Boolean).join(' · '));
+  const morae = pitchMorae(word.kana, word.pitch);
+  if (!morae.length) return meta;
+
+  const chart = element('span', '', 'pitch');
+  chart.lang = 'ja';
+  chart.setAttribute('role', 'img');
+  const label = morae.map(m => m.text + (m.high ? '高' : '低') + (m.drop ? '，拍后下降' : ''));
+  chart.setAttribute('aria-label', label.join('、'));
+  for (const { text, high, drop } of morae) {
+    const level = high ? 'high' : 'low';
+    chart.append(element('span', text, level + (drop ? ' drop' : '')));
+  }
+  meta.append(chart);
+  return meta;
+}
+
+export function renderWordCard(container, word, settings, speak, pair, topics, otherMeanings) {
   const heading = element('h2', '', 'word');
   heading.lang = 'ja';
   heading.append(writtenWord(word, settings.furiganaMode));
   const play = (text, audioUrl = '') => speak(text, { audioUrl, rate: settings.speechRate });
-  const voice = action('🔊', () => play(word.kana, word.audioUrl));
+  const voice = action('🔊', () => play(spokenWord(word), word.audioUrl));
   voice.setAttribute('aria-label', '朗读单词');
   heading.append(voice);
-  const tags = [word.pos, { auto: '自动词', trans: '他动词' }[word.transitivity], '声调 ' + word.pitch];
   const visual = element('div');
-  container.append(heading, element('small', tags.filter(Boolean).join(' · ')), visual);
+  container.append(heading, wordMeta(word), visual);
   container.append(element('h3', word.meaningCn));
   if (pair) {
     const line = element('p');
@@ -150,6 +231,9 @@ export function renderWordCard(container, word, settings, speak, pair, topics) {
   }
   more.hidden = word.examples.length < 2;
   container.append(more);
+  if (otherMeanings) container.append(otherMeanings);
+  container.append(dictionaries(word));
+
   renderVisualBox(visual, word, null, settings.furiganaMode);
   fetchAnimeList(word.kanji, settings).then(list => {
     if (!list.length || !visual.isConnected) return;

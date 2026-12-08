@@ -1,3 +1,4 @@
+import { hiragana } from '../conjugator.js';
 import { element } from '../visual.js';
 
 export default {
@@ -13,12 +14,13 @@ export default {
     input.required = true;
     input.lang = 'ja';
     input.autocomplete = 'off';
-    input.placeholder = '输入平假名';
-    input.setAttribute('aria-label', '输入平假名');
+    input.placeholder = '输入假名';
+    input.setAttribute('aria-label', input.placeholder);
     form.append(input, element('button', '核对读音', 'primary'));
     form.onsubmit = event => {
       event.preventDefault();
-      onAnswer(input.value.trim().normalize('NFKC') === word.kana.normalize('NFKC'));
+      const reading = text => hiragana(text.normalize('NFKC').trim());
+      onAnswer(reading(input.value) === reading(word.kana));
     };
     container.append(form);
     input.focus();

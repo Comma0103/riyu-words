@@ -1,3 +1,5 @@
+import { spokenWord } from '../audio.js';
+import { hiragana } from '../conjugator.js';
 import { createEquivalents } from '../equivalents.js';
 import { deckStats, meaningRank } from '../dictionary.js';
 import { loadSave } from '../store.js';
@@ -139,8 +141,9 @@ export function renderDecksPage(container, {
 
     function filter() {
       const term = search.value.trim().normalize('NFKC');
-      const matches = current.filter(w => w.kanji.includes(term) || w.kana.includes(term)
-        || Number.isFinite(meaningRank(w.meaningCn, term)));
+      const reading = hiragana(term);
+      const matches = current.filter(w => hiragana(w.kanji.normalize('NFKC')).includes(reading)
+        || hiragana(w.kana.normalize('NFKC')).includes(reading) || Number.isFinite(meaningRank(w.meaningCn, term)));
       results.replaceChildren();
       if (!matches.length) results.append(element('p', '没有匹配的词。'));
       if (matches.length > 120) results.append(element('p', `显示前 120 词，还有 ${matches.length - 120} 词。`));
@@ -157,7 +160,7 @@ export function renderDecksPage(container, {
         if (record && !records[word.id]) state = '他书' + (state === '学习中' ? '已学' : state);
 
         const row = element('div', '', 'word-row');
-        const play = () => speak(word.kana, { audioUrl: word.audioUrl, rate: settings.speechRate });
+        const play = () => speak(spokenWord(word), { audioUrl: word.audioUrl, rate: settings.speechRate });
         const voice = action('🔊', play);
         voice.setAttribute('aria-label', '朗读' + word.kanji);
         row.append(element('b', word.kanji), element('span', word.kana), element('span', word.meaningCn));
