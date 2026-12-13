@@ -160,7 +160,7 @@ export function renderDecksPage(container, {
         if (record && !records[word.id]) state = '他书' + (state === '学习中' ? '已学' : state);
 
         const row = element('div', '', 'word-row');
-        const play = () => speak(spokenWord(word), { audioUrl: word.audioUrl, rate: settings.speechRate });
+        const play = () => speak(spokenWord(word), { word, audioUrl: word.audioUrl, rate: settings.speechRate });
         const voice = action('🔊', play);
         voice.setAttribute('aria-label', '朗读' + word.kanji);
         row.append(element('b', word.kanji), element('span', word.kana), element('span', word.meaningCn));

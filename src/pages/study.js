@@ -194,7 +194,7 @@ export function renderStudyPage(container, {
     if (event.key === ' ') {
       event.preventDefault();
       const word = byId.get(session.queue[0].wordId);
-      speak(spokenWord(word), { audioUrl: word.audioUrl, rate: settings.speechRate });
+      speak(spokenWord(word), { word, audioUrl: word.audioUrl, rate: settings.speechRate });
       return;
     }
 

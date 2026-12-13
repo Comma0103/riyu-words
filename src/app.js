@@ -121,7 +121,7 @@ async function showPage(button) {
 
     if (name === 'settings') {
       const { settings, studyDays } = data;
-      renderSettingsPage(page, { decks, settings, studyDays, update, refresh, syncNow });
+      renderSettingsPage(page, { decks, settings, studyDays, update, refresh, syncNow, signal });
       return;
     }
 

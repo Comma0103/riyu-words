@@ -46,7 +46,7 @@ export function renderExam(container, { title, pool, count, allWords, settings, 
       button.click();
     } else if (event.key === ' ') {
       event.preventDefault();
-      speak(spokenWord(word), { audioUrl: word.audioUrl, rate: settings.speechRate });
+      speak(spokenWord(word), { word, audioUrl: word.audioUrl, rate: settings.speechRate });
     }
   }, { signal: AbortSignal.any([keys.signal, signal].filter(Boolean)) });
   function draw() {
@@ -70,7 +70,8 @@ export function renderExam(container, { title, pool, count, allWords, settings, 
         card.replaceChildren(element('h2', correct ? '答对了' : '再记一下'));
         const wordLine = element('p', `${word.kanji}（${word.kana}） · ${word.meaningCn}`);
         const play = (text, audioUrl) => speak(text, { audioUrl, rate: settings.speechRate });
-        const voice = action('🔊', () => play(spokenWord(word), word.audioUrl));
+        const read = () => speak(spokenWord(word), { word, audioUrl: word.audioUrl, rate: settings.speechRate });
+        const voice = action('🔊', read);
         voice.setAttribute('aria-label', '朗读单词');
         wordLine.append(' ', voice);
         card.append(wordLine, exampleLine(word.examples[0], word, settings.furiganaMode, play));

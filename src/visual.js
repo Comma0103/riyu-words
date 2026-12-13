@@ -172,6 +172,7 @@ export function dictionaries(target) {
   ]) {
     const link = element('a', label);
     link.href = base + encodeURIComponent(term);
+    link.rel = 'noopener noreferrer';
     if (base.startsWith('https')) link.target = '_blank';
     else link.onclick = () => checkEudic(term, status);
     row.append(link);
@@ -180,12 +181,16 @@ export function dictionaries(target) {
   return row;
 }
 
-function wordMeta(word) {
-  const tags = [word.pos, { auto: '自动词', trans: '他动词' }[word.transitivity], '声调 ' + word.pitch];
-  const meta = element('small', tags.filter(Boolean).join(' · '));
-  const morae = pitchMorae(word.kana, word.pitch);
-  if (!morae.length) return meta;
+export function ojadLink(word, label) {
+  const term = word.kanji.replace(/[〜～]/gu, '').trim();
+  const link = element('a', label, 'ojad');
+  link.href = 'https://www.gavo.t.u-tokyo.ac.jp/ojad/chi/search/index/word:' + encodeURIComponent(term);
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
+}
 
+function pitchChart(morae) {
   const chart = element('span', '', 'pitch');
   chart.lang = 'ja';
   chart.setAttribute('role', 'img');
@@ -195,7 +200,15 @@ function wordMeta(word) {
     const level = high ? 'high' : 'low';
     chart.append(element('span', text, level + (drop ? ' drop' : '')));
   }
-  meta.append(chart);
+  return chart;
+}
+
+function wordMeta(word) {
+  const tags = [word.pos, { auto: '自动词', trans: '他动词' }[word.transitivity], '声调 ' + word.pitch];
+  const meta = element('small', tags.filter(Boolean).join(' · '));
+  const morae = pitchMorae(word.kana, word.pitch);
+  if (morae.length) meta.append(pitchChart(morae));
+  meta.append(' ', ojadLink(word, 'OJAD 声调'));
   return meta;
 }
 
@@ -204,12 +217,14 @@ export function renderWordCard(container, word, settings, speak, pair, topics, o
   heading.lang = 'ja';
   heading.append(writtenWord(word, settings.furiganaMode));
   const play = (text, audioUrl = '') => speak(text, { audioUrl, rate: settings.speechRate });
-  const voice = action('🔊', () => play(spokenWord(word), word.audioUrl));
+  const read = () => speak(spokenWord(word), { word, audioUrl: word.audioUrl, rate: settings.speechRate });
+  const voice = action('🔊', read);
   voice.setAttribute('aria-label', '朗读单词');
   heading.append(voice);
-  const visual = element('div');
-  container.append(heading, wordMeta(word), visual);
-  container.append(element('h3', word.meaningCn));
+  const head = element('div', '', 'word-head');
+  head.append(heading, element('h3', word.meaningCn, 'word-meaning'));
+  container.append(head, wordMeta(word));
+
   if (pair) {
     const line = element('p');
     container.append(line);
@@ -222,6 +237,9 @@ export function renderWordCard(container, word, settings, speak, pair, topics, o
     });
   }
   if (word.originHint) container.append(element('p', word.originHint));
+
+  const visual = element('div');
+  container.append(visual);
   const exampleView = ex => exampleLine(ex, word, settings.furiganaMode, play, topics);
   container.append(exampleView(word.examples[0]));
   const more = element('details');
@@ -240,28 +258,46 @@ export function renderWordCard(container, word, settings, speak, pair, topics, o
     let index = Math.max(0, list.findIndex(m => m.imageUrl === word.imageUrl));
     const caption = element('div');
     visual.after(caption);
+
+    const translations = list.map(media => {
+      const quote = element('p');
+      const voice = action('🔊 台词', () => play(media.jp, media.audioUrl));
+      const sub = element('span', media.cn || media.en, 'translation');
+      quote.append(sentence(media, word, settings.furiganaMode), ' ', voice, sub);
+      more.append(quote, element('small', media.source));
+      return sub;
+    });
+
+    async function translate(i, current) {
+      const media = list[i];
+      if (media.cn) return;
+      const text = await translateAnime(word.kanji, media);
+      if (!text) return;
+      translations[i].textContent = text;
+      if (current) current.textContent = text;
+    }
+
     function draw() {
       const media = list[index];
       renderVisualBox(visual, word, media, settings.furiganaMode);
       const voice = action('🔊 台词', () => play(media.jp, media.audioUrl));
       const sub = element('span', media.cn || media.en || '', 'translation');
       caption.replaceChildren(sentence(media, word, settings.furiganaMode), ' ', voice, sub);
-      if (!media.cn) translateAnime(word.kanji, media).then(text => {
-        if (sub.isConnected && text) sub.textContent = text;
-      });
+      translate(index, sub);
     }
+
     draw();
     if (list.length > 1) caption.after(action('换张动漫图', () => {
       index = (index + 1) % list.length;
       draw();
     }));
-    for (const media of list) {
-      const quote = element('p');
-      const voice = action('🔊 台词', () => play(media.jp, media.audioUrl));
-      quote.append(sentence(media, word, settings.furiganaMode), ' ', voice);
-      if (media.cn || media.en) quote.append(element('span', media.cn || media.en, 'translation'));
-      more.append(quote, element('small', media.source));
-    }
+
     more.hidden = false;
+    more.ontoggle = () => {
+      if (!more.open) return;
+      more.ontoggle = null;
+      list.forEach((media, i) => translate(i));
+    };
+    if (more.open) more.ontoggle();
   });
 }

@@ -1,7 +1,7 @@
 import {
   acceptsRomaji, buildTileChoices, formatRomaji, inRange, kanaIndex, mastery, pickTarget, practiceWords, recordAnswer
 } from '../kanaPractice.js';
-import { playCue } from '../audio.js';
+import { playCue, spokenWord } from '../audio.js';
 
 const statsKey = 'jp_kana_stats_v1';
 let memoryStats = {};
@@ -149,7 +149,7 @@ export async function renderKanaPage(container, { settings, speak, loadWords, si
   const refreshCount = renderPractice(panel, kana, index, {
     loadWords,
     signal,
-    speak: (text, audioUrl) => speak(text, { rate: speechRate, audioUrl }),
+    speak: (text, word) => speak(text, { rate: speechRate, audioUrl: word?.audioUrl, word }),
     cue: correct => playCue(correct, settings),
     getStats: () => stats,
     onAnswer(parts, correct, tiles) {
@@ -227,7 +227,9 @@ function renderPractice(panel, kana, index, { loadWords, signal, speak, cue, get
   }
 
   function listen() {
-    if (target) speak(target.parts.join(''), target.word?.audioUrl);
+    if (!target) return;
+    if (target.word) speak(spokenWord(target.word), target.word);
+    else speak(target.parts.join(''));
   }
 
   function drawBoard() {

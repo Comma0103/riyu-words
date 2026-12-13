@@ -10,7 +10,7 @@ export default {
     const title = element('h2', '', 'word');
     title.lang = 'ja';
     title.append(writtenWord(word, settings.furiganaMode, true));
-    const play = () => speak(spokenWord(word), { audioUrl: word.audioUrl, rate: settings.speechRate });
+    const play = () => speak(spokenWord(word), { word, audioUrl: word.audioUrl, rate: settings.speechRate });
     const voice = action('🔊', play);
     voice.setAttribute('aria-label', '朗读单词');
     title.append(voice);

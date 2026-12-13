@@ -1,6 +1,10 @@
-const blocks = /[\p{sc=Han}々〆ヶ]+|[^\p{sc=Han}々〆ヶ]+/gu;
+const blocks = /[\p{sc=Han}々〆ヶ]+|[A-Za-z0-9Ａ-Ｚａ-ｚ０-９]+|[^\p{sc=Han}々〆ヶA-Za-z0-9Ａ-Ｚａ-ｚ０-９]+/gu;
 const han = /[\p{sc=Han}々〆ヶ]/u;
 const plain = text => ({ text, rt: '' });
+const letters = [
+  'えー', 'びー', 'しー', 'でぃー', 'いー', 'えふ', 'じー', 'えいち', 'あい', 'じぇー', 'けー', 'える', 'えむ',
+  'えぬ', 'おー', 'ぴー', 'きゅー', 'あーる', 'えす', 'てぃー', 'ゆー', 'ぶい', 'だぶりゅー', 'えっくす', 'わい', 'ぜっと'
+];
 
 export function pitchMorae(kana, pitch) {
   const reading = kana.replace(/[〜～\s]/gu, '').normalize('NFKC');
@@ -30,9 +34,21 @@ function normalize(text) {
 }
 
 export function segmentFurigana(jp, kana, hints = []) {
-  const parts = jp.match(blocks) || [];
   if (!han.test(jp) || !kana) return [plain(jp)];
 
+  // 先按成对的标点分句，避免前后两段争用同一串假名。
+  const punctuation = /([。！？、，,!?「」])/u;
+  const clauses = jp.split(punctuation);
+  const sounds = kana.split(punctuation);
+  if (clauses.length > 1 && clauses.length === sounds.length &&
+      clauses.every((text, i) => i % 2 === 0 || text === sounds[i])) {
+    return clauses.flatMap((text, i) => {
+      if (!text) return [];
+      return i % 2 ? [plain(text)] : segmentFurigana(text, sounds[i], hints);
+    });
+  }
+
+  const parts = jp.match(blocks) || [];
   const boundaries = new Set();
   let reading = '';
   for (const chunk of kana.trim().split(/\s+/u)) {
@@ -76,12 +92,18 @@ export function segmentFurigana(jp, kana, hints = []) {
       }
     }
 
+    const anchor = normalize(text);
+    const alphanumeric = /^[A-Za-z0-9]+$/.test(anchor);
+    const spelled = /^[A-Za-z]+$/.test(anchor)
+      ? [...anchor.toUpperCase()].map(ch => letters[ch.charCodeAt(0) - 65]).join('') : '';
+
     for (const [start, path] of paths) {
-      if (!han.test(text)) {
-        const anchor = normalize(text);
-        if (reading.startsWith(anchor, start)) add(start + anchor.length, path, '', 0);
+      if (!han.test(text) && reading.startsWith(anchor, start)) {
+        add(start + anchor.length, path, '', 0);
         continue;
       }
+      if (!han.test(text) && !alphanumeric) continue;
+
       if (reading.startsWith(text, start)) {
         const choices = known.get(text);
         const rt = choices?.size === 1 ? [...choices][0] : '';
@@ -96,6 +118,14 @@ export function segmentFurigana(jp, kana, hints = []) {
         if (end > start + 1 && boundaries.has(end - 1)) crossed++;
         const rt = reading.slice(start, end);
         const balance = (rt.length - 2 * count) ** 2 / count;
+
+        // JR、IT 等缩写优先按字母读音分界，其他读法靠前后假名和分词空格对齐。
+        if (alphanumeric) {
+          const cost = rt === spelled ? 0 : 1 + balance;
+          add(end, path, '', cost + crossed * (reading.length + 1) ** 2);
+          continue;
+        }
+
         const missedHint = known.has(text) && !known.get(text).has(rt);
         add(end, path, rt, balance + (crossed + Number(missedHint)) * (reading.length + 1) ** 2);
       }
@@ -106,14 +136,6 @@ export function segmentFurigana(jp, kana, hints = []) {
   const result = paths.get(reading.length);
   if (result) return parts.map((text, i) => ({ text, rt: result.readings[i] }));
 
-  // 读音缺了一段时，仍可独立对齐同句中标点分开的其他部分。
-  const punctuation = /([。！？、，,!?「」])/u;
-  const clauses = jp.split(punctuation);
-  const sounds = kana.split(punctuation);
-  if (clauses.length > 1 && clauses.length === sounds.length &&
-      clauses.every((text, i) => i % 2 === 0 || text === sounds[i])) {
-    return clauses.flatMap((text, i) => i % 2 ? [plain(text)] : segmentFurigana(text, sounds[i], hints));
-  }
   return [plain(jp)];
 }
 

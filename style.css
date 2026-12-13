@@ -162,6 +162,26 @@ progress {
 /* 单词卡、振假名与答题选项 */
 .word { font-size: clamp(32px, 6vw, 48px); }
 .word, figure { margin: 20px 0 8px; }
+.word-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  margin: 18px 0 8px;
+  overflow-wrap: anywhere;
+}
+.card .word-head > * {
+  margin: 0;
+  min-width: 0;
+}
+.word-meaning {
+  font-size: clamp(18px, 3vw, 22px);
+  font-weight: 600;
+}
+.ojad {
+  color: var(--accent);
+  white-space: nowrap;
+}
 rt { font-size: .38em; }
 .on-hover:not(:hover):not(:focus) rt { opacity: 0; }
 .word button, .study form button { margin-inline-start: 8px; }
@@ -194,6 +214,18 @@ select, .study input { max-width: 60%; }
 .settings input[type="number"] { width: 6em; }
 .settings input[type="checkbox"] { accent-color: var(--accent); }
 .settings p:empty { display: none; }
+.voice-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.voice-controls label {
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+  border: 0;
+}
+.voice-controls select { max-width: 100%; }
 
 /* 窄屏顶栏与卡片 */
 @media (max-width: 540px) {

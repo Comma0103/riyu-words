@@ -1,3 +1,4 @@
+import { listJapaneseVoices, loadSpeechPrefs, saveSpeechPrefs, speak } from '../audio.js';
 import { loadSave, saveSave, parseImportJson } from '../store.js';
 import { localDate, shiftDate, streak } from '../scheduler.js';
 import {
@@ -5,7 +6,51 @@ import {
 } from '../sync.js';
 import { action, element } from '../visual.js';
 
-export function renderSettingsPage(container, { decks, settings, studyDays, update, refresh, syncNow }) {
+function speechCard(rate, signal) {
+  const card = element('section', '', 'card settings deck');
+  const prefs = loadSpeechPrefs();
+  const human = element('input');
+  human.type = 'checkbox';
+  human.checked = prefs.humanWordAudio;
+  const label = element('label', '单词优先真人录音（JapanesePod101，未收录自动回退）');
+  label.append(human);
+
+  const controls = element('div', '', 'voice-controls');
+  const voice = element('select');
+  const voiceLabel = element('label', '例句与兜底朗读音色');
+  voiceLabel.append(voice);
+  const preview = action('试听', () => speak('卒業式の時間が決まりましたか。', { rate: Number(rate.value) }));
+  controls.append(voiceLabel, preview);
+
+  function refreshVoices() {
+    voice.replaceChildren(new Option('自动优选自然音色', ''));
+    for (const { name } of listJapaneseVoices()) {
+      voice.add(new Option(name, name, false, name === prefs.voiceName));
+    }
+  }
+
+  refreshVoices();
+  globalThis.speechSynthesis?.addEventListener?.('voiceschanged', refreshVoices, { signal });
+
+  const error = element('p');
+  error.setAttribute('role', 'alert');
+  card.onchange = ({ target }) => {
+    const updated = { humanWordAudio: human.checked, voiceName: target === voice ? voice.value : prefs.voiceName };
+    try {
+      saveSpeechPrefs(updated);
+      Object.assign(prefs, updated);
+      error.textContent = '';
+    } catch {
+      human.checked = prefs.humanWordAudio;
+      refreshVoices();
+      error.textContent = '朗读偏好未能保存，请检查浏览器存储后重试。';
+    }
+  };
+  card.append(element('h2', '朗读与音色（仅当前设备）'), label, controls, error);
+  return card;
+}
+
+export function renderSettingsPage(container, { decks, settings, studyDays, update, refresh, syncNow, signal }) {
   const title = element('div', '', 'page-title');
   title.append(element('h1', '设置'));
   const form = element('div', '', 'card settings');
@@ -21,11 +66,14 @@ export function renderSettingsPage(container, { decks, settings, studyDays, upda
     row.append(text, input);
     form.append(row);
   }
+
   function select(label, name, options) {
     const input = element('select');
     for (const [value, text] of options) input.add(new Option(text, value));
     field(label, name, input);
+    return input;
   }
+
   function number(label, name) {
     const input = element('input');
     input.type = 'number';
@@ -34,11 +82,12 @@ export function renderSettingsPage(container, { decks, settings, studyDays, upda
     input.required = true;
     field(label, name, input);
   }
+
   select('当前词书', 'currentDeckId', decks.map(deck => [deck.id, deck.title]));
   number('每日新词数', 'dailyNewLimit');
   number('每日复习上限', 'dailyReviewCap');
   select('假名注音', 'furiganaMode', [['always', '常显'], ['hover', '悬停显示'], ['quiz-hidden', '做题隐藏']]);
-  select('朗读语速', 'speechRate', [[1, '1.0x'], [0.75, '0.75x']]);
+  const rate = select('朗读语速', 'speechRate', [[1, '1.0x'], [0.75, '0.75x']]);
   for (const [name, label] of [
     ['enableSound', '答题提示音'],
     ['enableListening', '听音辨义题'], ['enableSpelling', '假名拼写题'], ['enableAnimeMedia', '联网匹配动漫截图与原声']
@@ -51,8 +100,9 @@ export function renderSettingsPage(container, { decks, settings, studyDays, upda
   notes.append(element('summary', '设置说明'),
     element('p', '常显会一直显示读音。悬停显示可用鼠标指向或点按单词查看。做题隐藏只在认词和揭晓时显示。'),
     element('p', '勾选听力或拼写后，这两种题型就会加入练习。'),
+    element('p', '单词优先播真人录音。朗读例句推荐用 Edge 微软神经音，或在 Mac 系统设置中下载增强版日语语音。'),
     element('p', '动漫截图和原声来自 Immersion Kit。离线或没有配图时，先显示图标助记，没有助记就高亮例句。'));
-  container.replaceChildren(title, form, notes);
+  container.replaceChildren(title, form, speechCard(rate, signal), notes);
   form.append(error);
   addDailyTools(container, settings, studyDays, update, refresh, syncNow);
   container.addEventListener('study-update', ({ detail }) => {

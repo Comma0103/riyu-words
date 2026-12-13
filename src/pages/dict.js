@@ -165,9 +165,13 @@ export function renderDictPage(container, {
       const pair = word.pairWordId && Promise.resolve(words.find(w => w.id === word.pairWordId));
       renderWordCard(detail, word, settings, speak, pair, topics, more);
 
-      const raw = element('div');
-      const direct = action('直接搜该词动漫原声', () => showAnime(raw, term, forms, settings, speak));
-      links.replaceChildren(direct, raw);
+      links.replaceChildren();
+      const hasKana = /[\p{sc=Hiragana}\p{sc=Katakana}]/u.test(term);
+      if (term !== word.kanji.normalize('NFKC') && (hasKana || form)) {
+        const raw = element('div');
+        const direct = action('按原输入『' + query + '』另搜动漫原声', () => showAnime(raw, term, forms, settings, speak));
+        links.append(direct, raw);
+      }
     }
 
     if (matches.length) {

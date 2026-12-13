@@ -1,7 +1,7 @@
 import { spokenWord } from '../audio.js';
 import { conjugateVerb, derivedFrom, formNames, lookupVerbByForm } from '../conjugator.js';
 import { shuffle } from '../quiz.js';
-import { action, element } from '../visual.js';
+import { action, element, ojadLink } from '../visual.js';
 
 const primary = [['basic'], ['masu'], ['te', 'ta'], ['nai']];
 const advanced = [['potential'], ['volitional'], ['ba'], ['imperative'], ['passive'], ['causative'],
@@ -106,13 +106,15 @@ function sandbox({ presets, note }, words, otherDecks, loadDeck) {
   search.placeholder = '输入任意变形反查，如 書かれる、行って、食べませんでした、こない';
   search.setAttribute('aria-label', '输入任意变形反查');
   const candidates = element('div', '', 'verb-candidates');
-  card.append(search, label, candidates, panel, more, element('p', note, 'verb-note'));
+  const accent = element('p');
+  card.append(search, label, candidates, panel, more, accent, element('p', note, 'verb-note'));
 
   function update(word = verbs[select.value], matched = []) {
     if (!word) return;
     const grid = verbGrid(word, matched);
     panel.innerHTML = grid.primary;
     advanced.innerHTML = grid.advanced;
+    accent.replaceChildren(ojadLink(word, '在 OJAD 查变形声调'));
     if (grid.expand) more.open = true;
   }
 
@@ -216,7 +218,7 @@ export function renderGrammarPage(page, { grammar, loadPairs, loadSandbox, loadD
       try {
         const words = await (key === 'changes' ? loadPairs() : loadSandbox());
         if (!heading.isConnected) return;
-        const play = w => speak(spokenWord(w), { audioUrl: w.audioUrl, rate: settings.speechRate });
+        const play = w => speak(spokenWord(w), { word: w, audioUrl: w.audioUrl, rate: settings.speechRate });
         if (key === 'changes') content.append(pairTable(grammar.pairs, words, play));
         else {
           const others = decks.filter(deck => !words.some(word => word.deckId === deck.id));
