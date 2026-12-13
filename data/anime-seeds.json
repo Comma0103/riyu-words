@@ -3,11 +3,11 @@
     {
       "imageUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Wolf%20Children/media/A_WolfChildren_1_1.46.18.139.jpg",
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Wolf%20Children/media/A_WolfChildren_1_1.46.16.639-1.46.19.639.mp3",
-      "jp": "((自分の世界を見つけたんだ))",
-      "furigana": "(( 自分[じぶん]の 世界[せかい]を 見[み]つけたんだ))",
+      "jp": "自分の世界を見つけたんだ",
+      "furigana": "自分[じぶん]の 世界[せかい]を 見[み]つけたんだ",
       "source": "wolf children",
       "en": "He found a world of his own.",
-      "cn": "（（我找到了属于自己的世界））"
+      "cn": "我找到了属于自己的世界"
     },
     {
       "imageUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/ReLIFE/media/Relife_11_0.18.04.584.jpg",
@@ -23,8 +23,8 @@
     {
       "imageUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Alya%20Sometimes%20Hides%20Her%20Feelings%20in%20Russian/media/Alya_S1_008_0.15.52.028.jpg",
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Alya%20Sometimes%20Hides%20Her%20Feelings%20in%20Russian/media/Alya_S1_008_0.15.49.609-0.15.54.447.mp3",
-      "jp": "ああ あの２人は誰よりも強い絆(きずな)で 結ばれているのだと",
-      "furigana": "ああ あの ２人[ふたり]は 誰[だれ]よりも 強[つよ]い 絆[きずな](きずな)で  結[むす]ばれているのだと",
+      "jp": "ああ あの２人は誰よりも強い絆で 結ばれているのだと",
+      "furigana": "ああ あの ２人[ふたり]は 誰[だれ]よりも 強[つよ]い 絆[きずな]で  結[むす]ばれているのだと",
       "source": "alya sometimes hides her feelings in russian",
       "en": "Those two had a deep bond that no one could match.",
       "cn": "啊，那两个人比任何人都更加紧密地联系在一起。"
@@ -65,7 +65,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/New%20Game!/media/New_Game!_06_0.22.50.110-0.22.53.240.mp3",
       "jp": "「魔法少女ムーンレンジャー」の 映画 見に行ったんだ",
       "furigana": "「 魔法少女[まほうしょうじょ]ムーンレンジャー」の 映画[えいが] 見[み]に 行[い]ったんだ",
-      "source": "new game ",
+      "source": "new game",
       "en": "You went to go watch the  Magical Girl Moon Ranger movie?",
       "cn": "我去看过《魔法少女月亮游侠》的电影。"
     },
@@ -83,11 +83,11 @@
     {
       "imageUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Hunter%20%C3%97%20Hunter/media/HUNTER%C3%97HUNTER_129_0.19.31.844.jpg",
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Hunter%20%C3%97%20Hunter/media/HUNTER%C3%97HUNTER_129_0.19.26.338-0.19.37.349.mp3",
-      "jp": "これら 知恵回らぬ下層愚民を統べ→ 生物山脈の頂に立つことこそ→ 王　本来の光あふれる宿命！",
-      "furigana": "これら 知恵[ちえ] 回[まわ]らぬ 下層[かそう] 愚民[ぐみん]を 統[す]べ→ 生物[せいぶつ] 山脈[さんみゃく]の 頂[いただき]に 立[た]つことこそ→ 王[おう]　 本来[ほんらい]の 光[ひかり]あふれる 宿命[しゅくめい]！",
+      "jp": "これら 知恵回らぬ下層愚民を統べ 生物山脈の頂に立つことこそ 王　本来の光あふれる宿命！",
+      "furigana": "これら 知恵[ちえ] 回[まわ]らぬ 下層[かそう] 愚民[ぐみん]を 統[す]べ 生物[せいぶつ] 山脈[さんみゃく]の 頂[いただき]に 立[た]つことこそ 王[おう] 本来[ほんらい]の 光[ひかり]あふれる 宿命[しゅくめい]！",
       "source": "hunter x hunter",
       "en": "You will rule these dumb, inferior creatures, and stand atop the food chain. That is your glorious destiny!",
-      "cn": "统治这些愚昧无知的下层愚民→ 站在生物山脉的顶端→ 这才是王与生俱来的光辉命运！"
+      "cn": "统治这些愚昧无知的下层愚民 站在生物山脉的顶端 这才是王与生俱来的光辉命运！"
     },
     {
       "imageUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Psycho%20Pass/media/A_PsychoPassS01_E06_1_0.20.50.720.jpg",
@@ -154,7 +154,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Demon%20Slayer%20-%20Kimetsu%20no%20Yaiba/media/Kimetsu_no_Yaiba_17_0.23.21.010-0.23.23.790.mp3",
       "jp": "あの先輩も　きれいだなあ…　ハッ！",
       "furigana": "あの 先輩[せんぱい]も　きれいだなあ…　ハッ！",
-      "source": "demon slayer   kimetsu no yaiba",
+      "source": "demon slayer kimetsu no yaiba",
       "en": "And that upperclassman’s gorgeous, as well!",
       "cn": ""
     }
@@ -232,8 +232,8 @@
     {
       "imageUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Only%20Yesterday/media/A_OnlyYesterday_1_1.53.03.031.jpg",
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Only%20Yesterday/media/A_OnlyYesterday_1_1.53.01.321-1.53.04.741.mp3",
-      "jp": "いやあ　おれとタエ子さんの秘密(ひみつ)",
-      "furigana": "いやあ　おれと タエ子[たえこ]さんの 秘密[ひみつ](ひみつ)",
+      "jp": "いやあ　おれとタエ子さんの秘密",
+      "furigana": "いやあ　おれと タエ子[たえこ]さんの 秘密[ひみつ]",
       "source": "only yesterday",
       "en": "That's our secret.",
       "cn": ""
@@ -243,9 +243,9 @@
     {
       "imageUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Toradora!/media/Toradora_03_0.18.07.644.jpg",
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Toradora!/media/Toradora_03_0.18.04.303-0.18.10.984.mp3",
-      "jp": "♪ 未来へ繋(つな)ぐ橋ー",
-      "furigana": "♪ 未来[みらい]へ 繋[つなぎ](つな)ぐ 橋[きょう]ー",
-      "source": "toradora ",
+      "jp": "♪ 未来へ繋ぐ橋ー",
+      "furigana": "♪ 未来[みらい]へ 繋[つなぎ]ぐ 橋[きょう]ー",
+      "source": "toradora",
       "en": "A bridge to the future...",
       "cn": "♪通往未来的桥梁——"
     },
@@ -265,7 +265,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/God's%20Blessing%20on%20this%20Wonderful%20World!/media/A_Konosuba_S01_E05_1_0.21.19.606-0.21.21.316.mp3",
       "jp": "…ていう夢を見たのか",
       "furigana": "…ていう 夢[ゆめ]を 見[み]たのか",
-      "source": "god s blessing on this wonderful world ",
+      "source": "god s blessing on this wonderful world",
       "en": "That must've been a sweet dream.",
       "cn": "……你是不是做了这样的梦？"
     },
@@ -334,7 +334,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/New%20Game!/media/New_Game!_06_0.22.50.110-0.22.53.240.mp3",
       "jp": "「魔法少女ムーンレンジャー」の 映画 見に行ったんだ",
       "furigana": "「 魔法少女[まほうしょうじょ]ムーンレンジャー」の 映画[えいが] 見[み]に 行[い]ったんだ",
-      "source": "new game ",
+      "source": "new game",
       "en": "You went to go watch the  Magical Girl Moon Ranger movie?",
       "cn": ""
     }
@@ -345,7 +345,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/New%20Game!/media/New_Game!_06_0.01.18.700-0.01.23.910.mp3",
       "jp": "“主人公一行を次のダンジョンへ 案内する途中に…”",
       "furigana": "“ 主人公[しゅじんこう] 一行[いっこう]を 次[つぎ]のダンジョンへ 案内[あんない]する 途中[とちゅう]に…”",
-      "source": "new game ",
+      "source": "new game",
       "en": "She guides the main characters to the next dungeon...",
       "cn": "“在带领主角一行人前往下一个地牢的路上……”"
     },
@@ -354,7 +354,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/God's%20Blessing%20on%20this%20Wonderful%20World!/media/A_Konosuba_S01_E04_1_0.10.55.678-0.11.01.392.mp3",
       "jp": "いいか？　俺には物語に出てくる　主人公みたいな―　すごい力なんて　なかった",
       "furigana": "いいか？　 俺[おれ]には 物語[ものがたり]に 出[で]てくる　 主人公[しゅじんこう]みたいな―　すごい 力[ちから]なんて　なかった",
-      "source": "god s blessing on this wonderful world ",
+      "source": "god s blessing on this wonderful world",
       "en": "Listen. I'm no fairy tale hero.  I never had any amazing powers.",
       "cn": ""
     }
@@ -374,7 +374,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/God's%20Blessing%20on%20this%20Wonderful%20World!/media/A_Konosuba_S01_E09_1_0.06.49.358-0.06.51.568.mp3",
       "jp": "“年端もいかない　少年になって―”",
       "furigana": "“ 年端[としは]もいかない　 少年[しょうねん]になって―”",
-      "source": "god s blessing on this wonderful world ",
+      "source": "god s blessing on this wonderful world",
       "en": "There are also those who  wish to return to boyhood",
       "cn": ""
     }
@@ -594,7 +594,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/God's%20Blessing%20on%20this%20Wonderful%20World!/media/KonoSuba_S2_08_0.03.05.668-0.03.08.304.mp3",
       "jp": "あるのは 雨よけの洞窟ぐらいだ",
       "furigana": "あるのは 雨[あま]よけの 洞窟[どうくつ]ぐらいだ",
-      "source": "god s blessing on this wonderful world ",
+      "source": "god s blessing on this wonderful world",
       "en": "Closest thing is a cave we sometimes use for shelter from the heat!",
       "cn": ""
     }
@@ -714,7 +714,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/God's%20Blessing%20on%20this%20Wonderful%20World!/media/A_Konosuba_S01_E05_1_0.10.19.071-0.10.21.407.mp3",
       "jp": "あれが伝説の　エンシェント･ドラゴン",
       "furigana": "あれが 伝説[でんせつ]の　エンシェント･ドラゴン",
-      "source": "god s blessing on this wonderful world ",
+      "source": "god s blessing on this wonderful world",
       "en": "That's the legendary Ancient Dragon.",
       "cn": ""
     }
@@ -754,7 +754,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Durarara!!/media/A_Durarara_S01_12_0.16.55.597-0.17.00.060.mp3",
       "jp": "いつもどおりの日々　過度の希望も絶望もない日常",
       "furigana": "いつもどおりの 日々[ひび]　 過度[かど]の 希望[きぼう]も 絶望[ぜつぼう]もない 日常[にちじょう]",
-      "source": "durarara  ",
+      "source": "durarara",
       "en": "The days continue like they always have. They bring neither excessive desire nor despair. Nothing's changed.",
       "cn": ""
     }
@@ -774,7 +774,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Kanon%20(2006)/media/A_Kanon_E02_1_0.19.34.010-0.19.36.970.mp3",
       "jp": "こうして会えたなんて　きっと運命だよね",
       "furigana": "こうして 会[あ]えたなんて　きっと 運命[うんめい]だよね",
-      "source": "kanon  2006 ",
+      "source": "kanon 2006",
       "en": "It must be destiny that we met again like this.",
       "cn": ""
     }
@@ -845,7 +845,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Toradora!/media/Toradora_22_0.10.26.921-0.10.29.724.mp3",
       "jp": "ああ 頼んだぞ 新部長",
       "furigana": "ああ 頼[たの]んだぞ 新[しん] 部長[ぶちょう]",
-      "source": "toradora ",
+      "source": "toradora",
       "en": "Thanks! Please do, new team captain!",
       "cn": "啊，我点过了，新部长。"
     },
@@ -883,8 +883,8 @@
     {
       "imageUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Bakemonogatari/media/A_Bakemonogatari_E08_1_0.02.44.175.jpg",
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Bakemonogatari/media/A_Bakemonogatari_E08_1_0.02.37.877-0.02.50.473.mp3",
-      "jp": "ある日　私の評判を聞いて　戦場ヶ原(せんじょうがはら)先輩が　体育館にやって来た　戦場ヶ原先輩は　陸上部のエースだったから　足が速いと評判の私を　見に来てくれたんだ",
-      "furigana": "ある 日[ひ]　 私[わたし]の 評判[ひょうばん]を 聞[き]いて　 戦場ヶ原[せんじょうがはら](せんじょうがはら) 先輩[せんぱい]が　 体育館[たいいくかん]にやって 来[き]た　 戦場ヶ原[せんじょうがはら] 先輩[せんぱい]は　 陸上部[りくじょうぶ]のエースだったから　 足[あし]が 速[はや]いと 評判[ひょうばん]の 私[わたし]を　 見[み]に 来[き]てくれたんだ",
+      "jp": "ある日　私の評判を聞いて　戦場ヶ原先輩が　体育館にやって来た　戦場ヶ原先輩は　陸上部のエースだったから　足が速いと評判の私を　見に来てくれたんだ",
+      "furigana": "ある 日[ひ]　 私[わたし]の 評判[ひょうばん]を 聞[き]いて　 戦場ヶ原[せんじょうがはら] 先輩[せんぱい]が　 体育館[たいいくかん]にやって 来[き]た　 戦場ヶ原[せんじょうがはら] 先輩[せんぱい]は　 陸上部[りくじょうぶ]のエースだったから　 足[あし]が 速[はや]いと 評判[ひょうばん]の 私[わたし]を　 見[み]に 来[き]てくれたんだ",
       "source": "bakemonogatari",
       "en": "She was the track team's ace, so she came to see me since I had a reputation for being fast.",
       "cn": "有一天，战原学姐听说我的名声，就来到了体育馆。战原学姐是田径部的王牌，她来是为了看看我这个以跑得快闻名的学生。"
@@ -954,7 +954,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Kanon%20(2006)/media/A_Kanon_E16_1_0.04.49.240-0.04.50.500.mp3",
       "jp": "あ、先生",
       "furigana": "あ、 先生[せんせい]",
-      "source": "kanon  2006 ",
+      "source": "kanon 2006",
       "en": "Hello Doctor.",
       "cn": ""
     }
@@ -965,7 +965,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Toradora!/media/Toradora_17_0.08.30.791-0.08.33.093.mp3",
       "jp": "“准教授”っていうんだって…",
       "furigana": "“ 准[じゅん] 教授[きょうじゅ]”っていうんだって…",
-      "source": "toradora ",
+      "source": "toradora",
       "en": "They're called junior professors now.",
       "cn": "听说叫“副教授”……"
     },
@@ -1034,7 +1034,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/K-On!/media/A_KOn_S01E10_1_0.05.01.548-0.05.03.838.mp3",
       "jp": "あッ　紬さんのお父さんですか？",
       "furigana": "あ ッ[っ]　 紬[つむぎ]さんのお 父[とう]さんですか？",
-      "source": "k on ",
+      "source": "k on",
       "en": "Oh, is this Tsumugi-san's father?",
       "cn": ""
     }
@@ -1052,8 +1052,8 @@
     {
       "imageUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Hunter%20%C3%97%20Hunter/media/HUNTER%C3%97HUNTER_148_0.11.52.009.jpg",
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Hunter%20%C3%97%20Hunter/media/HUNTER%C3%97HUNTER_148_0.11.46.506-0.11.57.512.mp3",
-      "jp": "ネットで知り合って　オフ会で 意気投合した　そいつらは→ みんな　俺より年上で→ 普通の会社員や 院生やフリーターだったりした。",
-      "furigana": "ネットで 知り合[しりあ]って　オフ 会[かい]で 意気投合[いきとうごう]した　そいつらは→みんな　 俺[おれ]より 年上[としうえ]で→ 普通[ふつう]の 会社[かいしゃ] 員[いん]や 院生[いんせい]やフリーターだったりした。",
+      "jp": "ネットで知り合って　オフ会で 意気投合した　そいつらは みんな　俺より年上で 普通の会社員や 院生やフリーターだったりした。",
+      "furigana": "ネットで 知り合[しりあ]って　オフ 会[かい]で 意気投合[いきとうごう]した　そいつらは みんな 俺[おれ]より 年上[としうえ]で 普通[ふつう]の 会社[かいしゃ] 員[いん]や 院生[いんせい]やフリーターだったりした。",
       "source": "hunter x hunter",
       "en": "The people I recruited online and  befriended in offline meetings were all older than me. They were regular office workers,  graduate students, and job-hoppers.",
       "cn": ""
@@ -1085,7 +1085,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Durarara!!/media/A_Durarara_S01_06_0.16.35.577-0.16.38.664.mp3",
       "jp": "ああ　私　日本人ですね",
       "furigana": "ああ　 私[わたし]　 日本人[にっぽんじん]ですね",
-      "source": "durarara  ",
+      "source": "durarara",
       "en": "I'm a Japanese, right?",
       "cn": "啊，我是日本人。"
     },
@@ -1114,7 +1114,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/K-On!/media/A_KOn_S01E02_1_0.18.09.126-0.18.11.606.mp3",
       "jp": "あなたは…　社長の娘さん!?",
       "furigana": "あなたは…　 社長[しゃちょう]の 娘[むすめ]さん!?",
-      "source": "k on ",
+      "source": "k on",
       "en": "Y–You're... The president's daughter!",
       "cn": ""
     }
@@ -1205,7 +1205,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/K-On!/media/A_KOn_S01E11_1_0.21.30.083-0.21.31.853.mp3",
       "jp": "「ロケットえんぴつ」ってよくない？",
       "furigana": "「ロケットえんぴつ」ってよくない？",
-      "source": "k on ",
+      "source": "k on",
       "en": "Doesn't Rocket Pencil sound good?",
       "cn": ""
     }
@@ -1296,7 +1296,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/K-On!/media/A_KOn_S01E01_1_0.20.33.952-0.20.35.392.mp3",
       "jp": "ああ　私のカメラ",
       "furigana": "ああ　 私[わたし]のカメラ",
-      "source": "k on ",
+      "source": "k on",
       "en": "Ah, that's my camera.",
       "cn": "啊，我的相机。"
     },
@@ -1336,7 +1336,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/New%20Game!/media/New_Game!_01_0.01.44.230-0.01.49.690.mp3",
       "jp": "あ あの ＡＤって大変ですよね テレビでよく見ますけど―",
       "furigana": "ああの ＡＤ[えいでぃー]って 大変[たいへん]ですよねテレビでよく 見[み]ますけど―",
-      "source": "new game ",
+      "source": "new game",
       "en": "So... You must be busy being an AD.",
       "cn": "那个，AD（助理导演）很辛苦吧。我在电视上经常看到。"
     },
@@ -1365,7 +1365,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Toradora!/media/Toradora_01_0.09.17.704-0.09.22.133.mp3",
       "jp": "えっと… かっ かばん かばん",
       "furigana": "えっと…かっかばんかばん",
-      "source": "toradora ",
+      "source": "toradora",
       "en": "Uh... J-Just getting my bag...",
       "cn": ""
     }
@@ -1396,7 +1396,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/New%20Game!/media/New_Game!_05_0.16.55.840-0.17.00.060.mp3",
       "jp": "あ… これ 昔の写真…",
       "furigana": "あ…これ 昔[むかし]の 写真[しゃしん]…",
-      "source": "new game ",
+      "source": "new game",
       "en": "It's an old picture!",
       "cn": "啊……这是以前的照片……"
     },
@@ -1445,7 +1445,7 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Re%20Zero%20%E2%88%92%20Starting%20Life%20in%20Another%20World/media/A_ReZeroS01_E06_1_0.25.42.400-0.25.44.950.mp3",
       "jp": "あのね　お母さん　ん？",
       "furigana": "あのね　お 母[かあ]さん　ん？",
-      "source": "re zero   starting life in another world",
+      "source": "re zero starting life in another world",
       "en": "Hey, Mom...",
       "cn": ""
     }
@@ -1456,15 +1456,15 @@
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Re%20Zero%20%E2%88%92%20Starting%20Life%20in%20Another%20World/media/A_ReZeroS01_E09_1_0.22.24.380-0.22.27.130.mp3",
       "jp": "あ　いや…　未来テクノロジーの携帯電話だ",
       "furigana": "あ　いや…　 未来[みらい]テクノロジーの 携帯電話[けいたいでんわ]だ",
-      "source": "re zero   starting life in another world",
+      "source": "re zero starting life in another world",
       "en": "I mean, it's future technology  called a cell phone.",
       "cn": "啊，不……这是未来科技的手机。"
     },
     {
       "imageUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Only%20Yesterday/media/A_OnlyYesterday_1_0.41.35.519.jpg",
       "audioUrl": "https://immersionkit.s3.bhs.io.cloud.ovh.net/media/anime/Only%20Yesterday/media/A_OnlyYesterday_1_0.41.33.329-0.41.37.708.mp3",
-      "jp": "ああ　それが昨日　急に電話があって　お前　迎(むか)えに行って来いって",
-      "furigana": "ああ　それが 昨日[きのう]　 急[きゅう]に 電話[でんわ]があって　お 前[まえ]　 迎[むかい](むか)えに 行って来[いってこ]いって",
+      "jp": "ああ　それが昨日　急に電話があって　お前　迎えに行って来いって",
+      "furigana": "ああ　それが 昨日[きのう]　 急[きゅう]に 電話[でんわ]があって　お 前[まえ]　 迎[むかい]えに 行って来[いってこ]いって",
       "source": "only yesterday",
       "en": "He asked me last night to come pick you up.",
       "cn": ""
