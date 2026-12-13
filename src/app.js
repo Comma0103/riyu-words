@@ -5,7 +5,7 @@ import { loadSave, parseImportJson, saveKey, saveSave } from './store.js';
 import { connectLocalSave } from './localClient.js';
 import { createEquivalents } from './equivalents.js';
 import { restoreReview } from './dictionary.js';
-import { localDate } from './scheduler.js';
+import { localDate, sameLessonScope } from './scheduler.js';
 import { scheduleNotification } from './sync.js';
 import { renderKanaPage } from './pages/kana.js';
 import { renderStudyPage } from './pages/study.js';
@@ -39,8 +39,10 @@ function readFile(path) {
 
 function update(name, value) {
   const data = loadSave();
-  if (['currentDeckId', 'currentLesson'].includes(name) && value !== data.settings[name]) data.session = null;
-  if (name === 'currentDeckId' && value !== data.settings.currentDeckId) data.settings.currentLesson = 0;
+  const deckChanged = name === 'currentDeckId' && value !== data.settings.currentDeckId;
+  const lessonChanged = name === 'currentLesson' && !sameLessonScope(value, data.settings.currentLesson);
+  if (deckChanged || lessonChanged) data.session = null;
+  if (deckChanged) data.settings.currentLesson = 0;
   data.settings[name] = value;
   saveSave(data);
 }
@@ -50,7 +52,7 @@ function saveStep(data, session, record, day, equivalents) {
   const id = record?.wordId;
   const dayChanged = localDate(new Date()) !== day;
   const deckChanged = data.settings.currentDeckId !== latest.settings.currentDeckId;
-  const lessonChanged = data.settings.currentLesson !== latest.settings.currentLesson;
+  const lessonChanged = !sameLessonScope(data.settings.currentLesson, latest.settings.currentLesson);
   if (dayChanged || deckChanged || lessonChanged) {
     refresh();
     return false;
@@ -187,6 +189,9 @@ async function showPage(button) {
     const persist = (session, record) => saveStep(data, session, record, today, equivalents);
     renderStudyPage(page, {
       deck,
+      decks,
+      update,
+      refresh,
       words,
       equivalents,
       grammar,

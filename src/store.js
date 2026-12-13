@@ -28,6 +28,11 @@ function readJson(text) {
   }
 }
 
+function validLessonScope(scope) {
+  if (!Array.isArray(scope)) return Number.isSafeInteger(scope) && scope >= 0;
+  return scope.length > 0 && scope.every((n, i) => Number.isSafeInteger(n) && n > (scope[i - 1] ?? 0));
+}
+
 function checkSave(data) {
   const message = '存档格式有误，请检查版本、日期、设置和学习记录。';
   if (!isObject(data) || data.version !== 1) throw new Error(message);
@@ -37,6 +42,9 @@ function checkSave(data) {
 
   if (!isObject(data.settings) || !isObject(data.records) || !Array.isArray(data.studyDays)) {
     throw new Error(message);
+  }
+  if ('currentLesson' in data.settings && !validLessonScope(data.settings.currentLesson)) {
+    throw new Error('存档中的学习范围有误，请检查课次。');
   }
   return data;
 }
@@ -85,7 +93,7 @@ const isIdList = list => Array.isArray(list) && list.every(isId);
 
 function validSession(session) {
   if (!isObject(session) || !date.test(session.day)) return false;
-  if (!isId(session.deckId) || !isCount(session.lesson)) return false;
+  if (!isId(session.deckId) || !validLessonScope(session.lesson)) return false;
   if (!['new', 'review', 'spot'].includes(session.kind)) return false;
   if (![null, false, true].includes(session.revealed)) return false;
 

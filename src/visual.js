@@ -2,6 +2,9 @@ import { spokenWord } from './audio.js';
 import { dictionaryHeadword } from './dictionary.js';
 import { fetchAnimeList, fetchAnimeMedia, translateAnime } from './media.js';
 import { pitchMorae, sentenceParts } from './furigana.js';
+import {
+  formatLessonScope, lessonGroups, lessonProgress, normalizeLessons, packLessonScope
+} from './scheduler.js';
 
 export function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -24,6 +27,76 @@ export function action(label, handle, className = 'replay') {
     });
   };
   return button;
+}
+
+export function shortDeckTitle(title) {
+  const textbook = title.match(/^新版标准日本语·([初中高])级([上下])$/);
+  if (textbook) return '新标日·' + textbook[1] + textbook[2];
+  const jlpt = title.match(/^(JLPT N[1-5]) (核心真题词|考频分级词)$/);
+  if (jlpt) return jlpt[1];
+  return title === 'ACG 二次元高频词' ? 'ACG' : title;
+}
+
+export function lessonPicker({ deck, words, records, equivalents, currentLesson, onApply }) {
+  const rows = lessonProgress(words, records, equivalents);
+  const available = rows.map(row => row.lesson);
+  const draft = new Set(normalizeLessons(currentLesson, available));
+  const panel = element('div', '', 'lesson-options');
+  const units = element('div', '', 'lesson-units');
+  const grid = element('div', '', 'lesson-grid');
+  const footer = element('div', '', 'lesson-apply');
+  const summary = element('span');
+  const buttons = new Map();
+
+  function toggle(label, lessons, style) {
+    const button = action(label, () => {
+      const remove = lessons.every(n => draft.has(n));
+      for (const n of lessons) {
+        if (remove) draft.delete(n);
+        else draft.add(n);
+      }
+      updateDraft();
+    }, style);
+    buttons.set(button, lessons);
+    return button;
+  }
+
+  const all = action('全部课次', () => {
+    draft.clear();
+    updateDraft();
+  });
+  units.append(all);
+  for (const { label, lessons } of lessonGroups(deck.id, available)) {
+    units.append(toggle(label, lessons, 'replay'));
+  }
+  for (const { lesson, learned, total } of rows) {
+    const style = learned === total ? 'lesson-chip complete' : 'lesson-chip';
+    const button = toggle('第 ' + lesson + ' 课', [lesson], style);
+    button.append(element('small', learned + '/' + total));
+    grid.append(button);
+  }
+
+  function updateDraft() {
+    const scope = packLessonScope([...draft], available);
+    all.setAttribute('aria-pressed', scope === 0);
+    for (const [button, lessons] of buttons) {
+      button.setAttribute('aria-pressed', lessons.every(n => draft.has(n)));
+    }
+    const count = rows.reduce((sum, row) => sum + (!scope || draft.has(row.lesson) ? row.total : 0), 0);
+    summary.textContent = formatLessonScope(scope) + ' · ' + count + ' 词';
+  }
+
+  const apply = action('应用范围', () => {
+    try {
+      onApply(packLessonScope([...draft], available));
+    } catch {
+      summary.textContent = '范围未能保存，请检查浏览器存储后重试。';
+    }
+  }, 'primary');
+  footer.append(summary, apply);
+  panel.append(units, grid, footer);
+  updateDraft();
+  return panel;
 }
 
 function annotated(base, rt, mode, answering) {
@@ -203,9 +276,14 @@ function pitchChart(morae) {
   return chart;
 }
 
+export function wordTags(word) {
+  const lesson = word.lesson ? '第 ' + word.lesson + ' 课' : '';
+  const kind = { auto: '自动词', trans: '他动词' }[word.transitivity];
+  return [lesson, word.pos, kind, '声调 ' + word.pitch].filter(Boolean).join(' · ');
+}
+
 function wordMeta(word) {
-  const tags = [word.pos, { auto: '自动词', trans: '他动词' }[word.transitivity], '声调 ' + word.pitch];
-  const meta = element('small', tags.filter(Boolean).join(' · '));
+  const meta = element('small', wordTags(word));
   const morae = pitchMorae(word.kana, word.pitch);
   if (morae.length) meta.append(pitchChart(morae));
   meta.append(' ', ojadLink(word, 'OJAD 声调'));

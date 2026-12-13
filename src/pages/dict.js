@@ -3,7 +3,7 @@ import { createEquivalents } from '../equivalents.js';
 import { fetchAnimeList, translateAnime } from '../media.js';
 import { localDate } from '../scheduler.js';
 import { loadSave, saveSave } from '../store.js';
-import { action, dictionaries, element, exampleLine, renderWordCard, sentence } from '../visual.js';
+import { action, dictionaries, element, exampleLine, renderWordCard, sentence, shortDeckTitle } from '../visual.js';
 
 async function showAnime(box, term, forms, settings, speak) {
   box.textContent = '正在查找动漫原声…';
@@ -39,14 +39,6 @@ async function showAnime(box, term, forms, settings, speak) {
     box.append(figure);
     if (!media.cn) translateAnime(key, media).then(text => { sub.textContent = text; });
   }
-}
-
-function shortTitle(title) {
-  const textbook = title.match(/^新版标准日本语·([初中高])级([上下])$/);
-  if (textbook) return '新标日·' + textbook[1] + textbook[2];
-  const jlpt = title.match(/^(JLPT N[1-5]) (核心真题词|考频分级词)$/);
-  if (jlpt) return jlpt[1];
-  return title === 'ACG 二次元高频词' ? 'ACG' : title;
 }
 
 export function renderDictPage(container, {
@@ -107,7 +99,7 @@ export function renderDictPage(container, {
       books.replaceChildren();
       for (const deck of decks) {
         if (!match.entries.some(w => w.deckId === deck.id)) continue;
-        const button = action(shortTitle(deck.title), () => showEntry(index, deck), 'topic');
+        const button = action(shortDeckTitle(deck.title), () => showEntry(index, deck), 'topic');
         button.dataset.deck = deck.id;
         books.append(button);
       }
@@ -128,7 +120,7 @@ export function renderDictPage(container, {
       if (record?.stage === 6) state = '已掌握';
       if (record?.slashed) state = '已斩';
 
-      detail.replaceChildren(element('small', deck.title + ' · 第 ' + word.lesson + ' 课 · ' + state));
+      detail.replaceChildren(element('small', deck.title + ' · ' + state));
       if (form) detail.append(element('p', '由「' + term + '」（' + form.matchedForms.join('、') + '）还原'));
 
       const buttons = element('div', '', 'exam-actions');

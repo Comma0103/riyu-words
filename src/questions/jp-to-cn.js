@@ -1,5 +1,5 @@
 import { spokenWord } from '../audio.js';
-import { action, choiceThumbnail, element, sentence, writtenWord } from '../visual.js';
+import { action, choiceThumbnail, element, sentence, wordTags, writtenWord } from '../visual.js';
 
 export default {
   id: 'jp-to-cn',
@@ -14,7 +14,6 @@ export default {
     const voice = action('🔊', play);
     voice.setAttribute('aria-label', '朗读单词');
     title.append(voice);
-    const meta = [word.pos, { auto: '自动词', trans: '他动词' }[word.transitivity], '声调 ' + word.pitch];
     const example = word.examples.find(e => e.jp.includes(word.kanji) || e.jp.includes(word.kana))
       || word.examples[0];
     const line = sentence(example, word, settings.furiganaMode, { answering: true });
@@ -22,7 +21,7 @@ export default {
     const read = action('🔊', wholeLine);
     read.setAttribute('aria-label', '朗读整句');
     line.append(' ', read);
-    container.append(title, element('small', meta.filter(Boolean).join(' · ')), line);
+    container.append(title, element('small', wordTags(word)), line);
     const grid = element('div', '', 'answers picture-choices');
     choices.forEach((choice, i) => {
       const button = action('', () => onAnswer(choice.id === word.id), 'option');

@@ -1,6 +1,6 @@
 import { hiragana, lookupAdjectiveByForm, lookupVerbByForm } from './conjugator.js';
 import { createEquivalents, wordKey } from './equivalents.js';
-import { applyReviewResult, shiftDate } from './scheduler.js';
+import { applyReviewResult, sameLessonScope, shiftDate } from './scheduler.js';
 import { createSession } from './session.js';
 
 export function dictionaryHeadword(target) {
@@ -106,7 +106,7 @@ export function addReview(data, word, day, words, deckOf, groups) {
   const { currentDeckId, currentLesson } = data.settings;
   const equivalents = createEquivalents(groups);
   const relatives = equivalents.groupOf(word.id);
-  if (s?.day !== day || s.deckId !== currentDeckId || s.lesson !== currentLesson) s = null;
+  if (s?.day !== day || s.deckId !== currentDeckId || !sameLessonScope(s.lesson, currentLesson)) s = null;
   if (!canAddReview(s, word.id, day, equivalents, data.records)) return false;
   if (!s) s = createSession(words, data, day, deckOf, equivalents);
 

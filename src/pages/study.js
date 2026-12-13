@@ -1,14 +1,17 @@
 import { playCue, spokenWord } from '../audio.js';
 import { prefetchMedia } from '../media.js';
 import { getActiveQuestions, questions } from '../questions/index.js';
-import { streak } from '../scheduler.js';
+import { formatLessonScope, streak } from '../scheduler.js';
 import {
   answerStep, continueStep, dailyTotals, extraWords, pendingPool, resumeSession, startGroup
 } from '../session.js';
-import { action, element, renderWordCard } from '../visual.js';
+import { action, element, lessonPicker, renderWordCard, shortDeckTitle } from '../visual.js';
 
 export function renderStudyPage(container, {
   deck,
+  decks,
+  update,
+  refresh,
   words,
   equivalents,
   grammar,
@@ -25,8 +28,30 @@ export function renderStudyPage(container, {
   const resumed = session === data.session;
   let byId;
 
-  const heading = element('div', '', 'page-title');
-  heading.append(element('h1', '今日学习'), element('span', deck.title));
+  const scope = formatLessonScope(settings.currentLesson);
+  const heading = element('div', '', 'page-title study-heading');
+  heading.append(element('h1', '今日学习'), element('span', deck.title + ' · ' + scope));
+  if (decks && update && refresh) {
+    const picker = element('details', '', 'lesson-picker');
+    const panel = element('div');
+    picker.append(element('summary', '选课'), panel);
+    picker.ontoggle = () => {
+      if (!picker.open) return;
+      panel.replaceChildren(lessonPicker({
+        deck,
+        words,
+        records: data.records,
+        equivalents,
+        currentLesson: settings.currentLesson,
+        onApply(value) {
+          update('currentLesson', value);
+          refresh();
+        }
+      }));
+    };
+    heading.append(picker);
+  }
+
   const overview = element('p');
   const card = element('article', '', 'card study');
   const keys = element('details', '', 'card notes');
@@ -79,7 +104,7 @@ export function renderStudyPage(container, {
       }, 'primary');
       extra.disabled = !remaining.length;
       card.append(extra);
-      if (extra.disabled) card.append(element('p', '当前范围的词已全部学过。'));
+      if (extra.disabled) card.append(element('p', '所选范围（' + scope + '）的词已全部学过。'));
       return;
     }
 
@@ -138,7 +163,10 @@ export function renderStudyPage(container, {
     const singleSpot = session.kind === 'spot' && equivalents;
     const finished = session.revealed === true || (singleSpot && session.revealed === false);
     const left = session.queue.length - Number(Boolean(finished));
-    bar.append(element('span', `${kind} · 本组第 ${position} / ${length} 词 · 剩余 ${left} 题`));
+    const owner = word.deckId !== deck.id && decks?.find(book => book.id === word.deckId);
+    const book = owner ? shortDeckTitle(owner.title) + ' ' : '';
+    const source = book + '第 ' + word.lesson + ' 课';
+    bar.append(element('span', `${source} · ${kind} · 本组第 ${position} / ${length} 词 · 剩余 ${left} 题`));
     bar.append(action('斩！', () => advance(true), 'replay slash'));
 
     const progress = element('progress');
@@ -188,7 +216,7 @@ export function renderStudyPage(container, {
     if (!byId || !session.queue.length) return;
     if (event.repeat || event.isComposing) return;
     if (event.ctrlKey || event.altKey || event.metaKey) return;
-    if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    if (event.target.closest?.('input, textarea, select, .lesson-picker, [contenteditable="true"]')) return;
     if (event.target.closest?.('nav, summary') && ['Enter', ' '].includes(event.key)) return;
 
     if (event.key === ' ') {

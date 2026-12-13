@@ -2,9 +2,10 @@ import { spokenWord } from '../audio.js';
 import { hiragana } from '../conjugator.js';
 import { createEquivalents } from '../equivalents.js';
 import { deckStats, meaningRank } from '../dictionary.js';
+import { formatLessonScope, inLessonScope } from '../scheduler.js';
 import { loadSave } from '../store.js';
 import { renderExam } from '../exam.js';
-import { action, element } from '../visual.js';
+import { action, element, lessonPicker } from '../visual.js';
 
 export function renderDecksPage(container, {
   decks,
@@ -41,19 +42,20 @@ export function renderDecksPage(container, {
     tools.append(element('small', '当前词书'), element('h2', deck.title));
     tools.append(element('small', '已掌握 · 已学习 · 总共：' + nums), progress);
 
-    const lessons = [...new Set(current.map(word => word.lesson))].sort((a, b) => a - b);
-    const label = element('label', '学习范围 ');
-    const select = element('select');
-    select.name = 'currentLesson';
-    select.add(new Option('全部课次按序学', 0));
-    for (const n of lessons) select.add(new Option(`只学第 ${n} 课`, n));
-    select.value = settings.currentLesson;
-    select.onchange = () => {
-      update('currentLesson', Number(select.value));
-      settings.currentLesson = Number(select.value);
-    };
-    label.append(select);
-    tools.append(label);
+    const scope = formatLessonScope(settings.currentLesson);
+    const picker = element('details', '', 'lesson-picker');
+    picker.append(element('summary', '按课 / 按单元选择范围'), lessonPicker({
+      deck,
+      words,
+      records,
+      equivalents,
+      currentLesson: settings.currentLesson,
+      onApply(value) {
+        update('currentLesson', value);
+        refresh();
+      }
+    }));
+    tools.append(element('p', '学习范围 · ' + scope, 'lesson-scope'), picker);
 
     const exams = element('div', '', 'exam-actions');
 
@@ -85,9 +87,9 @@ export function renderDecksPage(container, {
       }
     }
 
-    exams.append(action('阶段 / 本课抽测（10 题）', () => {
-      const pool = current.filter(w => !settings.currentLesson || w.lesson === settings.currentLesson);
-      start('本课抽测', pool, 10);
+    exams.append(action('阶段抽测（10 题）', () => {
+      const pool = current.filter(w => inLessonScope(w.lesson, settings.currentLesson));
+      start('阶段抽测 · ' + scope, pool, 10);
     }));
     const wrong = Object.values(records).filter(r => r.wrongCount > 0).length;
     exams.append(action(`错题本专练（${wrong} 词）`, () => widerExam(false)), action('词汇量自测', () => widerExam(true)));

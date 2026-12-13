@@ -1,6 +1,8 @@
 import { afterAnswer, buildSessionBatch, pickChoices, shuffle } from './quiz.js';
 import { createEquivalents } from './equivalents.js';
-import { applyReviewResult, buildDailyPlan, shiftDate, studiedToday } from './scheduler.js';
+import {
+  applyReviewResult, buildDailyPlan, inLessonScope, sameLessonScope, shiftDate, studiedToday
+} from './scheduler.js';
 
 const ids = words => words.map(word => word.id);
 
@@ -36,7 +38,8 @@ export function createSession(words, data, day, deckOf, groups) {
 export function resumeSession(words, data, day, deckOf, equivalents) {
   const saved = data.session;
   const { records, settings } = data;
-  if (saved?.day !== day || saved.deckId !== settings.currentDeckId || saved.lesson !== settings.currentLesson) {
+  const sameBook = saved?.deckId === settings.currentDeckId;
+  if (saved?.day !== day || !sameBook || !sameLessonScope(saved.lesson, settings.currentLesson)) {
     return createSession(words, data, day, deckOf, equivalents);
   }
   if (!equivalents) return saved;
@@ -162,7 +165,7 @@ export function extraWords(words, records, lesson, groups) {
   const seen = new Set();
   const extra = [];
   for (const word of words) {
-    if (lesson && word.lesson !== lesson) continue;
+    if (!inLessonScope(word.lesson, lesson)) continue;
     const key = equivalents.groupOf(word.id)[0];
     if (seen.has(key) || equivalents.effectiveRecord(word.id, records)) continue;
     seen.add(key);
