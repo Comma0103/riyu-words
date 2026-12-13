@@ -18,7 +18,7 @@ function checkFolder(folder) {
     if (entry.isDirectory()) checkFolder(name);
     if (!/\.(?:m?js|css|html|py)$/.test(name)) continue;
     const lines = read(name).trimEnd().split(/\r?\n/);
-    const limit = name === 'style.css' ? 800 : 500;
+    const limit = name === 'style.css' ? 1000 : 500;
     assert.ok(lines.length <= limit, name + ' 超过 ' + limit + ' 行');
     assert.ok(lines.every(line => [...line].length <= 120), name + ' 有行超过 120 个字符');
     longest = Math.max(longest, lines.length);

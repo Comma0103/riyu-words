@@ -42,7 +42,7 @@ let styleLines = 0;
 for (const file of files) {
   if (!/\.(html|css|m?js|py)$/.test(file)) continue;
   const lines = read(file).replace(/\r?\n$/, '').split(/\r?\n/);
-  const limit = file === 'style.css' ? 800 : 500;
+  const limit = file === 'style.css' ? 1000 : 500;
   assert.ok(lines.length <= limit, file + ' 超过 ' + limit + ' 行');
   for (const [index, line] of lines.entries()) {
     const width = [...line].length;

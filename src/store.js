@@ -33,6 +33,18 @@ function validLessonScope(scope) {
   return scope.length > 0 && scope.every((n, i) => Number.isSafeInteger(n) && n > (scope[i - 1] ?? 0));
 }
 
+function validDrill(drill) {
+  if (!isObject(drill) || !isObject(drill.points) || !isObject(drill.wrong)) return false;
+
+  function validStat(stat, fields) {
+    if (!isObject(stat) || typeof stat.lastDate !== 'string' || !date.test(stat.lastDate)) return false;
+    return fields.every(name => isCount(stat[name]));
+  }
+
+  return Object.values(drill.points).every(stat => validStat(stat, ['right', 'wrong', 'streak']))
+    && Object.values(drill.wrong).every(stat => validStat(stat, ['wrongCount']));
+}
+
 function checkSave(data) {
   const message = '存档格式有误，请检查版本、日期、设置和学习记录。';
   if (!isObject(data) || data.version !== 1) throw new Error(message);
@@ -46,6 +58,7 @@ function checkSave(data) {
   if ('currentLesson' in data.settings && !validLessonScope(data.settings.currentLesson)) {
     throw new Error('存档中的学习范围有误，请检查课次。');
   }
+  if ('drill' in data && !validDrill(data.drill)) throw new Error('存档中的刷题记录有误，请检查次数和日期。');
   return data;
 }
 
@@ -61,6 +74,7 @@ export function loadSave(storage = window.localStorage) {
     updatedAt: new Date().toISOString(),
     session: null,
     records: {},
+    drill: { points: {}, wrong: {} },
     studyDays: [],
     ...saved,
     settings: { ...defaults, ...saved.settings }

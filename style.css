@@ -234,7 +234,7 @@ select, .study input { max-width: 60%; }
   nav { width: 100%; }
   nav button {
     flex: 1;
-    padding: 9px 4px;
+    padding: 9px 2px;
     font-size: 14px;
     white-space: nowrap;
   }
@@ -245,7 +245,7 @@ select, .study input { max-width: 60%; }
   .glyphs { gap: 1px; }
 }
 
-/* 学习页与词书页共用的选课面板 */
+/* 学习、词书与刷题共用的选课面板 */
 .study-heading {
   position: relative;
   display: grid;
@@ -751,3 +751,168 @@ select, .study input { max-width: 60%; }
 }
 .kana-practice .submit { margin-top: 8px; }
 .kana-practice .submit:disabled { opacity: .55; }
+
+/* 刷题范围与考点地图 */
+.drill-stats, .drill-point h3, .drill-scores, .related-words {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.drill-stats {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.drill-stats span, .drill-card .controls, .order-board .kind {
+  font-size: 14px;
+  color: var(--muted);
+}
+.lesson-chip.weak small::after {
+  content: ' !';
+  font-weight: bold;
+}
+.lesson-chip.weak:not([aria-pressed="true"]), .point-status[data-status="有漏洞"] {
+  border-color: #dfb58b;
+  color: #914215;
+  background: #fff1e2;
+}
+.drill-modes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 18px;
+}
+.drill-modes button {
+  min-height: 46px;
+  padding: 8px 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.drill-modes :disabled, .order-board :disabled {
+  opacity: .48;
+  cursor: default;
+}
+.drill-map h2 {
+  color: var(--accent);
+  margin-top: 22px;
+}
+.drill-point {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.drill-point h3 {
+  margin: 0;
+  text-wrap: balance;
+}
+.drill-point p { margin: 10px 0; }
+.drill-point [lang="ja"] { font-size: 18px; }
+.drill-point .replay[aria-label] { padding: 4px 7px; }
+.point-status, .related-words span, .drill-scores span {
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 14px;
+  background: var(--tint);
+  color: var(--accent);
+}
+.point-status[data-status="未练"] {
+  background: #edf1ec;
+  color: var(--muted);
+}
+.point-status[data-status="已熟练"] {
+  background: var(--accent);
+  color: white;
+}
+
+/* 做题、拼句与本轮诊断 */
+.drill-card, .drill-summary {
+  margin-top: 24px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.drill-card:focus { outline: none; }
+.drill-card .controls {
+  flex-wrap: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.drill-card .controls span {
+  word-break: keep-all;
+  text-wrap: balance;
+}
+.drill-card h2 {
+  margin: 18px 0 10px;
+  font-size: clamp(20px, 4vw, 26px);
+}
+.drill-scene {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--tint);
+}
+.drill-card .option {
+  min-height: 56px;
+  font-size: 18px;
+}
+.drill-card [role="alert"]:empty { display: none; }
+.drill-miss, .drill-card [role="alert"] { color: #9a3029; }
+.drill-feedback, .drill-feedback details { margin-top: 14px; }
+.drill-feedback .drill-point { margin-top: 10px; }
+.drill-feedback .next { min-width: 9em; }
+.drill-summary h2 {
+  margin: 10px 0;
+  font-size: 20px;
+  color: var(--accent);
+}
+.drill-summary h3 {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-bottom: 6px;
+}
+.drill-summary p { margin: 6px 0; }
+.drill-summary .exam-actions { margin-top: 18px; }
+.order-slots, .order-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.order-slots {
+  background: #f7f9f6;
+  border: 1px dashed #9bb4a2;
+  border-radius: 10px;
+  padding: 10px;
+}
+.order-slots > span {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: var(--muted);
+  border-bottom: 2px solid var(--line);
+  min-width: 44px;
+  flex: 1;
+}
+.order-slots > *, .order-tiles button {
+  min-height: 50px;
+  max-width: 100%;
+}
+.order-slots button, .order-tiles button {
+  font-size: 17px;
+  padding: 6px 10px;
+}
+.order-tiles button {
+  touch-action: none;
+  user-select: none;
+  background: var(--tint);
+  cursor: grab;
+}
+.order-tiles button:active {
+  position: relative;
+  z-index: 1;
+  cursor: grabbing;
+}
+.order-board .primary { margin-left: auto; }
+@media (max-width: 680px) {
+  .drill-modes { grid-template-columns: repeat(2, 1fr); }
+  .drill-card .answers { grid-template-columns: minmax(0, 1fr); }
+  .drill-card .controls { font-size: 13px; }
+}

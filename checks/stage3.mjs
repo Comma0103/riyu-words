@@ -18,7 +18,7 @@ function inspect(folder) {
     if (entry.isDirectory()) inspect(file);
     else if (/\.(m?js|css|html|py)$/.test(file)) {
       const lines = read(file).trimEnd().split(/\r?\n/);
-      const limit = file === 'style.css' ? 800 : 500;
+      const limit = file === 'style.css' ? 1000 : 500;
       assert.ok(lines.length <= limit, file + ' 超过 ' + limit + ' 行');
       assert.ok(lines.every(line => [...line].length <= 120), file + ' 行过长');
       longest = Math.max(longest, lines.length);

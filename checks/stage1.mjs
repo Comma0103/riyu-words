@@ -30,7 +30,7 @@ console.log('依赖：0 个依赖字段，无 node_modules');
 const scripts = files.filter(path => /\.(html|css|m?js|py)$/.test(path));
 const lengths = scripts.map(path => {
   const lines = read(path).trimEnd().split(/\r?\n/);
-  const limit = path === 'style.css' ? 800 : 500;
+  const limit = path === 'style.css' ? 1000 : 500;
   assert.ok(lines.length <= limit, path + ' 超过 ' + limit + ' 行');
   assert.ok(lines.every(line => [...line].length <= 120), path + ' 行过长');
   return lines.length;

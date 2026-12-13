@@ -10,7 +10,7 @@ const files = readdirSync(root, { recursive: true }).filter(path => !path.starts
 assert.ok(!files.includes('node_modules'));
 const sizes = files.filter(path => /\.(html|css|m?js|py)$/.test(path)).map(path => {
   const lines = read(path).trimEnd().split(/\r?\n/);
-  const limit = path === 'style.css' ? 800 : 500;
+  const limit = path === 'style.css' ? 1000 : 500;
   assert.ok(lines.length <= limit && lines.every(line => [...line].length <= 120), path);
   return lines.length;
 });

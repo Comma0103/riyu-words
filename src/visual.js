@@ -1,7 +1,7 @@
 import { spokenWord } from './audio.js';
 import { dictionaryHeadword } from './dictionary.js';
 import { fetchAnimeList, fetchAnimeMedia, translateAnime } from './media.js';
-import { pitchMorae, sentenceParts } from './furigana.js';
+import { pitchMorae, segmentFurigana, sentenceParts } from './furigana.js';
 import {
   formatLessonScope, lessonGroups, lessonProgress, normalizeLessons, packLessonScope
 } from './scheduler.js';
@@ -37,15 +37,12 @@ export function shortDeckTitle(title) {
   return title === 'ACG 二次元高频词' ? 'ACG' : title;
 }
 
-export function lessonPicker({ deck, words, records, equivalents, currentLesson, onApply }) {
-  const rows = lessonProgress(words, records, equivalents);
+export function lessonButtons(deckId, rows, currentLesson, onChange) {
   const available = rows.map(row => row.lesson);
   const draft = new Set(normalizeLessons(currentLesson, available));
   const panel = element('div', '', 'lesson-options');
   const units = element('div', '', 'lesson-units');
   const grid = element('div', '', 'lesson-grid');
-  const footer = element('div', '', 'lesson-apply');
-  const summary = element('span');
   const buttons = new Map();
 
   function toggle(label, lessons, style) {
@@ -66,11 +63,13 @@ export function lessonPicker({ deck, words, records, equivalents, currentLesson,
     updateDraft();
   });
   units.append(all);
-  for (const { label, lessons } of lessonGroups(deck.id, available)) {
+  for (const { label, lessons } of lessonGroups(deckId, available)) {
     units.append(toggle(label, lessons, 'replay'));
   }
-  for (const { lesson, learned, total } of rows) {
-    const style = learned === total ? 'lesson-chip complete' : 'lesson-chip';
+  for (const { lesson, learned, total, weak } of rows) {
+    let style = 'lesson-chip';
+    if (learned === total) style += ' complete';
+    if (weak) style += ' weak';
     const button = toggle('第 ' + lesson + ' 课', [lesson], style);
     button.append(element('small', learned + '/' + total));
     grid.append(button);
@@ -82,20 +81,34 @@ export function lessonPicker({ deck, words, records, equivalents, currentLesson,
     for (const [button, lessons] of buttons) {
       button.setAttribute('aria-pressed', lessons.every(n => draft.has(n)));
     }
-    const count = rows.reduce((sum, row) => sum + (!scope || draft.has(row.lesson) ? row.total : 0), 0);
-    summary.textContent = formatLessonScope(scope) + ' · ' + count + ' 词';
+    onChange(scope, rows.filter(row => !scope || draft.has(row.lesson)));
   }
+
+  panel.append(units, grid);
+  updateDraft();
+  return panel;
+}
+
+export function lessonPicker({ deck, words, records, equivalents, currentLesson, onApply }) {
+  const rows = lessonProgress(words, records, equivalents);
+  const footer = element('div', '', 'lesson-apply');
+  const summary = element('span');
+  let draft;
+  const panel = lessonButtons(deck.id, rows, currentLesson, (scope, selected) => {
+    draft = scope;
+    const count = selected.reduce((sum, row) => sum + row.total, 0);
+    summary.textContent = formatLessonScope(scope) + ' · ' + count + ' 词';
+  });
 
   const apply = action('应用范围', () => {
     try {
-      onApply(packLessonScope([...draft], available));
+      onApply(draft);
     } catch {
       summary.textContent = '范围未能保存，请检查浏览器存储后重试。';
     }
   }, 'primary');
   footer.append(summary, apply);
-  panel.append(units, grid, footer);
-  updateDraft();
+  panel.append(footer);
   return panel;
 }
 
@@ -113,6 +126,15 @@ function annotated(base, rt, mode, answering) {
 export function writtenWord(word, mode, answering = false) {
   const rt = word.kanji === word.kana ? '' : word.kana;
   return annotated(word.kanji, rt, mode, answering);
+}
+
+export function rubyText(jp, kana, mode, answering = false) {
+  const line = element('span');
+  line.lang = 'ja';
+  for (const { text, rt } of segmentFurigana(jp, kana)) {
+    line.append(annotated(text, rt, mode, answering));
+  }
+  return line;
 }
 
 export function sentence(example, word, mode, { answering = false, blank = false } = {}) {

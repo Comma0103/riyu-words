@@ -1,5 +1,8 @@
 import { connectAutoSync } from './autoSync.js';
 import { renderDictPage } from './pages/dict.js';
+import { applyDrillAnswer } from './drill.js';
+import { renderDrillPage } from './pages/drill.js';
+import { action } from './visual.js';
 import { speak } from './audio.js';
 import { loadSave, parseImportJson, saveKey, saveSave } from './store.js';
 import { connectLocalSave } from './localClient.js';
@@ -77,6 +80,15 @@ function saveStep(data, session, record, day, equivalents) {
   return true;
 }
 
+function saveDrill(question, isCorrect) {
+  const latest = loadSave();
+  const day = localDate(new Date());
+  latest.drill = applyDrillAnswer(latest.drill, question, isCorrect, day);
+  if (!latest.studyDays.includes(day)) latest.studyDays.push(day);
+  saveSave(latest);
+  return latest.drill;
+}
+
 function restoreWord(id, equivalents) {
   const data = loadSave();
   const record = restoreReview(data.records, id, localDate(new Date()), equivalents);
@@ -117,6 +129,14 @@ async function showPage(button) {
   }
 
   try {
+    if (name === 'drill') {
+      const books = await readFile('data/drills/manifest.json');
+      if (signal.aborted) return;
+      const loadDrill = book => readFile(book.file);
+      await renderDrillPage(page, { books, loadDrill, data: loadSave(), saveDrill, speak, signal });
+      return;
+    }
+
     const data = loadSave();
     const decks = await readFile('data/manifest.json');
     if (signal.aborted) return;
@@ -205,7 +225,8 @@ async function showPage(button) {
     });
   } catch {
     page.className = 'card placeholder';
-    page.textContent = '词书或本地存档读取失败，请检查设置后重试。';
+    page.textContent = name === 'drill' ? '题库或本地存档读取失败，请重试。' : '词书或本地存档读取失败，请检查设置后重试。';
+    if (name === 'drill') page.append(action('重试', () => refresh()));
   }
 }
 
@@ -215,7 +236,8 @@ function updatePage(data) {
   if (!page || name === 'kana') return;
   if (!page.hasChildNodes()) return refresh();
 
-  if (name === 'settings' || name === 'dict') {
+  if (name === 'drill' && page.querySelector('.drill-card')) return;
+  if (name === 'settings' || name === 'dict' || name === 'drill') {
     page.dispatchEvent(new CustomEvent('study-update', { detail: data }));
     return;
   }

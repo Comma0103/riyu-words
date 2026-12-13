@@ -51,8 +51,11 @@ export function connectAutoSync(status, updated) {
         Date.parse(merged.updatedAt))).toISOString();
       const changed = !sameData(latest, merged);
       if (changed) writeSave(merged);
-      storage.setItem(baseKey, JSON.stringify({ settings: { gistId: result.settings.gistId },
-        records: result.records }));
+      storage.setItem(baseKey, JSON.stringify({
+        settings: { gistId: result.settings.gistId },
+        records: result.records,
+        drill: result.drill
+      }));
       if (edited && !sameData(merged, result)) dirty();
       else {
         storage.removeItem(pendingKey);
