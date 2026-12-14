@@ -1,4 +1,4 @@
-import { playCue, spokenWord } from '../audio.js';
+import { playCue, prefetchWordAudio, spokenWord } from '../audio.js';
 import { createHistoryNav } from '../historyNav.js';
 import { prefetchMedia } from '../media.js';
 import { getActiveQuestions, questions } from '../questions/index.js';
@@ -163,6 +163,7 @@ export function renderStudyPage(container, {
 
       const ids = new Set(session.queue.flatMap(step => [step.wordId, ...step.choices]));
       prefetchMedia([...ids].map(id => byId.get(id)), settings);
+      prefetchWordAudio(session.group.map(id => byId.get(id)).filter(Boolean));
       draw();
     } catch {
       if (signal.aborted) return;

@@ -16,7 +16,7 @@ const storage = {
 };
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage });
 globalThis.window = Object.assign(new EventTarget(), { localStorage: storage });
-const defaults = { humanWordAudio: true, voiceName: '' };
+const defaults = { humanWordAudio: true, audioSource: 'youdao', voiceName: '' };
 const prefsKey = 'jp_speech_prefs_v1';
 assert.deepEqual(loadSpeechPrefs(storage), defaults);
 memory.set(prefsKey, '{');
@@ -84,8 +84,10 @@ globalThis.Audio = class {
   load() {}
 };
 
+const jpod = { ...defaults, audioSource: 'jpod101' };
+saveSpeechPrefs(jpod);
 const missing = speak('失敗する', { word: fail });
-assert.equal(audio.preload, 'metadata');
+assert.equal(audio.preload, 'auto');
 audio.duration = 5.6947;
 audio.onloadedmetadata();
 await missing;
@@ -106,12 +108,15 @@ assert.deepEqual([audio.src, plays, spoken.length], ['sample.mp3', 2, 2]);
 mock.timers.enable({ apis: ['setTimeout'] });
 try {
   const slow = speak('エコ', { word: eco });
+  const loading = audio;
   mock.timers.tick(2499);
   assert.equal(spoken.length, 2);
   mock.timers.tick(1);
   await slow;
-  assert.equal(audio.onloadedmetadata, null);
+  assert.equal(audio.src, humanWordAudioUrl(eco));
+  assert.equal(typeof audio.onloadedmetadata, 'function');
   const retry = speak('エコ', { word: eco });
+  assert.equal(audio, loading);
   audio.onerror();
   await retry;
   assert.deepEqual(spoken.slice(-2).map(u => u.text), ['エコ', 'エコ']);
@@ -121,7 +126,7 @@ try {
 const before = requests;
 saveSpeechPrefs({ ...defaults, humanWordAudio: false });
 speak('はし', { word: bridge });
-saveSpeechPrefs(defaults);
+saveSpeechPrefs(jpod);
 speak('あ', { word: { kanji: 'あ', kana: 'あ' } });
 speak('例句');
 Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
@@ -129,10 +134,11 @@ speak('はし', { word: bridge });
 delete navigator.onLine;
 assert.equal(requests, before);
 
-const interrupted = speak('はし', { word: bridge });
+const interrupted = speak('花', { word: { kanji: '花', kana: 'はな' } });
 const stale = audio.onloadedmetadata;
 speak('下一句');
 await interrupted;
+audio.duration = 0.85;
 stale();
 assert.equal(plays, 2);
 assert.equal(spoken.at(-1).text, '下一句');
@@ -298,7 +304,7 @@ const { signal } = controller;
 const deck = { id: data.settings.currentDeckId, title: '课本' };
 renderSettingsPage(page, { ...data, decks: [deck], signal });
 const card = byText(page, '朗读与音色（仅当前设备）').parentNode;
-const select = walk(card).find(n => n.tag === 'select');
+const select = byText(card, '例句与兜底朗读音色').children[0];
 const human = walk(card).find(n => n.type === 'checkbox');
 assert.ok(human.checked && !human.name && !select.name);
 assert.deepEqual(select.children.map(o => o.value), ['', ...ranked.map(v => v.name)]);
@@ -306,7 +312,7 @@ human.checked = false;
 card.onchange({ target: human });
 select.value = 'Kyoko';
 card.onchange({ target: select });
-assert.deepEqual(JSON.parse(memory.get(prefsKey)), { humanWordAudio: false, voiceName: 'Kyoko' });
+assert.deepEqual(JSON.parse(memory.get(prefsKey)), { ...jpod, humanWordAudio: false, voiceName: 'Kyoko' });
 assert.equal(memory.get(saveKey), JSON.stringify(data));
 voices = [...voices, voice('新音色')];
 speechSynthesis.dispatchEvent(new Event('voiceschanged'));

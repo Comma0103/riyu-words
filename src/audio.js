@@ -1,33 +1,51 @@
-let stopAudio;
+let active;
 let context;
 const missingAudio = new Set();
+const audioCache = new Map();
 const prefsKey = 'jp_speech_prefs_v1';
+
+function speechPrefs(saved) {
+  return {
+    humanWordAudio: saved?.humanWordAudio !== false,
+    audioSource: saved?.audioSource === 'jpod101' ? 'jpod101' : 'youdao',
+    voiceName: typeof saved?.voiceName === 'string' ? saved.voiceName : ''
+  };
+}
 
 export function loadSpeechPrefs(storage) {
   try {
-    const saved = JSON.parse((storage ?? globalThis.localStorage).getItem(prefsKey));
-    return {
-      humanWordAudio: saved?.humanWordAudio !== false,
-      voiceName: typeof saved?.voiceName === 'string' ? saved.voiceName : ''
-    };
+    return speechPrefs(JSON.parse((storage ?? globalThis.localStorage).getItem(prefsKey)));
   } catch {
-    return { humanWordAudio: true, voiceName: '' };
+    return speechPrefs();
   }
 }
 
-export function saveSpeechPrefs({ humanWordAudio, voiceName }, storage = globalThis.localStorage) {
-  storage.setItem(prefsKey, JSON.stringify({ humanWordAudio, voiceName }));
+export function saveSpeechPrefs(prefs, storage = globalThis.localStorage) {
+  storage.setItem(prefsKey, JSON.stringify(speechPrefs(prefs)));
+}
+
+function cleanTerm(text) {
+  // 全角波浪号经 NFKC 会变成 ~。保留词中的空白，避免把短语拼成一个词。
+  const term = (text || '').normalize('NFKC').replace(/^[〜~\s]+|[〜~\s]+$/gu, '');
+  if (!/[\p{sc=Han}ぁ-ゖァ-ヶ]/u.test(term) || /[\s\p{P}\p{S}]/u.test(term)) return '';
+  return term;
+}
+
+function wordTerm(word) {
+  const term = cleanTerm(word.kanji);
+  return /^[ぁ-ゖァ-ヶ]$/u.test(term) ? '' : term;
+}
+
+export function youdaoWordAudioUrl(word) {
+  const audio = wordTerm(word);
+  if (!audio) return '';
+  return 'https://dict.youdao.com/dictvoice?' + new URLSearchParams({ audio, le: 'jap' });
 }
 
 export function humanWordAudioUrl(word) {
-  // 全角波浪号经 NFKC 会变成 ~。词中间的空白要保留，避免把短语拼成一个词。
-  const clean = text => (text || '').normalize('NFKC').replace(/^[〜~\s]+|[〜~\s]+$/gu, '');
-  let kanji = clean(word.kanji);
-  let kana = clean(word.kana);
-  for (const text of [kanji, kana]) {
-    if (!/[\p{sc=Han}ぁ-ゖァ-ヶ]/u.test(text) || /[\s\p{P}\p{S}]/u.test(text)) return '';
-  }
-  if (/^[ぁ-ゖァ-ヶ]$/u.test(kanji)) return '';
+  let kanji = wordTerm(word);
+  let kana = cleanTerm(word.kana);
+  if (!kanji || !kana) return '';
 
   const suru = ['动3', '动词'].includes(word.pos) || word.pos?.includes('サ变');
   if (suru && [kanji, kana].every(text => text.length > 2 && text.endsWith('する'))) {
@@ -44,8 +62,19 @@ function isJapaneseVoice(voice) {
 }
 
 export function listJapaneseVoices(speech = globalThis.speechSynthesis) {
-  return (speech?.getVoices?.() || []).filter(isJapaneseVoice);
+  try {
+    return (speech?.getVoices?.() || []).filter(isJapaneseVoice);
+  } catch {
+    return [];
+  }
 }
+
+// Chrome 首次查询常返回空列表，先让浏览器开始准备音色。
+const pageSpeech = globalThis.speechSynthesis;
+let voices = listJapaneseVoices(pageSpeech);
+pageSpeech?.addEventListener?.('voiceschanged', () => {
+  voices = listJapaneseVoices(pageSpeech);
+});
 
 export function pickJapaneseVoice(voices, preferredName = '') {
   const available = voices.filter(isJapaneseVoice);
@@ -97,8 +126,89 @@ export function playCue(isCorrect, settings) {
   }
 }
 
+function release(audio) {
+  audio.onerror = null;
+  audio.onloadedmetadata = null;
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+}
+
+function trimCache() {
+  if (audioCache.size <= 50) return;
+  for (const [url, entry] of audioCache) {
+    if (active?.audio === entry.audio) continue;
+    audioCache.delete(url);
+    release(entry.audio);
+    break;
+  }
+}
+
+function wordAudio(url, source) {
+  if (!url || missingAudio.has(url)) return null;
+  const cached = audioCache.get(url);
+  if (cached) {
+    audioCache.delete(url);
+    audioCache.set(url, cached);
+    return cached;
+  }
+
+  let audio;
+  try {
+    audio = new Audio(url);
+    audio.preload = 'auto';
+  } catch {
+    return null;
+  }
+  const entry = { audio, ready: false };
+  audioCache.set(url, entry);
+  trimCache();
+
+  function missing() {
+    if (audioCache.get(url) !== entry) return;
+    audioCache.delete(url);
+    missingAudio.add(url);
+    if (active?.audio === audio) active.fallback();
+    release(audio);
+  }
+
+  // 这两个监听跟随缓存条目。切词或等待超时后，仍需检查下载结果。
+  audio.onerror = missing;
+  audio.onloadedmetadata = () => {
+    if (audioCache.get(url) !== entry || entry.ready) return;
+    audio.onloadedmetadata = null;
+    // JapanesePod101 缺词时会返回约 5.6947 秒的英文提示音。
+    if (source === 'jpod101' && (!Number.isFinite(audio.duration) || audio.duration > 4.5)) {
+      missing();
+      return;
+    }
+    entry.ready = true;
+    if (active?.audio === audio) active.play();
+  };
+  return entry;
+}
+
+function dictionaryUrl(word, source) {
+  return source === 'jpod101' ? humanWordAudioUrl(word) : youdaoWordAudioUrl(word);
+}
+
+function canUseDictionary(prefs) {
+  return prefs.humanWordAudio && globalThis.navigator?.onLine !== false;
+}
+
+export function prefetchWordAudio(words) {
+  if (!globalThis.Audio) return;
+  const prefs = loadSpeechPrefs();
+  if (!canUseDictionary(prefs)) return;
+  const urls = new Set();
+  for (const word of words) {
+    if (word && !word.audioUrl) urls.add(dictionaryUrl(word, prefs.audioSource));
+  }
+  for (const url of urls) wordAudio(url, prefs.audioSource);
+}
+
 export function speak(text, { audioUrl = '', rate = 1.0, word = null } = {}) {
-  stopAudio?.();
+  active?.stop();
   const speech = globalThis.speechSynthesis;
   speech?.cancel?.();
   const prefs = loadSpeechPrefs();
@@ -108,45 +218,53 @@ export function speak(text, { audioUrl = '', rate = 1.0, word = null } = {}) {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'ja-JP';
     utterance.rate = rate;
-
-    const voice = pickJapaneseVoice(speech.getVoices?.() || [], prefs.voiceName);
+    const available = speech === pageSpeech && voices.length ? voices : listJapaneseVoices(speech);
+    const voice = pickJapaneseVoice(available, prefs.voiceName);
     if (voice) utterance.voice = voice;
     speech.speak(utterance);
   }
 
   if (!globalThis.Audio) return readAloud();
-  const probe = !audioUrl && word && prefs.humanWordAudio && globalThis.navigator?.onLine !== false;
-  const url = probe ? humanWordAudioUrl(word) : audioUrl;
-  if (!url || (probe && missingAudio.has(url))) return readAloud();
+  let entry;
+  if (audioUrl) {
+    try {
+      entry = { audio: new Audio(audioUrl), ready: true };
+    } catch {
+      return readAloud();
+    }
+  } else {
+    if (!word || !canUseDictionary(prefs)) return readAloud();
+    entry = wordAudio(dictionaryUrl(word, prefs.audioSource), prefs.audioSource);
+    if (!entry) return readAloud();
+  }
 
+  const { audio } = entry;
+  const timeout = !audioUrl && prefs.audioSource === 'youdao' ? 1500 : 2500;
   return new Promise(ready => {
-    let audio;
-    let timer;
+    let attempted = false;
+    const timer = setTimeout(fallback, timeout);
 
     function stop() {
+      if (active?.stop !== stop) return;
+      active = null;
       clearTimeout(timer);
-      stopAudio = undefined;
-      if (audio) {
-        audio.onloadedmetadata = null;
-        audio.onplaying = null;
-        audio.onerror = null;
-        audio.onended = null;
-        audio.pause();
-        audio.removeAttribute('src');
-        audio.load();
-      }
+      audio.onplaying = null;
+      audio.onended = null;
+      if (audioUrl) release(audio);
+      else if (attempted) audio.pause();
       ready();
     }
 
     function fallback() {
-      if (stopAudio !== stop) return;
+      if (active?.stop !== stop) return;
       stop();
       readAloud();
     }
 
     function play() {
-      if (stopAudio !== stop) return;
+      attempted = true;
       try {
+        if (!audioUrl) audio.currentTime = 0;
         audio.playbackRate = rate;
         audio.play()?.catch(fallback);
       } catch {
@@ -154,31 +272,13 @@ export function speak(text, { audioUrl = '', rate = 1.0, word = null } = {}) {
       }
     }
 
-    stopAudio = stop;
-    try {
-      audio = new Audio(url);
-      audio.onplaying = () => {
-        clearTimeout(timer);
-        ready();
-      };
-      audio.onerror = fallback;
-      audio.onended = stop;
-      timer = setTimeout(fallback, 2500);
-      if (!probe) return play();
-
-      audio.preload = 'metadata';
-      audio.onloadedmetadata = () => {
-        if (stopAudio !== stop) return;
-        audio.onloadedmetadata = null;
-        const { duration } = audio;
-        // 缺词时服务也返回音频，是约 5.69 秒的英文提示。
-        if (!Number.isFinite(duration) || duration > 4.5 || Math.abs(duration - 5.6947) < 0.15) {
-          missingAudio.add(url);
-          fallback();
-        } else play();
-      };
-    } catch {
-      fallback();
-    }
+    active = { audio, stop, fallback, play };
+    audio.onplaying = () => {
+      clearTimeout(timer);
+      ready();
+    };
+    audio.onended = stop;
+    if (audioUrl) audio.onerror = fallback;
+    if (entry.ready) play();
   });
 }

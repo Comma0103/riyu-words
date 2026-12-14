@@ -12,8 +12,18 @@ function speechCard(rate, signal) {
   const human = element('input');
   human.type = 'checkbox';
   human.checked = prefs.humanWordAudio;
-  const label = element('label', '单词优先真人录音（JapanesePod101，未收录自动回退）');
+  const label = element('label', '单词优先在线词典音（未收录自动回退）');
   label.append(human);
+
+  const sourceRow = element('div', '', 'voice-controls');
+  const sourceLabel = element('label', '单词音源');
+  const source = element('select');
+  source.add(new Option('国内极速词典音（有道，推荐）', 'youdao'));
+  source.add(new Option('JapanesePod101 真人录音', 'jpod101'));
+  source.value = prefs.audioSource;
+  source.disabled = !human.checked;
+  sourceLabel.append(source);
+  sourceRow.append(sourceLabel);
 
   const controls = element('div', '', 'voice-controls');
   const voice = element('select');
@@ -35,18 +45,24 @@ function speechCard(rate, signal) {
   const error = element('p');
   error.setAttribute('role', 'alert');
   card.onchange = ({ target }) => {
-    const updated = { humanWordAudio: human.checked, voiceName: target === voice ? voice.value : prefs.voiceName };
+    const updated = {
+      humanWordAudio: human.checked,
+      audioSource: source.value,
+      voiceName: target === voice ? voice.value : prefs.voiceName
+    };
     try {
       saveSpeechPrefs(updated);
       Object.assign(prefs, updated);
       error.textContent = '';
     } catch {
       human.checked = prefs.humanWordAudio;
+      source.value = prefs.audioSource;
       refreshVoices();
       error.textContent = '朗读偏好未能保存，请检查浏览器存储后重试。';
     }
+    source.disabled = !human.checked;
   };
-  card.append(element('h2', '朗读与音色（仅当前设备）'), label, controls, error);
+  card.append(element('h2', '朗读与音色（仅当前设备）'), label, sourceRow, controls, error);
   return card;
 }
 
@@ -100,7 +116,7 @@ export function renderSettingsPage(container, { decks, settings, studyDays, upda
   notes.append(element('summary', '设置说明'),
     element('p', '常显会一直显示读音。悬停显示可用鼠标指向或点按单词查看。做题隐藏只在认词和揭晓时显示。'),
     element('p', '勾选听力或拼写后，这两种题型就会加入练习。'),
-    element('p', '单词优先播真人录音。朗读例句推荐用 Edge 微软神经音，或在 Mac 系统设置中下载增强版日语语音。'),
+    element('p', '单词默认用有道，可切换到 JapanesePod101。例句和未收录的单词用所选日语音色朗读。'),
     element('p', '动漫截图和原声来自 Immersion Kit。离线或没有配图时，先显示图标助记，没有助记就高亮例句。'));
   container.replaceChildren(title, form, speechCard(rate, signal), notes);
   form.append(error);

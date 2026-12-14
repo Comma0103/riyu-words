@@ -1,4 +1,4 @@
-import { spokenWord } from './audio.js';
+import { prefetchWordAudio, spokenWord } from './audio.js';
 import { createHistoryNav } from './historyNav.js';
 import { pickChoices, shuffle } from './quiz.js';
 import { getActiveQuestions } from './questions/index.js';
@@ -99,6 +99,7 @@ export function renderExam(container, {
       return;
     }
 
+    prefetchWordAudio(words.slice(index, index + 4));
     const word = words[index];
     const [question] = shuffle(getActiveQuestions(word, settings));
     const label = `第 ${index + 1} / ${words.length} 题 · ${question.name}`;
