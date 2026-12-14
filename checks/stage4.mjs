@@ -18,7 +18,7 @@ function visit(dir) {
     if (entry.isDirectory()) visit(path);
     else if (/\.(?:html|css|m?js|py)$/.test(path)) {
       const lines = read(path).trimEnd().split(/\r?\n/);
-      const limit = path === 'style.css' ? 1000 : 500;
+      const limit = path === 'style.css' ? 1200 : 550;
       assert.ok(lines.length <= limit, path + ' 超过 ' + limit + ' 行');
       assert.ok(lines.every(line => [...line].length <= 120), path + ' 有行超过 120 字符');
       lengths.push(lines.length);

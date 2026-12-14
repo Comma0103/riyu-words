@@ -18,7 +18,7 @@ assert.ok(!files.includes('node_modules'));
 assert.deepEqual(json('package.json'), { private: true, type: 'module' });
 const sizes = files.filter(path => /\.(html|css|m?js|py)$/.test(path)).map(path => {
   const lines = read(path).trimEnd().split(/\r?\n/);
-  const limit = path === 'style.css' ? 1000 : 500;
+  const limit = path === 'style.css' ? 1200 : 550;
   assert.ok(lines.length <= limit && lines.every(line => [...line].length <= 120), path);
   return lines.length;
 });

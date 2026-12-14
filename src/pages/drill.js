@@ -1,6 +1,7 @@
 import {
   buildDrillRound, checkDrillAnswer, lessonDrillSummary, pointStatus, summarizeRound
 } from '../drill.js';
+import { createHistoryNav } from '../historyNav.js';
 import { formatLessonScope } from '../scheduler.js';
 import { action, element, lessonButtons, rubyText } from '../visual.js';
 
@@ -117,6 +118,8 @@ export async function renderDrillPage(page, { books, loadDrill, data, saveDrill,
   let bank;
   let lessons = 0;
   let onKey;
+  let round;
+  let historyNav;
 
   function audio(text, label) {
     const button = action('🔊', () => speak(text, { rate: settings.speechRate }));
@@ -172,6 +175,8 @@ export async function renderDrillPage(page, { books, loadDrill, data, saveDrill,
   }
 
   function home() {
+    round?.abort();
+    historyNav = null;
     onKey = null;
     const heading = element('div', '', 'page-title');
     heading.append(element('h1', '小题狂练'));
@@ -216,12 +221,49 @@ export async function renderDrillPage(page, { books, loadDrill, data, saveDrill,
   }
 
   function start(options) {
+    round?.abort();
     const questions = buildDrillRound(bank, drill, options);
     if (!questions.length) return home();
     const before = drill;
     const results = [];
+    let liveCard;
+    let liveKey;
+    round = new AbortController();
+    historyNav = createHistoryNav({
+      signal: AbortSignal.any([signal, round.signal]),
+      getLabel: ({ question, isCorrect }, i) => {
+        const result = isCorrect ? '答对了' : '答错了';
+        return `${i + 1} · ${result} · ${question.fullJp}`;
+      },
+      onChange(item, index, total) {
+        if (!item) {
+          page.replaceChildren(liveCard);
+          onKey = liveKey;
+          liveCard = null;
+          return;
+        }
+        if (!liveCard) {
+          liveCard = page.firstElementChild;
+          liveKey = onKey;
+        }
+        const { question } = item;
+        const card = element('article', '', 'card drill-card drill-review');
+        const title = `回看第 ${index + 1} / ${total} 题 · 第 ${question.lesson} 课 · ${types[question.type]}`;
+        card.append(historyNav.bar(element('span', title)));
+        showPrompt(card, question, false);
+        card.append(reveal(item));
+        page.replaceChildren(card);
+        onKey = event => {
+          if (event.key !== ' ') return;
+          event.preventDefault();
+          speak(question.fullJp, { rate: settings.speechRate });
+        };
+      }
+    });
 
     function next() {
+      if (round.signal.aborted || historyNav.current) return;
+      if (results.length) historyNav.push(results.at(-1));
       if (results.length === questions.length) {
         const report = summarizeRound(results, bank, before, drill);
         summary(report, options);
@@ -234,24 +276,28 @@ export async function renderDrillPage(page, { books, loadDrill, data, saveDrill,
     next();
   }
 
-  function ask(question, total, results, next) {
-    const { type, lesson, prompt, kana, hint, cn, source } = question;
-    const mode = settings.furiganaMode;
-    const card = element('article', '', 'card drill-card');
-    const top = element('div', '', 'controls');
-    const count = '第 ' + (results.length + 1) + ' / ' + total + ' 题';
-    const label = [count, '第 ' + lesson + ' 课', types[type], source].join(' · ');
-    top.append(element('span', label), action('退出本轮', home));
-    card.append(top);
+  function showPrompt(card, question, answering) {
+    const { type, prompt, kana, hint, cn } = question;
     if (type === 'dialogue' && hint) card.append(element('p', hint, 'drill-scene'));
     if (type === 'order') card.append(element('h2', cn));
     if (prompt) {
       const line = element('h2');
-      line.append(rubyText(prompt, kana, mode, true));
+      line.append(rubyText(prompt, kana, settings.furiganaMode, answering));
       if (type === 'dialogue') line.append(' ', audio(prompt, '朗读对方台词'));
       card.append(line);
     }
     if (type !== 'dialogue' && hint) card.append(element('p', hint, 'kind'));
+  }
+
+  function ask(question, total, results, next) {
+    const { type, lesson, source } = question;
+    const mode = settings.furiganaMode;
+    const card = element('article', '', 'card drill-card');
+    const count = '第 ' + (results.length + 1) + ' / ' + total + ' 题';
+    const label = [count, '第 ' + lesson + ' 课', types[type], source].join(' · ');
+    const top = historyNav.bar(element('span', label), action('退出本轮', home));
+    card.append(top);
+    showPrompt(card, question, true);
 
     const answers = element('div', '', 'answers');
     const error = element('p');
@@ -260,6 +306,7 @@ export async function renderDrillPage(page, { books, loadDrill, data, saveDrill,
 
     function submit(given) {
       if (answered || signal.aborted || !card.isConnected) return;
+      if (historyNav.current) return;
       const isCorrect = checkDrillAnswer(question, given);
       try {
         drill = saveDrill(question, isCorrect);
@@ -268,8 +315,9 @@ export async function renderDrillPage(page, { books, loadDrill, data, saveDrill,
         return;
       }
       answered = true;
-      results.push({ question, isCorrect });
-      const feedback = reveal(question, given, isCorrect, results.length === total, next);
+      const result = { question, given, isCorrect };
+      results.push(result);
+      const feedback = reveal(result, results.length === total, next);
       card.replaceChildren(top, feedback);
     }
 
@@ -294,12 +342,13 @@ export async function renderDrillPage(page, { books, loadDrill, data, saveDrill,
     };
   }
 
-  function reveal(question, given, correct, last, next) {
+  function reveal({ question, given, isCorrect }, last, next) {
     const { fullJp, fullKana, cn, explanation, relatedWords, pointId } = question;
     const box = element('div', '', 'drill-feedback');
     const answer = Array.isArray(given) ? given.join('') : given;
-    const result = correct ? '答对了' : '答错了，你的答案是「' + answer + '」';
-    box.append(element('strong', result, correct ? 'feedback' : 'drill-miss'));
+    const status = isCorrect ? '答对了' : '答错了';
+    const result = isCorrect && next ? status : status + '，你的答案是「' + answer + '」';
+    box.append(element('strong', result, isCorrect ? 'feedback' : 'drill-miss'));
     const line = element('h2');
     const read = audio(fullJp, '朗读完整原句');
     line.append(rubyText(fullJp, fullKana, settings.furiganaMode), ' ', read);
@@ -309,8 +358,11 @@ export async function renderDrillPage(page, { books, loadDrill, data, saveDrill,
     for (const word of relatedWords) tags.append(element('span', word));
     const details = element('details');
     details.append(element('summary', '对应考点讲解'), pointInfo(bank.points.find(p => p.id === pointId)));
+    box.append(tags, details);
+    if (!next) return box;
+
     const forward = action(last ? '查看本轮诊断' : '下一题', next, 'primary next');
-    box.append(tags, details, forward);
+    box.append(forward);
     onKey = event => {
       if (event.key === ' ') {
         event.preventDefault();
@@ -328,7 +380,9 @@ export async function renderDrillPage(page, { books, loadDrill, data, saveDrill,
     const { total, correct, weakPoints, newlyMastered, byLesson } = report;
     const card = element('article', '', 'card drill-summary');
     const rate = Math.round(correct * 100 / total);
-    card.append(element('h1', '本轮诊断'), element('h2', '答对 ' + correct + ' / ' + total + ' 题 · 正确率 ' + rate + '%'));
+    historyNav.setLiveLabel('返回本轮诊断');
+    card.append(historyNav.bar(element('h1', '本轮诊断')));
+    card.append(element('h2', '答对 ' + correct + ' / ' + total + ' 题 · 正确率 ' + rate + '%'));
     const scores = element('div', '', 'drill-scores');
     for (const row of byLesson) {
       scores.append(element('span', '第 ' + row.lesson + ' 课　' + row.correct + '/' + row.total));
@@ -357,7 +411,9 @@ export async function renderDrillPage(page, { books, loadDrill, data, saveDrill,
   window.addEventListener('keydown', event => {
     if (event.repeat || event.isComposing || event.ctrlKey) return;
     if (event.altKey || event.metaKey) return;
-    if (event.target.closest?.('nav, summary, select, .controls button')) return;
+    if (event.target.closest?.('nav, summary, select') && ['Enter', ' '].includes(event.key)) return;
+    if (historyNav?.handleKey(event, true)) return;
+    if (event.target.closest?.('.controls button')) return;
     onKey?.(event);
   }, { signal });
 

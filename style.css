@@ -678,8 +678,11 @@ select, .study input { max-width: 60%; }
 .practice-count {
   color: var(--muted);
   font-size: 14px;
+  margin: 0;
+}
+.practice-bar {
   border-bottom: 1px solid var(--line);
-  padding-bottom: 14px;
+  margin: 14px 0;
 }
 .practice-prompt {
   margin: 8px 0;
@@ -915,4 +918,85 @@ select, .study input { max-width: 60%; }
   .drill-modes { grid-template-columns: repeat(2, 1fr); }
   .drill-card .answers { grid-template-columns: minmax(0, 1fr); }
   .drill-card .controls { font-size: 13px; }
+}
+
+/* 做题回看 */
+.bar-actions, .history-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bar-actions {
+  position: relative;
+  flex: none;
+  margin-inline-start: auto;
+}
+.history-nav > button {
+  min-height: 38px;
+  color: var(--accent);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.history-back, .history-forward {
+  width: 38px;
+  padding: 0;
+  font: 600 20px/1 sans-serif;
+}
+.history-nav > button:disabled {
+  opacity: .42;
+  cursor: default;
+}
+.history-nav [aria-expanded="true"], .history-nav .history-live {
+  background: var(--tint);
+  border-color: #9bb4a2;
+}
+.history-menu {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(300px, calc(100vw - 70px));
+  max-height: min(320px, 45vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 8px 26px #203c3626;
+}
+.history-entry {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: start;
+  overflow-wrap: anywhere;
+  border-radius: 6px;
+  color: var(--ink);
+}
+.history-entry:hover, .history-entry:focus-visible { background: var(--tint); }
+.exam-card .controls, .practice-bar { flex-wrap: nowrap; }
+.controls:has(.bar-actions) > :first-child {
+  min-width: 0;
+  margin-block: 0;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+.drill-review .drill-feedback {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.practice-review {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.practice-review strong { color: var(--accent); }
+@media (max-width: 540px) {
+  .bar-actions, .history-nav { gap: 4px; }
+  .bar-actions .replay { padding-inline: 7px; }
+  .history-back, .history-forward { width: 36px; }
+  .exam-card .controls, .practice-count { font-size: 13px; }
 }

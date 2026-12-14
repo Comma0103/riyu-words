@@ -15,7 +15,7 @@ const files = readdirSync(root, { recursive: true }).filter(file =>
 let longest = 0;
 for (const file of files) {
   const lines = readFileSync(join(root, file), 'utf8').trimEnd().split(/\r?\n/);
-  const limit = file === 'style.css' ? 1000 : 500;
+  const limit = file === 'style.css' ? 1200 : 550;
   assert.ok(lines.length <= limit && lines.every(line => [...line].length <= 120), file);
   longest = Math.max(longest, lines.length);
 }

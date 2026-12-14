@@ -1,4 +1,5 @@
 import { playCue, spokenWord } from '../audio.js';
+import { createHistoryNav } from '../historyNav.js';
 import { prefetchMedia } from '../media.js';
 import { getActiveQuestions, questions } from '../questions/index.js';
 import { formatLessonScope, streak } from '../scheduler.js';
@@ -55,8 +56,43 @@ export function renderStudyPage(container, {
   const overview = element('p');
   const card = element('article', '', 'card study');
   const keys = element('details', '', 'card notes');
-  keys.append(element('summary', '键盘快捷键'), element('p', '1–4 选择答案 · Space 发音 · Enter 继续 · X 斩词'));
+  const shortcuts = '1–4 选择答案 · Space 发音 · Enter 继续 · X 斩词 · ← / → 回看（长按选历史） · Esc 回现题';
+  keys.append(element('summary', '键盘快捷键'), element('p', shortcuts));
   container.replaceChildren(heading, overview, card, keys);
+
+  let liveChildren;
+  const historyNav = createHistoryNav({
+    signal,
+    getLabel: ({ word, kind }, i) => (i + 1) + ' · ' + word.kanji + ' · ' + kind,
+    onChange(item, index, total) {
+      if (!item) {
+        card.replaceChildren(...liveChildren);
+        liveChildren = null;
+        return;
+      }
+      liveChildren ??= [...card.children];
+      const result = item.revealed ? '答对了' : '答错了';
+      const status = item.slashed ? '已斩' : result;
+      const title = `回看第 ${index + 1} / ${total} 词 · ${item.source} · ${status}`;
+      const progress = element('progress');
+      progress.setAttribute('aria-label', '回看位置');
+      progress.max = total;
+      progress.value = index + 1;
+      const content = element('div');
+      card.replaceChildren(historyNav.bar(element('span', title)), progress, content);
+      showWord(content, item.word);
+    }
+  });
+
+  function showWord(content, word) {
+    const pairId = word.pairWordId;
+    let pair;
+    if (pairId) {
+      if (byId.has(pairId)) pair = Promise.resolve(byId.get(pairId));
+      else pair = loadDeck(deckOf(pairId)).then(entries => entries.find(w => w.id === pairId));
+    }
+    renderWordCard(content, word, settings, speak, pair, [...grammar.particles, ...grammar.changes]);
+  }
 
   function report(message) {
     card.querySelector('[role="alert"]')?.remove();
@@ -66,7 +102,7 @@ export function renderStudyPage(container, {
   }
 
   function save(next, record) {
-    if (signal.aborted) return false;
+    if (signal.aborted || historyNav.current) return false;
     const active = next.queue.length || next[pendingPool(next)].length;
     try {
       if (!persist(active ? next : null, record)) return false;
@@ -92,10 +128,12 @@ export function renderStudyPage(container, {
 
     const pending = session[pendingPool(session)];
     const id = session.queue[0]?.wordId || pending[0];
-    keys.hidden = !id;
+    keys.hidden = !id && !historyNav.length;
 
     if (!id) {
-      card.append(element('h2', '今天的计划已完成'));
+      historyNav.setLiveLabel('返回今日完成');
+      const title = element('h2', '今天的计划已完成');
+      card.append(historyNav.length ? historyNav.bar(title) : title);
       const remaining = extraWords(words, data.records, session.lesson, equivalents);
       const extra = action('再背一组新词（+5 词）', () => {
         const next = structuredClone(session);
@@ -133,7 +171,8 @@ export function renderStudyPage(container, {
     }
   }
 
-  function advance(slash) {
+  function advance(slash, item) {
+    if (historyNav.current) return;
     const next = structuredClone(session);
     let record;
     if (slash) record = answerStep(next, data.records, true, true, equivalents);
@@ -144,6 +183,7 @@ export function renderStudyPage(container, {
     }
 
     if (!save(next, record)) return;
+    historyNav.push({ ...item, slashed: Boolean(slash) });
     if (session.queue.length) draw();
     else openGroup();
   }
@@ -156,7 +196,6 @@ export function renderStudyPage(container, {
     // 既有题型保留原题；插件下线后，改用仍可出的题。
     const question = questions.find(q => q.id === step.questionId) || active[0];
 
-    const bar = element('div', '', 'controls');
     const position = session.group.indexOf(word.id) + 1;
     const length = session.group.length;
     const kind = { new: '新词', review: '复习', spot: '抽查' }[session.kind];
@@ -166,8 +205,11 @@ export function renderStudyPage(container, {
     const owner = word.deckId !== deck.id && decks?.find(book => book.id === word.deckId);
     const book = owner ? shortDeckTitle(owner.title) + ' ' : '';
     const source = book + '第 ' + word.lesson + ' 课';
-    bar.append(element('span', `${source} · ${kind} · 本组第 ${position} / ${length} 词 · 剩余 ${left} 题`));
-    bar.append(action('斩！', () => advance(true), 'replay slash'));
+    const item = { word, revealed: session.revealed, source, kind };
+    historyNav.setLiveLabel('回到现题');
+    const title = `${source} · ${kind} · 本组第 ${position} / ${length} 词 · 剩余 ${left} 题`;
+    const slash = action('斩！', () => advance(true, item), 'replay slash');
+    const bar = historyNav.bar(element('span', title), slash);
 
     const progress = element('progress');
     progress.setAttribute('aria-label', '本组学习进度');
@@ -180,15 +222,9 @@ export function renderStudyPage(container, {
       const retry = singleSpot ? '已回到第 2 阶，明天复习。' : '再记一次，这道题稍后重做。';
       content.append(element('p', session.revealed ? '答对了' : retry, 'feedback'));
 
-      const pairId = word.pairWordId;
-      let pair;
-      if (pairId) {
-        if (byId.has(pairId)) pair = Promise.resolve(byId.get(pairId));
-        else pair = loadDeck(deckOf(pairId)).then(entries => entries.find(w => w.id === pairId));
-      }
-      renderWordCard(content, word, settings, speak, pair, [...grammar.particles, ...grammar.changes]);
+      showWord(content, word);
 
-      const next = action('继续', () => advance(false), 'primary next');
+      const next = action('继续', () => advance(false, item), 'primary next');
       card.append(next);
       next.focus({ preventScroll: true });
       return;
@@ -202,7 +238,7 @@ export function renderStudyPage(container, {
       settings,
       speak,
       onAnswer(correct) {
-        if (!content.isConnected || signal.aborted) return;
+        if (!content.isConnected || signal.aborted || historyNav.current) return;
         const next = structuredClone(session);
         const record = answerStep(next, data.records, correct, false, equivalents);
         if (!save(next, record)) return;
@@ -213,18 +249,21 @@ export function renderStudyPage(container, {
   }
 
   window.addEventListener('keydown', event => {
-    if (!byId || !session.queue.length) return;
     if (event.repeat || event.isComposing) return;
     if (event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.target.closest?.('input, textarea, select, .lesson-picker, [contenteditable="true"]')) return;
     if (event.target.closest?.('nav, summary') && ['Enter', ' '].includes(event.key)) return;
+    if (historyNav.handleKey(event, true)) return;
+    const review = historyNav.current;
+    if (!review && (!byId || !session.queue.length)) return;
 
     if (event.key === ' ') {
       event.preventDefault();
-      const word = byId.get(session.queue[0].wordId);
+      const word = review?.word ?? byId.get(session.queue[0].wordId);
       speak(spokenWord(word), { word, audioUrl: word.audioUrl, rate: settings.speechRate });
       return;
     }
+    if (review) return;
 
     let button;
     if (event.key === 'Enter') button = card.querySelector('.next');

@@ -2,6 +2,8 @@ import {
   acceptsRomaji, buildTileChoices, formatRomaji, inRange, kanaIndex, mastery, pickTarget, practiceWords, recordAnswer
 } from '../kanaPractice.js';
 import { playCue, spokenWord } from '../audio.js';
+import { createHistoryNav } from '../historyNav.js';
+import { action as practiceButton, element } from '../visual.js';
 
 const statsKey = 'jp_kana_stats_v1';
 let memoryStats = {};
@@ -173,15 +175,6 @@ const filters = {
   粒度: ['单假名+真词', '单假名', '真词']
 };
 
-function practiceButton(text, click, className) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = className;
-  button.textContent = text;
-  button.onclick = click;
-  return button;
-}
-
 function renderPractice(panel, kana, index, { loadWords, signal, speak, cue, getStats, onAnswer }) {
   const selects = Object.entries(filters).map(([name, choices]) => {
     const options = choices.map(text => '<option>' + text + '</option>').join('');
@@ -191,7 +184,11 @@ function renderPractice(panel, kana, index, { loadWords, signal, speak, cue, get
   panel.innerHTML = `
     <h2>五十音练习</h2>
     <div class="practice-filters">${selects.join('')}</div>
-    <p class="practice-count"></p>
+    <div class="controls practice-bar">
+      <p class="practice-count"></p>
+      <div class="bar-actions"></div>
+    </div>
+    <div class="practice-review" hidden></div>
     <form>
       <p class="kind"></p>
       <div class="practice-prompt" lang="ja"></div>
@@ -204,6 +201,7 @@ function renderPractice(panel, kana, index, { loadWords, signal, speak, cue, get
   const get = selector => panel.querySelector(selector);
   const filter = name => get('select[name="' + name + '"]').value;
   const form = get('form');
+  const review = get('.practice-review');
   const prompt = get('.practice-prompt');
   const clue = get('.word-clue');
   const answer = get('.practice-answer');
@@ -219,6 +217,26 @@ function renderPractice(panel, kana, index, { loadWords, signal, speak, cue, get
   let fullBoard = false;
   let revealed = false;
   let drawing = 0;
+  let result;
+
+  const historyNav = createHistoryNav({
+    signal,
+    getLabel: (item, i) => (i + 1) + ' · ' + item.mode + ' · ' + item.parts.join(''),
+    onChange(item, i, count) {
+      form.hidden = Boolean(item) || !target;
+      review.hidden = !item;
+      if (!item) return;
+      const status = item.correct ? '答对了' : '答错了';
+      const title = `回看第 ${i + 1} / ${count} 题 · ${item.mode} · ${status}`;
+      review.replaceChildren(element('strong', title), element('p', item.instruction, 'kind'));
+      if (item.promptText) review.append(element('p', item.promptText, 'practice-prompt'));
+      review.append(practiceButton('🔊 听发音', () => listen(item), 'replay'));
+      review.append(element('p', '你的答案　' + item.givenText));
+      showAnswer(review, item, '正确答案');
+    }
+  });
+  get('.bar-actions').append(historyNav.element);
+  globalThis.window?.addEventListener?.('keydown', event => historyNav.handleKey(event), { signal });
 
   function refreshCount() {
     const stats = getStats();
@@ -226,10 +244,10 @@ function renderPractice(panel, kana, index, { loadWords, signal, speak, cue, get
     get('.practice-count').textContent = `本轮答对 ${roundRight} / ${total} · 已练熟 ${count} 个假名`;
   }
 
-  function listen() {
-    if (!target) return;
-    if (target.word) speak(spokenWord(target.word), target.word);
-    else speak(target.parts.join(''));
+  function listen(item = target) {
+    if (!item) return;
+    if (item.word) speak(spokenWord(item.word), item.word);
+    else speak(item.parts.join(''));
   }
 
   function drawBoard() {
@@ -329,6 +347,24 @@ function renderPractice(panel, kana, index, { loadWords, signal, speak, cue, get
     return card;
   }
 
+  function showAnswer(box, item, label) {
+    const { parts, word, reading, correct, wrongGlyphs } = item;
+    box.append(element('p', label + ' · ' + parts.join('') + ' · ' + reading));
+    if (word) box.append(wordCard(word));
+    if (correct) return;
+
+    const origins = element('div', '', 'practice-origins');
+    function explain(prefix, glyphs) {
+      for (const glyph of new Set(glyphs)) {
+        origins.append(element('p', prefix + glyph + ' · ' + index.get(glyph).origin));
+      }
+    }
+
+    explain('目标　', parts);
+    explain('误选　', wrongGlyphs);
+    box.append(origins);
+  }
+
   function present() {
     const { script, parts, word } = target;
     const label = script === 'hira' ? '平假名' : '片假名';
@@ -354,7 +390,7 @@ function renderPractice(panel, kana, index, { loadWords, signal, speak, cue, get
     prompt.hidden = !text;
     clue.hidden = !word || mode !== '假名写罗马音';
     clue.textContent = clue.hidden ? '' : [word.kanji, word.pos, '声调 ' + word.pitch, word.meaningCn].join(' · ');
-    get('.sound').onclick = listen;
+    get('.sound').onclick = () => listen();
     feedback.replaceChildren();
     answer.replaceChildren();
     answer.hidden = false;
@@ -374,7 +410,7 @@ function renderPractice(panel, kana, index, { loadWords, signal, speak, cue, get
       filled = parts.map(() => '');
       target.choices = buildTileChoices(parts, kana, script);
       drawBoard();
-      if (mode === '听音') listen();
+      if (mode === '听音' && !historyNav.current) listen();
     }
   }
 
@@ -410,7 +446,7 @@ function renderPractice(panel, kana, index, { loadWords, signal, speak, cue, get
     if (mode === '混合') mode = filters.题型[1 + Math.floor(Math.random() * 3)];
     if (mode === '平片互认与听音') mode = Math.random() < 0.5 ? '互认' : '听音';
     revealed = false;
-    form.hidden = false;
+    form.hidden = Boolean(historyNav.current);
     present();
     refreshCount();
     if (fallback) get('.kind').textContent += ' · ' + fallback;
@@ -419,8 +455,12 @@ function renderPractice(panel, kana, index, { loadWords, signal, speak, cue, get
 
   form.onsubmit = event => {
     event.preventDefault();
-    if (!target) return;
-    if (revealed) return next();
+    if (!target || historyNav.current || signal?.aborted) return;
+    if (revealed) {
+      historyNav.push(result);
+      return next();
+    }
+
     const { parts, word } = target;
     if (input ? !input.value.trim() : !filled.every(Boolean)) return;
     const correct = input ? acceptsRomaji(input.value, parts, index) : filled.join('') === parts.join('');
@@ -432,29 +472,28 @@ function renderPractice(panel, kana, index, { loadWords, signal, speak, cue, get
     refreshCount();
     answer.hidden = true;
     clue.hidden = true;
-    const result = document.createElement('p');
-    result.textContent = (correct ? '答对了' : '答错了') + ' · ' + parts.join('') + ' · ' + formatRomaji(parts, index);
-    feedback.append(result);
-    if (word) feedback.append(wordCard(word));
-    if (!correct) {
-      const origins = document.createElement('div');
-      origins.className = 'practice-origins';
-      function explain(label, glyphs) {
-        for (const glyph of new Set(glyphs)) {
-          const line = document.createElement('p');
-          line.textContent = label + glyph + ' · ' + index.get(glyph).origin;
-          origins.append(line);
-        }
-      }
-      explain('目标　', parts);
-      if (!input) explain('误选　', filled.filter((g, i) => g !== parts[i]));
-      feedback.append(origins);
-    }
+    result = {
+      mode,
+      instruction: get('.kind').textContent,
+      promptText: prompt.textContent,
+      word,
+      parts,
+      reading: formatRomaji(parts, index),
+      correct,
+      givenText: input ? input.value : filled.join(''),
+      wrongGlyphs: input ? [] : filled.filter((g, i) => g !== parts[i])
+    };
+    showAnswer(feedback, result, correct ? '答对了' : '答错了');
     submit.textContent = '下一题';
     submit.focus({ preventScroll: true });
   };
 
-  for (const select of panel.querySelectorAll('select')) select.onchange = () => next();
+  for (const select of panel.querySelectorAll('select')) {
+    select.onchange = () => {
+      historyNav.goLive();
+      return next();
+    };
+  }
   next(true);
   return refreshCount;
 }
