@@ -238,7 +238,7 @@ async function study() {
   assert.match(content(page), /回看第 3 .*答错了/);
   for (const shortcut of ['x', 'X', '1', '2', '3', '4']) key(shortcut);
   key(' ');
-  assert.equal(sounds.at(-1), words[2].kanji);
+  assert.equal(sounds.at(-1), words[2].kana);
   await hold(back());
   entries().at(-1).click();
   assert.match(content(page), /回看第 1 .*答对了/);
@@ -365,7 +365,7 @@ async function exam(title) {
       back().click();
       key('1');
       key(' ');
-      assert.equal(sounds.at(-1), words[i - 1].kanji);
+      assert.equal(sounds.at(-1), words[i - 1].kana);
       key('Escape');
       assert.equal(find('answers'), current);
     }
@@ -448,7 +448,7 @@ async function kana() {
   back().click();
   assert.ok(find('kana-word-card', review));
   find('replay', review).click();
-  assert.equal(sounds.at(-1), words[0].kanji);
+  assert.equal(sounds.at(-1), words[0].kana);
   await hold(back());
   entries()[0].click();
   assert.match(content(review), /回看第 1 \/ 2/);

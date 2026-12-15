@@ -1,3 +1,4 @@
+import { prefetchWordAudio } from '../audio.js';
 import { addReview, canAddReview, searchWords, slashWord } from '../dictionary.js';
 import { createEquivalents } from '../equivalents.js';
 import { fetchAnimeList, translateAnime } from '../media.js';
@@ -110,6 +111,7 @@ export function renderDictPage(container, {
     function showEntry(index, deck) {
       const { entries, form } = matches[index];
       const [word, ...others] = entries.filter(w => w.deckId === deck.id);
+      prefetchWordAudio([word]);
       refreshCard = () => showEntry(index, deck);
       for (const button of books.children) button.setAttribute('aria-pressed', button.dataset.deck === deck.id);
 

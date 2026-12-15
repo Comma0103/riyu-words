@@ -18,8 +18,10 @@ function speechCard(rate, signal) {
   const sourceRow = element('div', '', 'voice-controls');
   const sourceLabel = element('label', '单词音源');
   const source = element('select');
-  source.add(new Option('国内极速词典音（有道，推荐）', 'youdao'));
-  source.add(new Option('JapanesePod101 真人录音', 'jpod101'));
+  source.setAttribute('style', 'font-size: clamp(12px, 3.2vw, 1em)');
+  source.add(new Option('自动优选（真人原声优先，自动兜底有道假名，推荐）', 'auto'));
+  source.add(new Option('仅 JapanesePod101 真人原声', 'jpod101'));
+  source.add(new Option('仅有道词典音（国内极速・按假名防读错）', 'youdao'));
   source.value = prefs.audioSource;
   source.disabled = !human.checked;
   sourceLabel.append(source);
@@ -116,7 +118,7 @@ export function renderSettingsPage(container, { decks, settings, studyDays, upda
   notes.append(element('summary', '设置说明'),
     element('p', '常显会一直显示读音。悬停显示可用鼠标指向或点按单词查看。做题隐藏只在认词和揭晓时显示。'),
     element('p', '勾选听力或拼写后，这两种题型就会加入练习。'),
-    element('p', '单词默认用有道，可切换到 JapanesePod101。例句和未收录的单词用所选日语音色朗读。'),
+    element('p', '单词默认先播 JapanesePod101 真人原声，未收录或等待过久时改用有道假名音。离线或两者都不可用时，按假名用所选日语音色朗读。例句也使用该音色。'),
     element('p', '动漫截图和原声来自 Immersion Kit。离线或没有配图时，先显示图标助记，没有助记就高亮例句。'));
   container.replaceChildren(title, form, speechCard(rate, signal), notes);
   form.append(error);

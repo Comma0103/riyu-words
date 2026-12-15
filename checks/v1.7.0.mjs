@@ -347,6 +347,7 @@ assert.equal(byTag('progress').length, 12);
 assert.equal(byTag('details').length, 0);
 assert.equal(words().includes(a.tip), false);
 
+memory.set('jp_speech_prefs_v1', JSON.stringify({ audioSource: 'youdao' }));
 const audio = [];
 const played = [];
 globalThis.Audio = class {
@@ -484,14 +485,14 @@ click('退出本轮');
 click('← 返回冰箱贴墙');
 assert.match(words(), /易错 19/);
 find('magnet').click();
-assert.ok(audio.includes('中国'));
+assert.ok(audio.includes('ちゅうごく'));
 click('防坑四选一');
 click('开始练习');
 assert.ok(byTag('rt').length);
 click('退出本轮');
 click('← 返回冰箱贴墙');
 all(main, 'magnet')[1].click();
-assert.ok(audio.includes('二') && audio.includes('よん'));
+assert.ok(audio.includes('に') && audio.includes('よん'));
 click('综合刷题');
 press('1');
 assert.equal(writes, 29);

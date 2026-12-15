@@ -6,9 +6,8 @@ import { action, element, rubyText } from './visual.js';
 
 const modes = { mix: '混合专练', choice: '防坑四选一', listen: '听音闪电选', type: '假名/罗马音直打' };
 
-function wordFor(set, item) {
-  const useKana = set.askKind === 'reading' && item.kana.length >= 2;
-  return { kanji: useKana ? item.kana : item.jp, kana: item.kana };
+function wordFor(item) {
+  return { kanji: item.jp, kana: item.kana };
 }
 
 function statusBadge(status, count) {
@@ -70,9 +69,8 @@ export function renderSetsView(page, { tabs, categories, kana, settings, setsSav
   let round;
 
   function play(item) {
-    const word = wordFor(set, item);
-    const text = set.askKind === 'reading' ? item.kana : spokenWord(word);
-    return speak(text, { word, rate: settings.speechRate });
+    const word = wordFor(item);
+    return speak(spokenWord(word), { word, rate: settings.speechRate });
   }
 
   function audio(item) {
@@ -151,7 +149,7 @@ export function renderSetsView(page, { tabs, categories, kana, settings, setsSav
 
   function overview() {
     round?.abort();
-    prefetchWordAudio(set.items.slice(0, 12).map(item => wordFor(set, item)));
+    prefetchWordAudio(set.items.slice(0, 12).map(wordFor));
     const section = element('section', '', 'set-overview');
     const header = element('div', '', 'page-title');
     header.append(element('h1', set.icon + ' ' + set.title), element('span', set.lessonTag));
@@ -266,7 +264,7 @@ export function renderSetsView(page, { tabs, categories, kana, settings, setsSav
     round?.abort();
     const questions = buildSetRound(set, setsSave, options);
     if (!questions.length) return overview();
-    prefetchWordAudio(questions.map(q => wordFor(set, q.item)));
+    prefetchWordAudio(questions.map(q => wordFor(q.item)));
 
     round = new AbortController();
     const roundSignal = AbortSignal.any([signal, round.signal]);

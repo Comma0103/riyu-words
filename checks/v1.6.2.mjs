@@ -39,7 +39,8 @@ assert.equal(queries, 2);
 assert.equal(spoken.at(-1).voice, voices[1]);
 assert.equal(spoken.at(-1).rate, 0.75);
 
-const defaults = { humanWordAudio: true, audioSource: 'youdao', voiceName: '' };
+const defaults = { humanWordAudio: true, audioSource: 'auto', voiceName: '' };
+const youdao = { ...defaults, audioSource: 'youdao' };
 const jpod = { ...defaults, audioSource: 'jpod101' };
 const key = 'jp_speech_prefs_v1';
 assert.deepEqual(loadSpeechPrefs(), defaults);
@@ -53,12 +54,13 @@ saveSpeechPrefs({ ...defaults, audioSource: 'unknown' });
 assert.deepEqual(JSON.parse(memory.get(key)), defaults);
 
 const valid = [
-  ['学生', '学生'], ['橋', '橋'], ['箸', '箸'], ['経験する', '経験する'],
-  ['　～本 ', '本'], ['〜 朝 ～', '朝'], ['お先に失礼します', 'お先に失礼します'], ['ｴｺ', 'エコ']
+  ['学生', 'がくせい', 'がくせい'], ['橋', 'はし', 'はし'], ['箸', 'はし', 'はし'],
+  ['経験する', 'けいけんする', 'けいけんする'], ['　～本 ', '　〜ほん ', 'ほん'], ['〜 朝 ～', undefined, '朝'],
+  ['お先に失礼します', 'おさきにしつれいします', 'おさきにしつれいします'], ['ｴｺ', 'えこ', 'エコ']
 ];
-for (const [kanji, expected] of valid) {
+for (const [kanji, kana, expected] of valid) {
   const url = 'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(expected) + '&le=jap';
-  assert.equal(youdaoWordAudioUrl({ kanji, kana: 'はし' }), url);
+  assert.equal(youdaoWordAudioUrl({ kanji, kana }), url);
 }
 const invalid = ['', '〜　～', 'あ', 'イ', 'ｱ', 'あ い', '語　学', '読。', '東/京', '空★港', '語〜学', 'abc'];
 for (const kanji of invalid) assert.equal(youdaoWordAudioUrl({ kanji }), '');
@@ -98,6 +100,7 @@ class Player {
 
 const bridge = { kanji: '橋', kana: 'はし' };
 const chopsticks = { kanji: '箸', kana: 'はし' };
+const flower = { kanji: '花', kana: 'はな' };
 const last = () => requests.at(-1);
 const readWord = (word, rate = 1) => speak(word.kana, { word, rate });
 prefetchWordAudio([bridge]);
@@ -105,7 +108,7 @@ globalThis.Audio = Player;
 saveSpeechPrefs({ ...defaults, humanWordAudio: false });
 prefetchWordAudio([bridge]);
 readWord(bridge);
-saveSpeechPrefs(defaults);
+saveSpeechPrefs(youdao);
 Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
 prefetchWordAudio([bridge]);
 readWord(bridge);
@@ -114,12 +117,15 @@ prefetchWordAudio([{ kanji: 'あ' }, { ...bridge, audioUrl: 'line.mp3' }]);
 speak('例句を読みます。');
 assert.equal(requests.length, 0);
 
-prefetchWordAudio([bridge, bridge, { kanji: '～橋' }, chopsticks]);
+prefetchWordAudio([bridge, bridge, { kanji: '～橋', kana: '～はし' }, chopsticks]);
+assert.equal(requests.length, 1);
+assert.equal(requests[0].src, youdaoWordAudioUrl(chopsticks));
+prefetchWordAudio([flower]);
 assert.equal(requests.length, 2);
 const [first, second] = requests;
 assert.equal(first.preload, 'auto');
 assert.equal(first.src, youdaoWordAudioUrl(bridge));
-assert.equal(second.src, youdaoWordAudioUrl(chopsticks));
+assert.equal(second.src, youdaoWordAudioUrl(flower));
 first.metadata();
 assert.equal(first.plays, 0);
 first.currentTime = 0.7;
@@ -129,14 +135,14 @@ await start;
 first.onended();
 assert.equal(first.src, youdaoWordAudioUrl(bridge));
 
-const loading = readWord(chopsticks);
-prefetchWordAudio([chopsticks]);
+const loading = readWord(flower);
+prefetchWordAudio([flower]);
 assert.equal(requests.length, 2);
 assert.equal(second.plays, 0);
 second.metadata();
 await loading;
 assert.equal(second.plays, 1);
-await readWord(chopsticks, 0.75);
+await readWord(flower, 0.75);
 assert.deepEqual([requests.length, second.plays, second.playbackRate], [2, 2, 0.75]);
 console.log('关闭开关、无 Audio、离线和整句跳过词典音，重复预取与在途播放共用请求，就绪后同步从 0 播放');
 
@@ -230,7 +236,7 @@ const n = requests.length;
 readWord(bridge);
 assert.equal(requests.length, n);
 assert.equal(foreign.plays, 0);
-saveSpeechPrefs(defaults);
+saveSpeechPrefs(youdao);
 await readWord(bridge);
 assert.equal(first.plays, 5);
 first.onended();
@@ -312,13 +318,14 @@ const saved = JSON.stringify(data);
 memory.set(saveKey, saved);
 const controller = new AbortController();
 const { signal } = controller;
+saveSpeechPrefs(defaults);
 renderSettingsPage(page, { ...data, decks: [deck], signal });
 const card = walk(page).find(n => n.className === 'card settings deck');
 const human = field('单词优先在线词典音（未收录自动回退）');
 const source = field('单词音源');
 const voice = field('例句与兜底朗读音色');
-assert.deepEqual(source.children.map(n => n.value), ['youdao', 'jpod101']);
-assert.ok(human.checked && !source.disabled && source.value === 'youdao');
+assert.deepEqual(source.children.map(n => n.value), ['auto', 'jpod101', 'youdao']);
+assert.ok(human.checked && !source.disabled && source.value === 'auto');
 assert.ok(!source.name && !voice.name && !human.name);
 
 function change(target, value) {
@@ -345,7 +352,7 @@ assert.ok(human.checked && !source.disabled);
 storage.setItem = setItem;
 change(source, 'youdao');
 change(voice, '');
-assert.deepEqual(loadSpeechPrefs(), defaults);
+assert.deepEqual(loadSpeechPrefs(), youdao);
 assert.deepEqual([...memory.keys()].sort(), [key, saveKey].sort());
 console.log('两种音源可切换，开关联动与写入失败恢复通过，主存档版本 1、设置 12 项，内容未改动');
 

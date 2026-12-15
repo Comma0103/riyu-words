@@ -11,8 +11,8 @@ import jpToCn from '../src/questions/jp-to-cn.js';
 import spell from '../src/questions/spell.js';
 
 const readings = [
-  ['経験', 'けいけん', '経験'], ['経験する', 'けいけんする', '経験する'], [' コーヒー ', 'こーひー', 'コーヒー'],
-  ['熱い', 'あつい', '熱い'], ['厚い', 'あつい', '厚い'], ['かな', 'かな', 'かな'],
+  ['経験', 'けいけん', 'けいけん'], ['経験する', 'けいけんする', 'けいけんする'], [' コーヒー ', 'こーひー', 'コーヒー'],
+  ['熱い', 'あつい', 'あつい'], ['厚い', 'あつい', 'あつい'], ['かな', 'かな', 'かな'],
   ['〜本', ' 〜ほん ', 'ほん'], ['様～', 'さま～', 'さま'], [' 箸 ', 'はし', 'はし'], ['方', 'かた', 'かた']
 ];
 for (const [kanji, kana, expected] of readings) assert.equal(spokenWord({ kanji, kana }), expected);
@@ -117,14 +117,14 @@ for (const firstMeet of [true, false, undefined]) {
   sounds.length = 0;
   page.replaceChildren();
   jpToCn.render(page, { ...options, firstMeet });
-  assert.deepEqual(sounds, firstMeet ? ['経験する'] : []);
+  assert.deepEqual(sounds, firstMeet ? ['けいけんする'] : []);
   find(page, n => n['aria-label'] === '朗读单词').onclick();
   find(page, n => n['aria-label'] === '朗读整句').onclick();
-  assert.deepEqual(sounds.slice(-2), ['経験する', '経験する。']);
+  assert.deepEqual(sounds.slice(-2), ['けいけんする', '経験する。']);
 }
 sounds.length = 0;
 listen.render(page, options);
-assert.deepEqual(sounds, ['経験する']);
+assert.deepEqual(sounds, ['けいけんする']);
 
 const coffee = { ...word, kanji: 'コーヒー', kana: 'こーひー' };
 const scores = [];
@@ -157,7 +157,7 @@ renderStudyPage(page, {
   deck, today, words: [word, eat], data: { session, settings, studyDays: [], records: {} },
   speak: options.speak, deckOf: () => deck.id, persist: () => true, grammar, signal
 });
-assert.deepEqual(sounds, ['経験する']);
+assert.deepEqual(sounds, ['けいけんする']);
 walk(page).filter(n => n.className === 'option')[1].onclick();
 
 function linksOnCard() {
@@ -174,7 +174,7 @@ assert.deepEqual(links, [
   'https://jisho.org/search/%E7%B5%8C%E9%A8%93'
 ]);
 find(page, n => n.textContent === '继续').onclick();
-assert.deepEqual(sounds, ['経験する']);
+assert.deepEqual(sounds, ['けいけんする']);
 console.log('初见自动读 1 次，巩固、未传参数和初见答错重做均为 0 次；拼写 3 对 1 错，本册搜タベル命中食べる');
 
 renderDictPage(page, { decks: [deck], grammar, loadAll: async () => [word, eat], signal });

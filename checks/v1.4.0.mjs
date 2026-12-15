@@ -16,7 +16,7 @@ const storage = {
 };
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage });
 globalThis.window = Object.assign(new EventTarget(), { localStorage: storage });
-const defaults = { humanWordAudio: true, audioSource: 'youdao', voiceName: '' };
+const defaults = { humanWordAudio: true, audioSource: 'auto', voiceName: '' };
 const prefsKey = 'jp_speech_prefs_v1';
 assert.deepEqual(loadSpeechPrefs(storage), defaults);
 memory.set(prefsKey, '{');
@@ -397,7 +397,7 @@ assert.equal(sounds.at(-1).word, undefined);
 size.value = '真词';
 await size.onchange();
 practice.querySelector('.sound').onclick();
-assert.equal(sounds.at(-1).text, '学校');
+assert.equal(sounds.at(-1).text, 'がっこう');
 assert.equal(sounds.at(-1).word, school);
 
 const { renderDictPage } = await import('../src/pages/dict.js');

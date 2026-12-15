@@ -1,5 +1,6 @@
 let active;
 let context;
+let jpodFailures = 0;
 const missingAudio = new Set();
 const audioCache = new Map();
 const prefsKey = 'jp_speech_prefs_v1';
@@ -7,7 +8,7 @@ const prefsKey = 'jp_speech_prefs_v1';
 function speechPrefs(saved) {
   return {
     humanWordAudio: saved?.humanWordAudio !== false,
-    audioSource: saved?.audioSource === 'jpod101' ? 'jpod101' : 'youdao',
+    audioSource: ['auto', 'jpod101', 'youdao'].includes(saved?.audioSource) ? saved.audioSource : 'auto',
     voiceName: typeof saved?.voiceName === 'string' ? saved.voiceName : ''
   };
 }
@@ -22,11 +23,13 @@ export function loadSpeechPrefs(storage) {
 
 export function saveSpeechPrefs(prefs, storage = globalThis.localStorage) {
   storage.setItem(prefsKey, JSON.stringify(speechPrefs(prefs)));
+  jpodFailures = 0;
 }
 
 function cleanTerm(text) {
   // 全角波浪号经 NFKC 会变成 ~。保留词中的空白，避免把短语拼成一个词。
-  const term = (text || '').normalize('NFKC').replace(/^[〜~\s]+|[〜~\s]+$/gu, '');
+  if (typeof text !== 'string') return '';
+  const term = text.normalize('NFKC').replace(/^[〜~\s]+|[〜~\s]+$/gu, '');
   if (!/[\p{sc=Han}ぁ-ゖァ-ヶ]/u.test(term) || /[\s\p{P}\p{S}]/u.test(term)) return '';
   return term;
 }
@@ -37,8 +40,14 @@ function wordTerm(word) {
 }
 
 export function youdaoWordAudioUrl(word) {
-  const audio = wordTerm(word);
-  if (!audio) return '';
+  const term = wordTerm(word);
+  if (!term) return '';
+  let audio = term;
+  if (word.kana !== undefined) {
+    const kana = cleanTerm(word.kana);
+    if (!/^[ぁ-ゖァ-ヶー]+$/u.test(kana)) return '';
+    if (!/^[ァ-ヶー]+$/u.test(term)) audio = kana;
+  }
   return 'https://dict.youdao.com/dictvoice?' + new URLSearchParams({ audio, le: 'jap' });
 }
 
@@ -94,11 +103,10 @@ export function pickJapaneseVoice(voices, preferredName = '') {
 }
 
 export function spokenWord(word) {
-  const spelling = word.kanji.replace(/[〜～]/g, '').trim();
-  if (/[〜～]/.test(word.kanji) || /^\p{sc=Han}$/u.test(spelling)) {
-    return word.kana.replace(/[〜～]/g, '').trim();
-  }
-  return spelling;
+  const spelling = (word.kanji || '').replace(/[〜～]/g, '').trim();
+  const reading = (word.kana || '').replace(/[〜～]/g, '').trim();
+  if (/^[ァ-ヶー]+$/u.test(spelling)) return spelling;
+  return reading || spelling;
 }
 
 export function playCue(isCorrect, settings) {
@@ -164,23 +172,34 @@ function wordAudio(url, source) {
   audioCache.set(url, entry);
   trimCache();
 
-  function missing() {
+  function missing(networkError) {
     if (audioCache.get(url) !== entry) return;
     audioCache.delete(url);
     missingAudio.add(url);
+    if (source === 'jpod101') {
+      const prefs = loadSpeechPrefs();
+      if (networkError && prefs.audioSource === 'auto') jpodFailures++;
+      if (prefs.audioSource === 'auto' && canUseDictionary(prefs)) {
+        for (const backup of entry.backups || []) wordAudio(backup, 'youdao');
+      }
+    }
+
     if (active?.audio === audio) active.fallback();
     release(audio);
   }
 
   // 这两个监听跟随缓存条目。切词或等待超时后，仍需检查下载结果。
-  audio.onerror = missing;
+  audio.onerror = () => missing(true);
   audio.onloadedmetadata = () => {
     if (audioCache.get(url) !== entry || entry.ready) return;
     audio.onloadedmetadata = null;
-    // JapanesePod101 缺词时会返回约 5.6947 秒的英文提示音。
-    if (source === 'jpod101' && (!Number.isFinite(audio.duration) || audio.duration > 4.5)) {
-      missing();
-      return;
+    if (source === 'jpod101') {
+      // 约 5.6947 秒的英文提示音表示未收录，不算网络故障。
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0 || audio.duration > 4.5) {
+        missing(false);
+        return;
+      }
+      jpodFailures = 0;
     }
     entry.ready = true;
     if (active?.audio === audio) active.play();
@@ -192,6 +211,11 @@ function dictionaryUrl(word, source) {
   return source === 'jpod101' ? humanWordAudioUrl(word) : youdaoWordAudioUrl(word);
 }
 
+function dictionarySources(source) {
+  if (source !== 'auto') return [source];
+  return jpodFailures >= 2 ? ['youdao'] : ['jpod101', 'youdao'];
+}
+
 function canUseDictionary(prefs) {
   return prefs.humanWordAudio && globalThis.navigator?.onLine !== false;
 }
@@ -200,11 +224,20 @@ export function prefetchWordAudio(words) {
   if (!globalThis.Audio) return;
   const prefs = loadSpeechPrefs();
   if (!canUseDictionary(prefs)) return;
-  const urls = new Set();
+
   for (const word of words) {
-    if (word && !word.audioUrl) urls.add(dictionaryUrl(word, prefs.audioSource));
+    if (!word || word.audioUrl) continue;
+    for (const source of dictionarySources(prefs.audioSource)) {
+      const entry = wordAudio(dictionaryUrl(word, source), source);
+      if (!entry) continue;
+      if (source === 'jpod101' && prefs.audioSource === 'auto') {
+        // 「製造」和「製造する」可共用真人音，有道需要分别预热。
+        entry.backups ??= new Set();
+        entry.backups.add(youdaoWordAudioUrl(word));
+      }
+      break;
+    }
   }
-  for (const url of urls) wordAudio(url, prefs.audioSource);
 }
 
 export function speak(text, { audioUrl = '', rate = 1.0, word = null } = {}) {
@@ -224,61 +257,88 @@ export function speak(text, { audioUrl = '', rate = 1.0, word = null } = {}) {
     speech.speak(utterance);
   }
 
-  if (!globalThis.Audio) return readAloud();
-  let entry;
-  if (audioUrl) {
-    try {
-      entry = { audio: new Audio(audioUrl), ready: true };
-    } catch {
-      return readAloud();
+  if (!globalThis.Audio || (!audioUrl && !word)) return readAloud();
+  const sources = audioUrl ? ['explicit'] : dictionarySources(prefs.audioSource);
+
+  return new Promise(ready => {
+    function next() {
+      const source = sources.shift();
+      if (!source || (!audioUrl && !canUseDictionary(prefs))) {
+        readAloud();
+        ready();
+        return;
+      }
+
+      let entry;
+      if (audioUrl) {
+        try {
+          entry = { audio: new Audio(audioUrl), ready: true };
+        } catch {
+          return next();
+        }
+      } else {
+        entry = wordAudio(dictionaryUrl(word, source), source);
+        if (!entry) return next();
+      }
+
+      const autoJpod = source === 'jpod101' && prefs.audioSource === 'auto';
+      let timeout = 2500;
+      if (autoJpod) timeout = 1800;
+      if (source === 'youdao') timeout = 1500;
+      startPlayback(entry, { rate, timeout, autoJpod, audioUrl }, ready, next);
     }
-  } else {
-    if (!word || !canUseDictionary(prefs)) return readAloud();
-    entry = wordAudio(dictionaryUrl(word, prefs.audioSource), prefs.audioSource);
-    if (!entry) return readAloud();
+
+    next();
+  });
+}
+
+// 每次尝试只管理当前音源。切词结束整次朗读，失败才接着尝试下一层。
+function startPlayback(entry, { rate, timeout, autoJpod, audioUrl }, ready, next) {
+  const { audio } = entry;
+  let attempted = false;
+  const timer = setTimeout(() => {
+    if (active?.stop !== stop) return;
+    if (autoJpod) jpodFailures++;
+    fallback();
+  }, timeout);
+
+  function detach() {
+    if (active?.stop !== stop) return false;
+    active = null;
+    clearTimeout(timer);
+    audio.onplaying = null;
+    audio.onended = null;
+    if (audioUrl) release(audio);
+    else if (attempted) audio.pause();
+    return true;
   }
 
-  const { audio } = entry;
-  const timeout = !audioUrl && prefs.audioSource === 'youdao' ? 1500 : 2500;
-  return new Promise(ready => {
-    let attempted = false;
-    const timer = setTimeout(fallback, timeout);
+  function stop() {
+    if (detach()) ready();
+  }
 
-    function stop() {
-      if (active?.stop !== stop) return;
-      active = null;
-      clearTimeout(timer);
-      audio.onplaying = null;
-      audio.onended = null;
-      if (audioUrl) release(audio);
-      else if (attempted) audio.pause();
-      ready();
+  function fallback() {
+    if (detach()) next();
+  }
+
+  function play() {
+    attempted = true;
+    try {
+      if (!audioUrl) audio.currentTime = 0;
+      audio.playbackRate = rate;
+      audio.play()?.catch(fallback);
+    } catch {
+      fallback();
     }
+  }
 
-    function fallback() {
-      if (active?.stop !== stop) return;
-      stop();
-      readAloud();
-    }
-
-    function play() {
-      attempted = true;
-      try {
-        if (!audioUrl) audio.currentTime = 0;
-        audio.playbackRate = rate;
-        audio.play()?.catch(fallback);
-      } catch {
-        fallback();
-      }
-    }
-
-    active = { audio, stop, fallback, play };
-    audio.onplaying = () => {
-      clearTimeout(timer);
-      ready();
-    };
-    audio.onended = stop;
-    if (audioUrl) audio.onerror = fallback;
-    if (entry.ready) play();
-  });
+  active = { audio, stop, fallback, play };
+  audio.onplaying = () => {
+    if (active?.stop !== stop) return;
+    clearTimeout(timer);
+    ready();
+  };
+  audio.onended = stop;
+  if (audioUrl) audio.onerror = fallback;
+  if (entry.ready) play();
 }
