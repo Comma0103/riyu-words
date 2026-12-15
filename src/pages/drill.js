@@ -3,6 +3,7 @@ import {
 } from '../drill.js';
 import { createHistoryNav } from '../historyNav.js';
 import { formatLessonScope } from '../scheduler.js';
+import { renderSetsView } from '../setsView.js';
 import { action, element, lessonButtons, rubyText } from '../visual.js';
 
 const types = { choice: '语境选词', conjugation: '句型变形', order: '词块拼句', dialogue: '情景应答' };
@@ -112,14 +113,63 @@ function orderBoard(question, mode, submit) {
   return board;
 }
 
-export async function renderDrillPage(page, { books, loadDrill, data, saveDrill, speak, signal }) {
-  let { settings, drill } = data;
+export async function renderDrillPage(page, {
+  books, loadDrill, data, saveDrill, speak, signal, loadSets, loadKana, saveSet
+}) {
+  let { settings, drill, sets = {} } = data;
   let book = books.find(b => b.deckId === settings.currentDeckId) || books[0];
   let bank;
   let lessons = 0;
   let onKey;
   let round;
   let historyNav;
+  let setsTab;
+  let refreshSets;
+  let resources;
+
+  const tabs = element('div', '', 'sub-tabs');
+  const general = action('综合刷题', home);
+  const special = action('集合专练', openSets);
+  if (loadSets && loadKana && saveSet) tabs.append(general, special);
+
+  function selectTab(inSets) {
+    general.setAttribute('aria-pressed', !inSets);
+    special.setAttribute('aria-pressed', inSets);
+  }
+
+  async function openSets() {
+    setsTab?.abort();
+    setsTab = new AbortController();
+    const viewSignal = AbortSignal.any([signal, setsTab.signal]);
+    selectTab(true);
+    page.replaceChildren(tabs, element('p', '正在读取集合词汇…'));
+    refreshSets = null;
+
+    try {
+      resources ??= await Promise.all([loadSets(), loadKana()]);
+    } catch {
+      if (!viewSignal.aborted) {
+        page.replaceChildren(tabs, element('p', '集合词汇读取失败。'), action('重试', openSets));
+      }
+      return;
+    }
+    if (viewSignal.aborted) return;
+
+    const [categories, kana] = resources;
+    refreshSets = renderSetsView(page, {
+      tabs,
+      categories,
+      kana,
+      settings,
+      setsSave: sets,
+      saveSet(item, correct) {
+        sets = saveSet(item, correct);
+        return sets;
+      },
+      speak,
+      signal: viewSignal
+    });
+  }
 
   function audio(text, label) {
     const button = action('🔊', () => speak(text, { rate: settings.speechRate }));
@@ -175,6 +225,10 @@ export async function renderDrillPage(page, { books, loadDrill, data, saveDrill,
   }
 
   function home() {
+    setsTab?.abort();
+    setsTab = null;
+    refreshSets = null;
+    selectTab(false);
     round?.abort();
     historyNav = null;
     onKey = null;
@@ -217,7 +271,9 @@ export async function renderDrillPage(page, { books, loadDrill, data, saveDrill,
       wrong.disabled = count === 0;
     });
     card.append(stats, picker, buttons);
-    page.replaceChildren(heading, card, pointMap(rows));
+    const content = [heading, card, pointMap(rows)];
+    if (tabs.children.length) content.unshift(tabs);
+    page.replaceChildren(...content);
   }
 
   function start(options) {
@@ -409,6 +465,7 @@ export async function renderDrillPage(page, { books, loadDrill, data, saveDrill,
   }
 
   window.addEventListener('keydown', event => {
+    if (setsTab) return;
     if (event.repeat || event.isComposing || event.ctrlKey) return;
     if (event.altKey || event.metaKey) return;
     if (event.target.closest?.('nav, summary, select') && ['Enter', ' '].includes(event.key)) return;
@@ -420,6 +477,8 @@ export async function renderDrillPage(page, { books, loadDrill, data, saveDrill,
   page.addEventListener('study-update', event => {
     settings = event.detail.settings;
     drill = event.detail.drill || { points: {}, wrong: {} };
+    sets = event.detail.sets || {};
+    refreshSets?.(sets, settings);
     if (!page.querySelector('.drill-home')) return;
     const open = page.querySelector('.drill-map').open;
     home();

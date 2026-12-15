@@ -54,7 +54,8 @@ export function connectAutoSync(status, updated) {
       storage.setItem(baseKey, JSON.stringify({
         settings: { gistId: result.settings.gistId },
         records: result.records,
-        drill: result.drill
+        drill: result.drill,
+        sets: result.sets
       }));
       if (edited && !sameData(merged, result)) dirty();
       else {

@@ -33,16 +33,22 @@ function validLessonScope(scope) {
   return scope.length > 0 && scope.every((n, i) => Number.isSafeInteger(n) && n > (scope[i - 1] ?? 0));
 }
 
-function validDrill(drill) {
-  if (!isObject(drill) || !isObject(drill.points) || !isObject(drill.wrong)) return false;
-
-  function validStat(stat, fields) {
+function validStats(stats, fields = ['right', 'wrong', 'streak']) {
+  return isObject(stats) && Object.values(stats).every(stat => {
     if (!isObject(stat) || typeof stat.lastDate !== 'string' || !date.test(stat.lastDate)) return false;
     return fields.every(name => isCount(stat[name]));
-  }
+  });
+}
 
-  return Object.values(drill.points).every(stat => validStat(stat, ['right', 'wrong', 'streak']))
-    && Object.values(drill.wrong).every(stat => validStat(stat, ['wrongCount']));
+function validDrill(drill) {
+  return isObject(drill) && validStats(drill.points) && validStats(drill.wrong, ['wrongCount']);
+}
+
+function validSets(sets) {
+  return validStats(sets) && Object.values(sets).every(({ lastDate }) => {
+    const time = Date.parse(lastDate);
+    return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === lastDate;
+  });
 }
 
 function checkSave(data) {
@@ -59,6 +65,7 @@ function checkSave(data) {
     throw new Error('存档中的学习范围有误，请检查课次。');
   }
   if ('drill' in data && !validDrill(data.drill)) throw new Error('存档中的刷题记录有误，请检查次数和日期。');
+  if ('sets' in data && !validSets(data.sets)) throw new Error('存档中的集合专练记录有误，请检查次数和日期。');
   return data;
 }
 
@@ -75,6 +82,7 @@ export function loadSave(storage = window.localStorage) {
     session: null,
     records: {},
     drill: { points: {}, wrong: {} },
+    sets: {},
     studyDays: [],
     ...saved,
     settings: { ...defaults, ...saved.settings }

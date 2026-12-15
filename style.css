@@ -1000,3 +1000,190 @@ select, .study input { max-width: 60%; }
   .history-back, .history-forward { width: 36px; }
   .exam-card .controls, .practice-count { font-size: 13px; }
 }
+
+/* 刷题子标签与冰箱贴墙 */
+.sub-tabs {
+  display: flex;
+  gap: 4px;
+  width: fit-content;
+  margin: 18px auto;
+  padding: 4px;
+  border-radius: 12px;
+  background: #e2ebe3;
+}
+.sub-tabs button {
+  padding: 8px 22px;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+}
+.sub-tabs [aria-pressed="true"] {
+  color: var(--accent);
+  background: white;
+  box-shadow: 0 1px 4px #193d2d24;
+}
+.sub-tabs + .page-title, .sets-wall .page-title { margin-top: 0; }
+.magnet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.magnet {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 7px;
+  padding: 14px 16px;
+  text-align: start;
+  border: 1px solid #203c3617;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #ffffff75, transparent), var(--paper);
+  box-shadow: inset 0 -3px #203c360c, 0 3px 5px #203c360e;
+}
+.magnet[data-theme="time"] { --paper: #fae9c6; }
+.magnet[data-theme="people"] { --paper: #f9dfe0; }
+.magnet[data-theme="space"] { --paper: #d8eafb; }
+.magnet[data-theme="life"] { --paper: #d7efdc; }
+.magnet:hover { border-color: var(--accent); }
+.magnet-top, .magnet-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.magnet-icon {
+  font-size: 26px;
+  line-height: 1.2;
+}
+.magnet strong {
+  font-size: 17px;
+  text-wrap: balance;
+}
+.magnet progress {
+  min-width: 0;
+  height: 5px;
+  appearance: none;
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #203c3617;
+}
+.magnet progress::-webkit-progress-bar { background: transparent; }
+.magnet progress::-webkit-progress-value { background: var(--accent); }
+
+/* 集合总览与整组速查 */
+.set-overview .page-title { margin: 16px 0 8px; }
+.set-overview h1 { font-size: clamp(22px, 4vw, 30px); }
+.set-overview > p {
+  margin-top: 8px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.set-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.point-status[data-status="易错"], .trap-tag {
+  color: #95352a;
+  background: #ffe8e4;
+}
+.point-status[data-status="已熟"], .set-overview .drill-modes [aria-pressed="true"] {
+  color: white;
+  background: var(--accent);
+}
+.set-start button {
+  flex: 1 1 145px;
+  padding: 10px 4px;
+  font-weight: 600;
+}
+.set-reference { margin-top: 16px; }
+.set-reference h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.set-reference .exam-actions { margin-top: 0; }
+.set-table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.6;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.set-table tr { border-top: 1px solid var(--line); }
+.set-table th, .set-table td { padding: 14px 0; }
+.set-table th {
+  text-align: start;
+  width: 29%;
+  padding-right: 12px;
+}
+.set-table .set-tags { margin-top: 6px; }
+.set-table .point-status { font-size: 12px; }
+.set-table td:last-child {
+  width: 54px;
+  text-align: end;
+}
+.set-table .translation {
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+/* 直打与听音 */
+.set-type {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+.set-type input {
+  min-width: 0;
+  flex: 1;
+}
+.set-listen {
+  padding: 16px;
+  margin-top: 18px;
+  border-radius: 10px;
+  background: var(--tint);
+  text-align: center;
+}
+.set-listen h2 { margin: 0 0 10px; }
+.set-listen button {
+  padding: 10px 24px;
+  font-size: 20px;
+}
+.set-card .option small {
+  display: inline-block;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: #edf1ec;
+}
+@media (max-width: 680px) {
+  .magnet-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .magnet { padding: 12px; }
+  .magnet strong {
+    font-size: 15px;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .magnet-top, .magnet-count, .set-tags span { font-size: 12px; }
+  .set-card .controls { flex-wrap: wrap; }
+  .set-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 12px 0;
+  }
+  .set-table th, .set-table td {
+    width: auto;
+    padding: 0;
+  }
+  .set-table td:last-child {
+    grid-area: 1 / 2;
+    align-self: center;
+  }
+  .set-table td:first-of-type { grid-column: 1 / -1; }
+  .set-start button { font-size: 13px; }
+}

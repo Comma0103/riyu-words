@@ -1,6 +1,7 @@
 import { connectAutoSync } from './autoSync.js';
 import { renderDictPage } from './pages/dict.js';
 import { applyDrillAnswer } from './drill.js';
+import { applySetAnswer } from './sets.js';
 import { renderDrillPage } from './pages/drill.js';
 import { action } from './visual.js';
 import { speak } from './audio.js';
@@ -89,6 +90,15 @@ function saveDrill(question, isCorrect) {
   return latest.drill;
 }
 
+function saveSet(item, isCorrect) {
+  const latest = loadSave();
+  const day = localDate(new Date());
+  latest.sets = applySetAnswer(latest.sets, item, isCorrect, day);
+  if (!latest.studyDays.includes(day)) latest.studyDays.push(day);
+  saveSave(latest);
+  return latest.sets;
+}
+
 function restoreWord(id, equivalents) {
   const data = loadSave();
   const record = restoreReview(data.records, id, localDate(new Date()), equivalents);
@@ -132,8 +142,17 @@ async function showPage(button) {
     if (name === 'drill') {
       const books = await readFile('data/drills/manifest.json');
       if (signal.aborted) return;
-      const loadDrill = book => readFile(book.file);
-      await renderDrillPage(page, { books, loadDrill, data: loadSave(), saveDrill, speak, signal });
+      await renderDrillPage(page, {
+        books,
+        loadDrill: book => readFile(book.file),
+        loadSets: () => readFile('data/sets.json'),
+        loadKana: () => readFile('data/kana.json'),
+        data: loadSave(),
+        saveDrill,
+        saveSet,
+        speak,
+        signal
+      });
       return;
     }
 

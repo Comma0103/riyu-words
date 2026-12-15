@@ -46,6 +46,7 @@ function chooseWrong(a, b, newer) {
 export function mergeSave(local, remote, base = null) {
   const newer = Date.parse(local.updatedAt) > Date.parse(remote.updatedAt) ? local : remote;
   const records = mergeEntries(local.records, remote.records, base?.records, newer.records, chooseRecord);
+  const sets = mergeEntries(local.sets, remote.sets, base?.sets, newer.sets, choosePoint);
 
   function mergeDrill(key, choose) {
     return mergeEntries(local.drill?.[key], remote.drill?.[key], base?.drill?.[key], newer.drill?.[key], choose);
@@ -62,5 +63,5 @@ export function mergeSave(local, remote, base = null) {
   const day = localDate(new Date(newer.updatedAt));
   let session = newer.session?.day === day ? newer.session : null;
   if (session) session = { ...session, fresh: session.fresh.filter(id => !Object.hasOwn(records, id)) };
-  return { ...newer, records, drill, settings, studyDays, session: session || null };
+  return { ...newer, records, drill, sets, settings, studyDays, session: session || null };
 }
