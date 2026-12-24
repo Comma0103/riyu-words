@@ -387,6 +387,11 @@ select, .study input { max-width: 60%; }
   margin: 8px 0;
 }
 .notes input { max-width: 100%; }
+.recovery-row > div {
+  flex: 1 1 20em;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
 .deck > button, .notes > button { margin: 6px 6px 0 0; }
 
 /* 查词、词书切换表与同步状态 */

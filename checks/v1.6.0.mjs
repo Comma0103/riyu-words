@@ -219,7 +219,7 @@ globalThis.fetch = async (url, { method, body }) => {
 const sync = connectAutoSync({}, () => {});
 assert.ok(await sync());
 const baseline = () => JSON.parse(storage.getItem('jp_gist_base_v1'));
-assert.deepEqual(baseline(), { settings: { gistId: 'test' }, records: {}, drill: again, sets: {} });
+assert.deepEqual(baseline(), { settings: cloud.settings, records: {}, drill: again, sets: {} });
 writeSave({ ...changed, settings }, storage);
 cloud.settings.speechRate = .9;
 assert.ok(await sync());

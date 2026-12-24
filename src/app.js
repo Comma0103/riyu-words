@@ -5,7 +5,7 @@ import { applySetAnswer } from './sets.js';
 import { renderDrillPage } from './pages/drill.js';
 import { action } from './visual.js';
 import { speak } from './audio.js';
-import { loadSave, parseImportJson, saveKey, saveSave } from './store.js';
+import { loadSave, parseImportJson, saveKey, saveSave, writeSave } from './store.js';
 import { connectLocalSave } from './localClient.js';
 import { createEquivalents } from './equivalents.js';
 import { restoreReview } from './dictionary.js';
@@ -43,9 +43,16 @@ function readFile(path) {
 
 function update(name, value) {
   const data = loadSave();
+  if (name === 'gistToken' || name === 'gistId') {
+    data.settings[name] = value;
+    writeSave(data);
+    return;
+  }
+
   const deckChanged = name === 'currentDeckId' && value !== data.settings.currentDeckId;
   const lessonChanged = name === 'currentLesson' && !sameLessonScope(value, data.settings.currentLesson);
-  if (deckChanged || lessonChanged) data.session = null;
+  const limitChanged = ['dailyNewLimit', 'dailyReviewCap'].includes(name) && value !== data.settings[name];
+  if (deckChanged || lessonChanged || limitChanged) data.session = null;
   if (deckChanged) data.settings.currentLesson = 0;
   data.settings[name] = value;
   saveSave(data);
@@ -76,7 +83,11 @@ function saveStep(data, session, record, day, equivalents) {
     if (!latest.studyDays.includes(day)) latest.studyDays.push(day);
   }
 
-  saveSave(latest);
+  // 断网启动时自动排出的第一组不应把旧设备变成最近学习的设备。
+  const emptyPlan = session && session.done.new + session.done.review === 0 && session.revealed === null;
+  const opening = data.session?.day !== day || !data.session?.queue.length;
+  if (emptyPlan && !record && opening) writeSave(latest);
+  else saveSave(latest);
   Object.assign(data, latest);
   return true;
 }
@@ -295,8 +306,23 @@ window.addEventListener('storage', event => {
 });
 
 window.addEventListener('focus', () => {
-  if (pageDate !== localDate(new Date())) refresh();
+  if (pageDate && pageDate !== localDate(new Date())) refresh();
 });
 
+async function waitForSync() {
+  try {
+    if (!syncNow.initial || !loadSave().settings.gistToken) return;
+  } catch {
+    return;
+  }
+
+  main.textContent = '正在同步云端进度…';
+  let timer;
+  const timeout = new Promise(resolve => { timer = setTimeout(resolve, 2500); });
+  await Promise.race([syncNow.initial, timeout]);
+  clearTimeout(timer);
+}
+
 scheduleNotification();
-showPage(nav.querySelector('[data-page="study"]'));
+await waitForSync();
+if (!currentPage) showPage(nav.querySelector('[data-page="study"]'));

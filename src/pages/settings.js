@@ -1,8 +1,13 @@
 import { listJapaneseVoices, loadSpeechPrefs, saveSpeechPrefs, speak } from '../audio.js';
 import { loadSave, saveSave, parseImportJson } from '../store.js';
 import { localDate, shiftDate, streak } from '../scheduler.js';
+import { hasProgress } from '../gistMerge.js';
 import {
-  backupJson, buildReminderIcs, currentReminderTime, download, scheduleNotification
+  loadDeviceMeta, loadRecoveryPoints, recordRecoveryPoint, saveDeviceName, saveWithRoom, summarizeSave
+} from '../recovery.js';
+import {
+  backupJson, buildReminderIcs, currentReminderTime, download, findBackupGist,
+  listCloudRecovery, pullCloudVersion, scheduleNotification
 } from '../sync.js';
 import { action, element } from '../visual.js';
 
@@ -168,15 +173,19 @@ function checkInHistory(studyDays) {
 function addDailyTools(container, settings, studyDays, update, refresh, syncNow) {
   const status = element('p');
   status.setAttribute('role', 'status');
+
   function report(error) {
     status.textContent = error instanceof TypeError ? '网络请求失败，请检查连接后重试。' : error.message;
   }
+
   function restore(data) {
     const local = loadSave();
+    recordRecoveryPoint(local, '导入备份前');
     data.settings.gistToken = local.settings.gistToken;
-    saveSave(data);
+    saveWithRoom(() => saveSave(data));
     refresh('已从文件恢复学习记录。');
   }
+
   const backup = element('section', '', 'card deck');
   const file = element('input');
   file.type = 'file';
@@ -198,6 +207,24 @@ function addDailyTools(container, settings, studyDays, update, refresh, syncNow)
   const gist = element('details', '', 'card notes');
   gist.append(element('summary', 'GitHub Gist 电脑 / 手机同步'));
   gist.append(element('p', '填入勾选 gist 权限的 Token 后即自动跨端合并同步（新设备留空 Gist ID 会自动识别已有备份）。'));
+  const label = element('label', '本机设备名 ');
+  const name = element('input');
+  gist.ontoggle = () => {
+    if (gist.open) name.value = loadDeviceMeta().name;
+  };
+  name.onchange = () => {
+    try {
+      name.value = saveDeviceName(name.value).name;
+      status.textContent = '已保存本机设备名。';
+    } catch (error) {
+      report(error);
+    }
+  };
+  label.append(name);
+  gist.append(label);
+
+  const recovery = recoveryPanel(container, syncNow);
+
   function credential(label, key, type) {
     const row = element('label', label + ' ');
     const input = element('input');
@@ -207,21 +234,150 @@ function addDailyTools(container, settings, studyDays, update, refresh, syncNow)
     input.defaultValue = settings[key];
     input.onchange = () => {
       update(key, input.value.trim());
+      recovery.clearCloud();
       if (key === 'gistToken') syncNow();
     };
     row.append(input);
     gist.append(row);
   }
+
   credential('Token', 'gistToken', 'password');
   credential('Gist ID（首次可留空）', 'gistId', 'text');
   for (const [label, mode] of [['立即同步', 'merge'], ['上传到云端', 'push'], ['从云端拉取', 'pull']]) {
     gist.append(action(label, async () => {
-      if (!loadSave().settings.gistToken) status.textContent = '请先填写 GitHub Token。';
-      else if (await syncNow(mode)) status.textContent = label + '完成。';
+      const local = loadSave();
+      if (!local.settings.gistToken) {
+        status.textContent = '请先填写 GitHub Token。';
+        return;
+      }
+      if (mode === 'push' && !hasProgress(local)) {
+        if (!window.confirm('当前设备还没有学习记录，上传会覆盖云端备份。确认继续吗？')) return;
+      }
+      if (await syncNow(mode)) status.textContent = label + '完成。';
       else status.textContent = '同步未完成，请查看顶栏提示。';
     }));
   }
-  container.append(checkInHistory(studyDays), backup, reminderControls(status, report), gist, status);
+  container.append(checkInHistory(studyDays), backup, reminderControls(status, report), gist, status, recovery.panel);
+}
+
+function recoveryTime(iso) {
+  return new Date(iso).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' });
+}
+
+function recoveryPanel(container, syncNow) {
+  const panel = element('details', '', 'card notes');
+  const points = element('div');
+  const cloud = element('div');
+  const status = element('p');
+  status.setAttribute('role', 'status');
+  let restoring = false;
+
+  function report(error) {
+    status.textContent = error instanceof TypeError ? '无法读取云端备份，请检查网络后重试。' : error.message;
+  }
+
+  function restoreButton(target, label = '恢复此版本') {
+    return action(label, async () => {
+      if (restoring) return;
+      const online = loadSave().settings.gistToken;
+      const scope = online ? '本机和云端' : '本机';
+      if (!window.confirm('确认用此版本覆盖' + scope + '的学习进度？\n' + summarizeSave(target))) return;
+
+      restoring = true;
+      status.textContent = '正在恢复…';
+      try {
+        const ok = await syncNow.restore(target);
+        if (!ok) status.textContent = '恢复未全部完成，请查看顶栏同步提示。';
+        else status.textContent = online ? '已恢复到本机和云端。' : '已恢复到本机。';
+      } catch (error) {
+        report(error);
+      } finally {
+        restoring = false;
+      }
+    });
+  }
+
+  function entry(title, summary, button) {
+    const row = element('div', '', 'word-row recovery-row');
+    const info = element('div', title);
+    if (summary) info.append(element('span', summary, 'translation'));
+    row.append(info, button);
+    return row;
+  }
+
+  function showLocal() {
+    const list = loadRecoveryPoints();
+    points.replaceChildren();
+    if (!list.length) points.append(element('p', '暂无还原点。', 'translation'));
+    for (const point of list) {
+      const title = [point.deviceName, recoveryTime(point.savedAt), point.reason].join(' · ');
+      points.append(entry(title, point.summary, restoreButton(point.data)));
+    }
+  }
+
+  function historyRow(token, id, commit) {
+    const title = recoveryTime(commit.committedAt);
+    const button = action('查看摘要', async () => {
+      button.disabled = true;
+      try {
+        const data = await pullCloudVersion(token, id, commit.sha);
+        row.replaceWith(entry(title, summarizeSave(data), restoreButton(data, '恢复到此版本')));
+      } catch (error) {
+        report(error);
+        button.disabled = false;
+      }
+    });
+    const row = entry(title, '', button);
+    return row;
+  }
+
+  function clearCloud() {
+    cloud.replaceChildren();
+    status.textContent = '';
+  }
+
+  const refresh = action('刷新云端历史', async () => {
+    const { gistToken, gistId } = loadSave().settings;
+    if (!gistToken) {
+      status.textContent = '请先填写 GitHub Token。';
+      return;
+    }
+
+    clearCloud();
+    refresh.disabled = true;
+    status.textContent = '正在读取云端历史…';
+    try {
+      const id = gistId || await findBackupGist(gistToken);
+      if (!id) throw new Error('没有找到云端备份。');
+      const { devices, commits } = await listCloudRecovery(gistToken, id);
+      const latest = loadSave().settings;
+      if (latest.gistToken !== gistToken || latest.gistId !== gistId) return;
+
+      cloud.append(element('h2', '各设备独立存档'));
+      if (!devices.length) cloud.append(element('p', '暂无设备存档。', 'translation'));
+      for (const device of devices) {
+        const title = device.deviceName + ' · ' + recoveryTime(device.savedAt);
+        cloud.append(entry(title, device.summary, restoreButton(device.save)));
+      }
+
+      cloud.append(element('h2', '最近云端历史时间线'));
+      if (!commits.length) cloud.append(element('p', '暂无历史版本。', 'translation'));
+      for (const commit of commits) cloud.append(historyRow(gistToken, id, commit));
+      status.textContent = '';
+    } catch (error) {
+      report(error);
+    } finally {
+      refresh.disabled = false;
+    }
+  });
+
+  showLocal();
+  container.addEventListener('study-update', showLocal);
+  panel.append(element('summary', '历史版本与容灾回滚'),
+    element('h2', '本机自动还原点（最近 5 份，离线可用）'), points,
+    element('p', '云端保留最近 5 台设备的存档。可查看最近 10 次同步的历史版本。'),
+    refresh, status, cloud);
+  return { panel, clearCloud };
 }
 
 function reminderControls(status, report) {

@@ -1,4 +1,15 @@
-import { localDate } from './scheduler.js';
+import { localDate, sameLessonScope } from './scheduler.js';
+
+export function hasProgress(data) {
+  const pools = [data.records, data.studyDays, data.drill?.points, data.drill?.wrong, data.sets];
+  return pools.some(pool => Object.keys(pool || {}).length > 0);
+}
+
+export function cloudSettings(settings) {
+  const copy = { ...settings };
+  delete copy.gistToken;
+  return copy;
+}
 
 export function sameData(a, b) {
   if (a === b) return true;
@@ -43,25 +54,55 @@ function chooseWrong(a, b, newer) {
   return a.lastDate > b.lastDate ? a : b;
 }
 
+function mergeSettings(local, remote, base, preferred) {
+  const settings = { ...remote.settings, ...local.settings, ...preferred.settings };
+  for (const key of Object.keys(settings)) {
+    if (key === 'gistId' || key === 'gistToken' || !Object.hasOwn(base?.settings || {}, key)) continue;
+    const original = base.settings[key];
+    const localChanged = !sameData(local.settings[key], original);
+    const remoteChanged = Object.hasOwn(remote.settings, key) && !sameData(remote.settings[key], original);
+    if (localChanged !== remoteChanged) settings[key] = localChanged ? local.settings[key] : remote.settings[key];
+  }
+
+  settings.gistToken = local.settings.gistToken;
+  settings.gistId = local.settings.gistId || remote.settings.gistId || '';
+  return settings;
+}
+
+function chooseSession(preferred, other, settings, records) {
+  const day = localDate(new Date(preferred.updatedAt));
+  const completed = s => s.done.new + s.done.review;
+  let source = preferred.session?.day === day ? preferred : null;
+  if (other?.session?.day === day && (!source || completed(other.session) > completed(source.session))) {
+    source = other;
+  }
+  if (!source) return null;
+
+  const plan = source.settings;
+  if (!sameLessonScope(plan.currentLesson, settings.currentLesson)) return null;
+  const keys = ['currentDeckId', 'dailyNewLimit', 'dailyReviewCap'];
+  if (keys.some(key => plan[key] !== settings[key])) return null;
+
+  const { session } = source;
+  return { ...session, fresh: session.fresh.filter(id => !Object.hasOwn(records, id)) };
+}
+
 export function mergeSave(local, remote, base = null) {
-  const newer = Date.parse(local.updatedAt) > Date.parse(remote.updatedAt) ? local : remote;
-  const records = mergeEntries(local.records, remote.records, base?.records, newer.records, chooseRecord);
-  const sets = mergeEntries(local.sets, remote.sets, base?.sets, newer.sets, choosePoint);
+  const protect = !base && hasProgress(local) !== hasProgress(remote);
+  const preferLocal = protect ? hasProgress(local) : Date.parse(local.updatedAt) > Date.parse(remote.updatedAt);
+  const preferred = preferLocal ? local : remote;
+  const other = preferLocal ? remote : local;
+  const records = mergeEntries(local.records, remote.records, base?.records, preferred.records, chooseRecord);
+  const sets = mergeEntries(local.sets, remote.sets, base?.sets, preferred.sets, choosePoint);
 
   function mergeDrill(key, choose) {
-    return mergeEntries(local.drill?.[key], remote.drill?.[key], base?.drill?.[key], newer.drill?.[key], choose);
+    const newer = preferred.drill?.[key];
+    return mergeEntries(local.drill?.[key], remote.drill?.[key], base?.drill?.[key], newer, choose);
   }
 
   const drill = { points: mergeDrill('points', choosePoint), wrong: mergeDrill('wrong', chooseWrong) };
-  const settings = {
-    ...local.settings,
-    ...newer.settings,
-    gistToken: local.settings.gistToken,
-    gistId: local.settings.gistId || remote.settings.gistId || ''
-  };
+  const settings = mergeSettings(local, remote, base, preferred);
   const studyDays = [...new Set([...local.studyDays, ...remote.studyDays])].sort();
-  const day = localDate(new Date(newer.updatedAt));
-  let session = newer.session?.day === day ? newer.session : null;
-  if (session) session = { ...session, fresh: session.fresh.filter(id => !Object.hasOwn(records, id)) };
-  return { ...newer, records, drill, sets, settings, studyDays, session: session || null };
+  const session = chooseSession(preferred, protect ? null : other, settings, records);
+  return { ...preferred, records, drill, sets, settings, studyDays, session };
 }

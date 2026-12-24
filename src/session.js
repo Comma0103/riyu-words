@@ -35,25 +35,29 @@ export function createSession(words, data, day, deckOf, groups) {
 }
 
 // 旧存档或其他设备留下的待背池可能含有已学同词。只在有冲突时重排，保留仍有效的题面与选项。
-export function resumeSession(words, data, day, deckOf, equivalents) {
+export function resumeSession(words, data, day, deckOf, groups) {
   const saved = data.session;
   const { records, settings } = data;
+  const equivalents = createEquivalents(groups);
   const sameBook = saved?.deckId === settings.currentDeckId;
   if (saved?.day !== day || !sameBook || !sameLessonScope(saved.lesson, settings.currentLesson)) {
     return createSession(words, data, day, deckOf, equivalents);
   }
-  if (!equivalents) return saved;
 
   const seen = new Set();
   const kept = new Set();
   let stale = false;
+
   function keep(id, kind, active) {
     const key = equivalents.groupOf(id)[0];
     const record = equivalents.effectiveRecord(id, records);
     const ownAnswer = active && record?.wordId === id && record.lastDate === day;
     const studied = record && (kind === 'new' || record.lastDate === day);
-    const restored = kind === 'spot' && !(record?.slashed || record?.stage >= 6);
-    if (seen.has(key) || (!ownAnswer && (studied || restored))) {
+    const mature = record?.slashed || record?.stage >= 6;
+    const restored = kind === 'spot' && !mature;
+    const notDue = kind === 'review' && (!record || mature || record.nextDate > day);
+    const invalid = studied || restored || notDue;
+    if (seen.has(key) || (!ownAnswer && invalid)) {
       stale = true;
       return false;
     }
@@ -67,11 +71,10 @@ export function resumeSession(words, data, day, deckOf, equivalents) {
   for (const pool of ['review', 'spot', 'fresh']) {
     for (const id of saved[pool]) keep(id, pool === 'fresh' ? 'new' : pool, false);
   }
-  if (!stale) return saved;
 
   const plan = createSession(words, data, day, deckOf, equivalents);
-  const activeKeys = new Set([...kept].map(id => equivalents.groupOf(id)[0]));
-  const currentPool = saved.kind === 'new' ? 'fresh' : saved.kind;
+  const totals = dailyTotals(saved, equivalents);
+  const expected = dailyTotals(plan, equivalents);
   let unfinished = 0;
   for (const id of kept) {
     // 已写入今天记录的题不再占待背名额。常规复习答错时，要重做到答对才计完成。
@@ -80,6 +83,13 @@ export function resumeSession(words, data, day, deckOf, equivalents) {
       plan.done.review--;
     }
   }
+
+  if (saved.done.new !== plan.done.new || saved.done.review !== plan.done.review) stale = true;
+  if (totals.new < expected.new || totals.review < expected.review) stale = true;
+  if (!stale) return saved;
+
+  const activeKeys = new Set([...kept].map(id => equivalents.groupOf(id)[0]));
+  const currentPool = saved.kind === 'new' ? 'fresh' : saved.kind;
   for (const pool of ['review', 'spot', 'fresh']) {
     const limit = plan[pool].length - (pool === currentPool ? unfinished : 0);
     plan[pool] = plan[pool].filter(id => !activeKeys.has(equivalents.groupOf(id)[0])).slice(0, Math.max(0, limit));
