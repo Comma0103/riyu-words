@@ -34,6 +34,25 @@ export function createSession(words, data, day, deckOf, groups) {
   };
 }
 
+// 常规复习答错已写入当天记录，仍要在组尾重做。重做答对后，明天的复习日期不变。
+export function pendingReviewRetry(saved, record) {
+  if (saved.kind !== 'review' || record?.lastDate !== saved.day) return false;
+  if (saved.revealed === true && saved.queue[0]?.wordId === record.wordId) return false;
+  if (record.lastStudyKind && record.lastStudyKind !== 'review') return false;
+  if (record.slashed || record.stage >= 6) return false;
+  return record.nextDate === shiftDate(saved.day, 1);
+}
+
+function ownAnswer(saved, id, record) {
+  if (record?.wordId !== id || record.lastDate !== saved.day) return false;
+  if (record.lastStudyKind && record.lastStudyKind !== saved.kind) return false;
+
+  const current = saved.queue[0]?.wordId === id;
+  if (saved.kind === 'spot') return current && saved.revealed !== null;
+  if (current && saved.revealed === true) return saved.kind === 'review' || lastStep(saved);
+  return pendingReviewRetry(saved, record);
+}
+
 // 旧存档或其他设备留下的待背池可能含有已学同词。只在有冲突时重排，保留仍有效的题面与选项。
 export function resumeSession(words, data, day, deckOf, groups) {
   const saved = data.session;
@@ -51,13 +70,13 @@ export function resumeSession(words, data, day, deckOf, groups) {
   function keep(id, kind, active) {
     const key = equivalents.groupOf(id)[0];
     const record = equivalents.effectiveRecord(id, records);
-    const ownAnswer = active && record?.wordId === id && record.lastDate === day;
+    const answering = active && ownAnswer(saved, id, record);
     const studied = record && (kind === 'new' || record.lastDate === day);
     const mature = record?.slashed || record?.stage >= 6;
     const restored = kind === 'spot' && !mature;
     const notDue = kind === 'review' && (!record || mature || record.nextDate > day);
     const invalid = studied || restored || notDue;
-    if (seen.has(key) || (!ownAnswer && invalid)) {
+    if (seen.has(key) || (!answering && invalid)) {
       stale = true;
       return false;
     }
@@ -97,7 +116,7 @@ export function resumeSession(words, data, day, deckOf, groups) {
   plan.kind = saved.kind;
   plan.group = saved.group.filter(id => kept.has(id));
   plan.queue = saved.queue.filter(step => kept.has(step.wordId));
-  plan.mistakes = { ...saved.mistakes };
+  plan.mistakes = Object.fromEntries(Object.entries(saved.mistakes).filter(([id]) => kept.has(id)));
   if (plan.queue[0] && plan.queue[0] === saved.queue[0]) plan.revealed = saved.revealed;
   return plan;
 }

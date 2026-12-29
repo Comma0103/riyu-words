@@ -1,4 +1,5 @@
 import { localDate, sameLessonScope } from './scheduler.js';
+import { pendingReviewRetry } from './session.js';
 
 export function hasProgress(data) {
   const pools = [data.records, data.studyDays, data.drill?.points, data.drill?.wrong, data.sets];
@@ -69,14 +70,41 @@ function mergeSettings(local, remote, base, preferred) {
   return settings;
 }
 
-function chooseSession(preferred, other, settings, records) {
+function clearedSession(active, idle, base, equivalents) {
+  if (!idle || idle.session != null) return false;
+  const s = active.session;
+  const today = record => record?.lastDate === s.day;
+
+  // 只有一端清空了上次同步的队列。重做答对再点继续时，词条记录可能完全没变。
+  if (sameData(s, base?.session)) return Object.values(idle.records).some(today);
+
+  // 首次同步或双方都改过现场，逐词核对。加餐刚开始时两端记录相同，但新队列仍有效。
+  const pending = [...s.review, ...s.spot, ...s.fresh, ...s.queue.map(step => step.wordId)];
+  const learned = id => equivalents?.effectiveRecord(id, idle.records) ?? idle.records[id];
+  if (!pending.length || !pending.every(id => today(learned(id)))) return false;
+
+  // 另一端也只有相同的错题记录时，没有证据表明已重做。
+  return !s.queue.some(({ wordId }) => {
+    const record = active.records[wordId];
+    return pendingReviewRetry(s, record) && sameData(record, learned(wordId));
+  });
+}
+
+function chooseSession(preferred, other, settings, records, base, equivalents) {
   const day = localDate(new Date(preferred.updatedAt));
   const completed = s => s.done.new + s.done.review;
-  let source = preferred.session?.day === day ? preferred : null;
-  if (other?.session?.day === day && (!source || completed(other.session) > completed(source.session))) {
-    source = other;
-  }
+  const a = preferred.session?.day === day ? preferred : null;
+  const b = other?.session?.day === day ? other : null;
+  let source = a || b;
   if (!source) return null;
+
+  if (a && b) {
+    // 初见后点继续不会增加完成数。此时优先保留相对基线有推进的现场。
+    const advanced = sameData(a.session, base?.session) && !sameData(b.session, base.session);
+    const difference = completed(b.session) - completed(a.session);
+    if (difference > 0 || (difference === 0 && advanced)) source = b;
+  }
+  if (clearedSession(source, source === preferred ? other : preferred, base, equivalents)) return null;
 
   const plan = source.settings;
   if (!sameLessonScope(plan.currentLesson, settings.currentLesson)) return null;
@@ -87,7 +115,7 @@ function chooseSession(preferred, other, settings, records) {
   return { ...session, fresh: session.fresh.filter(id => !Object.hasOwn(records, id)) };
 }
 
-export function mergeSave(local, remote, base = null) {
+export function mergeSave(local, remote, base = null, equivalents) {
   const protect = !base && hasProgress(local) !== hasProgress(remote);
   const preferLocal = protect ? hasProgress(local) : Date.parse(local.updatedAt) > Date.parse(remote.updatedAt);
   const preferred = preferLocal ? local : remote;
@@ -103,6 +131,6 @@ export function mergeSave(local, remote, base = null) {
   const drill = { points: mergeDrill('points', choosePoint), wrong: mergeDrill('wrong', chooseWrong) };
   const settings = mergeSettings(local, remote, base, preferred);
   const studyDays = [...new Set([...local.studyDays, ...remote.studyDays])].sort();
-  const session = chooseSession(preferred, protect ? null : other, settings, records);
+  const session = chooseSession(preferred, protect ? null : other, settings, records, base, equivalents);
   return { ...preferred, records, drill, sets, settings, studyDays, session };
 }

@@ -175,7 +175,7 @@ export async function syncWithGist(localSave, options = {}) {
   } else {
     const remote = parseImportJson(await readContent(files[filename], options.keepalive));
     const otherGist = base?.settings?.gistId && base.settings.gistId !== id;
-    saveData = mergeSave(localSave, remote, otherGist ? null : base);
+    saveData = mergeSave(localSave, remote, otherGist ? null : base, options.equivalents);
     saveData.settings.gistId = id;
     const comparable = { ...remote, settings: { ...remote.settings, gistId: id } };
     if (!sameData(cloudSave(saveData), cloudSave(comparable))) {

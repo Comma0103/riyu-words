@@ -4,6 +4,7 @@ import { loadSave, parseImportJson, writeSave } from './store.js';
 import { syncWithGist } from './sync.js';
 
 const baseKey = 'jp_gist_base_v1';
+const sessionKey = 'jp_gist_session_base_v1';
 const pendingKey = 'jp_gist_pending';
 
 function editedDuringSync(start, latest) {
@@ -12,8 +13,27 @@ function editedDuringSync(start, latest) {
   if (!sameData(cloudSettings(start.settings), cloudSettings(latest.settings))) return true;
 
   const s = latest.session;
-  if (!s || sameData(start.session, s)) return false;
+  if (sameData(start.session, s)) return false;
+  if (!s || start.session?.day === s.day) return true;
+
+  // 冷启动自动排第一组不会更新时间。初见后点继续则会，即使还没有完成任何词。
+  if (s.queue.length && start.updatedAt !== latest.updatedAt) return true;
   return s.done.new + s.done.review > 0 || s.revealed !== null;
+}
+
+function loadBase(storage, gistId) {
+  const saved = storage.getItem(baseKey);
+  if (!saved) return null;
+  const base = JSON.parse(saved);
+  if (gistId && gistId !== base.settings.gistId) return null;
+
+  try {
+    const previous = JSON.parse(storage.getItem(sessionKey));
+    if (previous?.gistId && previous.gistId === base.settings.gistId) base.session = previous.session;
+  } catch {
+    // 旧现场读不出来时，仍能使用原有的设置和学习记录基线。
+  }
+  return base;
 }
 
 function advanceTime(data, local) {
@@ -21,7 +41,7 @@ function advanceTime(data, local) {
   data.updatedAt = new Date(Math.max(Date.now(), latest + 1)).toISOString();
 }
 
-export function connectAutoSync(status, updated) {
+export function connectAutoSync(status, updated, loadEquivalents) {
   let storage;
   try {
     storage = window.localStorage;
@@ -56,7 +76,7 @@ export function connectAutoSync(status, updated) {
     if (latest.settings.gistId !== start.settings.gistId) return false;
 
     const edited = !restored && editedDuringSync(start, latest);
-    const merged = edited ? mergeSave(latest, result, start) : result;
+    const merged = edited ? mergeSave(latest, result, start, request.equivalents) : result;
     // 电脑启动器只接受时间不早于磁盘的存档。
     const older = Date.parse(merged.updatedAt) < Date.parse(latest.updatedAt);
     if (request.mode === 'pull' || (restored && older)) advanceTime(merged, latest);
@@ -75,6 +95,10 @@ export function connectAutoSync(status, updated) {
       sets: result.sets
     });
     saveWithRoom(() => storage.setItem(baseKey, baseline), storage);
+
+    // 基线只记云端确认的现场。在途的本机操作要等补传成功后再记。
+    const previous = JSON.stringify({ gistId: result.settings.gistId, session: result.session ?? null });
+    saveWithRoom(() => storage.setItem(sessionKey, previous), storage);
     if (restored || request.restoreId) {
       saveWithRoom(() => rememberRestore(result.settings.gistId, restoreId, storage), storage);
     }
@@ -119,8 +143,8 @@ export function connectAutoSync(status, updated) {
       }
       show('同步中…');
       if (request.mode === 'merge') {
-        const saved = storage.getItem(baseKey);
-        request.base = saved && JSON.parse(saved);
+        request.base = loadBase(storage, gistId);
+        if (loadEquivalents) request.equivalents = await loadEquivalents().catch(() => null);
       }
       request.device = loadDeviceMeta(storage);
       const result = await syncWithGist(start, request);

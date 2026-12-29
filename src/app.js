@@ -41,6 +41,13 @@ function readFile(path) {
   return files.get(path);
 }
 
+let wordGroups;
+
+async function loadEquivalents() {
+  if (!wordGroups) wordGroups = createEquivalents(await readFile('data/equivalents.json'));
+  return wordGroups;
+}
+
 function update(name, value) {
   const data = loadSave();
   if (name === 'gistToken' || name === 'gistId') {
@@ -205,8 +212,7 @@ async function showPage(button) {
       return;
     }
 
-    const [words, groups] = await Promise.all([loadDeck(deck.id), readFile('data/equivalents.json')]);
-    const equivalents = createEquivalents(groups);
+    const [words, equivalents] = await Promise.all([loadDeck(deck.id), loadEquivalents()]);
     if (signal.aborted) return;
 
     if (name === 'decks') {
@@ -281,7 +287,7 @@ function updatePage(data) {
 }
 
 await connectLocalSave(saveKey, parseImportJson);
-const syncNow = connectAutoSync(document.querySelector('#cloud-status'), updatePage);
+const syncNow = connectAutoSync(document.querySelector('#cloud-status'), updatePage, loadEquivalents);
 
 nav.addEventListener('click', event => {
   const button = event.target.closest('button');
