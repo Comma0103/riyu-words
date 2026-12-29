@@ -234,15 +234,18 @@ class PageNode extends EventTarget {
 const walk = node => [node, ...node.children.filter(child => child instanceof PageNode).flatMap(walk)];
 const label = node => node.textContent + node.children.map(child => typeof child === 'string' ? child : label(child))
   .join('');
+
 const memory = new Map();
 globalThis.window = { localStorage: { getItem: k => memory.get(k) ?? null, setItem: (k, v) => memory.set(k, v) } };
 globalThis.document = {
   createElement: tag => new PageNode(tag),
   createDocumentFragment: () => new PageNode('fragment')
 };
+
 const storage = loadSave();
 storage.settings.enableAnimeMedia = false;
 writeSave(storage);
+
 const page = new PageNode('section');
 renderDictPage(page, {
   decks: books,
@@ -252,10 +255,12 @@ renderDictPage(page, {
   deckOf,
   signal: new AbortController().signal
 });
+
 const input = walk(page).find(n => n.tag === 'input');
 input.value = '锁';
 input.oninput();
 await new Promise(resolve => setTimeout(resolve, 225));
+
 const tabs = walk(page).find(n => n.className === 'dict-books').children;
 assert.deepEqual(tabs.map(label), ['新标日·初上', 'JLPT N3']);
 const card = walk(page).find(n => n.tag === 'article');
@@ -265,6 +270,7 @@ assert.equal(mainMeaning(), '锁');
 const more = walk(card).find(n => n.tag === 'details' && n.children[0].textContent === '本书其他释义');
 const rock = lock.entries.find(w => w.deckId === 'jlpt-n3' && w.meaningCn !== '锁');
 assert.ok(label(more).includes(rock.meaningCn) && label(more).includes(rock.examples[0].cn));
+
 tabs[0].onclick();
 assert.equal(tabs[0].attrs['aria-pressed'], 'true');
 assert.equal(mainMeaning(), '摇滚乐');

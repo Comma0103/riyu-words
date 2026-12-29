@@ -198,6 +198,7 @@ function renderPractice(panel, kana, index, { loadWords, signal, speak, cue, get
       <div class="practice-feedback" role="status"></div>
       <button class="primary submit" type="submit">核对答案</button>
     </form>`;
+
   const get = selector => panel.querySelector(selector);
   const filter = name => get('select[name="' + name + '"]').value;
   const form = get('form');
@@ -207,6 +208,7 @@ function renderPractice(panel, kana, index, { loadWords, signal, speak, cue, get
   const answer = get('.practice-answer');
   const feedback = get('.practice-feedback');
   const submit = get('.submit');
+
   let roundRight = 0;
   let total = 0;
   let words;
@@ -420,6 +422,7 @@ function renderPractice(panel, kana, index, { loadWords, signal, speak, cue, get
     const range = filter('范围');
     const size = filter('粒度');
     const useWords = size === '真词' || (size === '单假名+真词' && !first && Math.random() < 0.5);
+
     let pool = [];
     let fallback = '';
     if (useWords) {
@@ -436,15 +439,18 @@ function renderPractice(panel, kana, index, { loadWords, signal, speak, cue, get
         fallback = '词书暂时读不到，先练单假名。';
       }
     }
+
     if (turn !== drawing || signal?.aborted) return;
     if (!pool.length) {
       pool = selected.flatMap(script => kana.map(k => ({ script, parts: [k[script]] })))
         .filter(t => inRange(t.parts, range, index));
     }
+
     target = { ...pickTarget(pool, getStats()) };
     mode = filter('题型');
     if (mode === '混合') mode = filters.题型[1 + Math.floor(Math.random() * 3)];
     if (mode === '平片互认与听音') mode = Math.random() < 0.5 ? '互认' : '听音';
+
     revealed = false;
     form.hidden = Boolean(historyNav.current);
     present();

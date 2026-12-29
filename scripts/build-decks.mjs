@@ -31,6 +31,7 @@ function parseTable(text, delimiter) {
   let value = '';
   let quoted = false;
   let closed = false;
+
   for (let i = 0; i < text.length; i++) {
     const char = text[i];
     if (quoted && char === '"' && text[i + 1] === '"') {
@@ -46,6 +47,7 @@ function parseTable(text, delimiter) {
       value = '';
       closed = false;
       if (char === delimiter) continue;
+
       if (char === '\r' && text[i + 1] === '\n') i++;
       if (fields.some(Boolean)) rows.push(fields);
       fields = [];
@@ -56,9 +58,11 @@ function parseTable(text, delimiter) {
       value += char;
     }
   }
+
   expect(!quoted, '表格引号未闭合');
   fields.push(value.trim());
   if (fields.some(Boolean)) rows.push(fields);
+
   const [headers, ...records] = rows;
   expect(headers?.every(Boolean) && new Set(headers).size === headers.length, '表头为空或重复');
   return records.map((row, i) => {
@@ -168,6 +172,7 @@ function main(args) {
   const converting = mode === '--convert' && args.length === 4;
   expect(!args.length || (mode === '--check' && args.length === 1) || converting,
     '用法：无参数更新词数和同词索引，--check 只校验，--convert 输入文件 词书编号 输出文件');
+
   const manifest = readJson(manifestFile);
   const folder = join(root, 'data/decks');
   const filenames = readdirSync(folder).filter(name => name.endsWith('.json'));
@@ -181,17 +186,20 @@ function main(args) {
   for (const name of filenames) {
     expect(manifest.some(deck => deck.file === 'data/decks/' + name), '有词书未登记：' + name);
   }
+
   if (converting) {
     const target = manifest.find(deck => join(root, deck.file) === resolve(output));
     expect(!target || target.id === deckId, '输出文件属于另一册词书');
     decks.set(deckId, convert(input, deckId));
   }
+
   validate(decks, readJson(join(root, 'data/grammar.json')));
   if (converting) {
     save(output, JSON.stringify(decks.get(deckId), null, 2));
     console.log('已转换 ' + decks.get(deckId).length + ' 词：' + output);
     return;
   }
+
   let total = 0;
   for (const deck of manifest) {
     const count = decks.get(deck.id).length;
@@ -200,6 +208,7 @@ function main(args) {
     total += count;
     console.log(deck.title + '：' + count + ' 词');
   }
+
   const groups = equivalentGroups(decks);
   const indexFile = join(root, 'data/equivalents.json');
   if (mode === '--check') {

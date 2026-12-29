@@ -109,8 +109,10 @@ export function renderSettingsPage(container, { decks, settings, studyDays, upda
   select('当前词书', 'currentDeckId', decks.map(deck => [deck.id, deck.title]));
   number('每日新词数', 'dailyNewLimit');
   number('每日复习上限', 'dailyReviewCap');
+
   select('假名注音', 'furiganaMode', [['always', '常显'], ['hover', '悬停显示'], ['quiz-hidden', '做题隐藏']]);
   const rate = select('朗读语速', 'speechRate', [[1, '1.0x'], [0.75, '0.75x']]);
+
   for (const [name, label] of [
     ['enableSound', '答题提示音'],
     ['enableListening', '听音辨义题'], ['enableSpelling', '假名拼写题'], ['enableAnimeMedia', '联网匹配动漫截图与原声']
@@ -119,15 +121,18 @@ export function renderSettingsPage(container, { decks, settings, studyDays, upda
     input.type = 'checkbox';
     field(label, name, input);
   }
+
   const notes = element('details', '', 'card notes');
   notes.append(element('summary', '设置说明'),
     element('p', '常显会一直显示读音。悬停显示可用鼠标指向或点按单词查看。做题隐藏只在认词和揭晓时显示。'),
     element('p', '勾选听力或拼写后，这两种题型就会加入练习。'),
     element('p', '单词默认先播 JapanesePod101 真人原声，未收录或等待过久时改用有道假名音。离线或两者都不可用时，按假名用所选日语音色朗读。例句也使用该音色。'),
     element('p', '动漫截图和原声来自 Immersion Kit。离线或没有配图时，先显示图标助记，没有助记就高亮例句。'));
+
   container.replaceChildren(title, form, speechCard(rate, signal), notes);
   form.append(error);
   addDailyTools(container, settings, studyDays, update, refresh, syncNow);
+
   container.addEventListener('study-update', ({ detail }) => {
     for (const input of container.querySelectorAll('[name]')) {
       if (input === document.activeElement &&
@@ -138,11 +143,13 @@ export function renderSettingsPage(container, { decks, settings, studyDays, upda
     }
     container.querySelector('.study-days').parentElement.replaceWith(checkInHistory(detail.studyDays));
   });
+
   form.onchange = ({ target }) => {
     if (!target.reportValidity()) return;
     let value = target.value;
     if (target.type === 'checkbox') value = target.checked;
     if (target.type === 'number' || target.name === 'speechRate') value = Number(value);
+
     try {
       update(target.name, value);
       error.textContent = '';

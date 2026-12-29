@@ -41,9 +41,11 @@ for (const { word, script, parts: syllables } of pool) {
   assert.ok(syllables.every(glyph => index.get(glyph)[script] === glyph));
   assert.ok(acceptsRomaji(formatRomaji(syllables, index), syllables, index));
 }
+
 for (const [kanji, reading] of [['ソファー', 'そふぁー'], ['〜さん', '〜さん'], ['語', 'ご'], ['火', 'ひっ']]) {
   assert.deepEqual(practiceWords([{ kanji, kana: reading }], index), []);
 }
+
 assert.ok(inRange(parts('きって'), '清音', index));
 assert.ok(!inRange(parts('かぎ'), '清音', index));
 assert.ok(inRange(parts('かぎ'), '含浊·半浊音', index));
@@ -52,6 +54,7 @@ assert.ok(inRange(parts('きゃく'), '全部', index));
 assert.ok(inRange(parts('ぬ'), '易混特训', index));
 assert.ok(inRange(parts('ぱ'), '易混特训', index));
 assert.ok(!inRange(parts('ん'), '易混特训', index));
+
 for (const [text, script, related] of [['シ', 'kata', 'ツソンジ'], ['ぬ', 'hira', 'めねれわ'], ['は', 'hira', 'ほまばぱ']]) {
   const tiles = buildTileChoices(parts(text), kana, script);
   assert.equal(new Set(tiles).size, tiles.length);
@@ -61,6 +64,7 @@ for (const [text, script, related] of [['シ', 'kata', 'ツソンジ'], ['ぬ', 
 }
 const coffee = parts('コーヒー');
 assert.ok(coffee.every(g => buildTileChoices(coffee, kana, 'kata').includes(g)));
+
 const records = { あ: { right: 0, wrong: 2 }, う: { right: 5, wrong: 0 } };
 const candidates = [...'あいう'].map(g => ({ parts: [g] }));
 const counts = { あ: 0, い: 0, う: 0 };
@@ -71,6 +75,7 @@ assert.deepEqual(changed.ア, { right: 1, wrong: 0 });
 assert.deepEqual(changed.イ, { right: 0, wrong: 1 });
 assert.equal(changed.あ, records.あ);
 assert.equal(mastery(records.う), '熟练');
+
 const hiraCount = pool.filter(t => t.script === 'hira').length;
 console.log(`平假名真词 ${hiraCount} 条、片假名真词 ${pool.length - hiraCount} 条，100% 可切分`);
 console.log(`精选盘 12 格；1400 次抽题中薄弱 / 未练 / 熟练各 ${counts.あ} / ${counts.い} / ${counts.う} 次`);
@@ -131,6 +136,7 @@ globalThis.fetch = async url => {
 };
 const statsKey = 'jp_kana_stats_v1';
 const stored = () => JSON.parse(storage.get(statsKey));
+
 async function open() {
   const page = new Control();
   const panel = page.querySelector('.kana-practice');

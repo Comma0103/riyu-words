@@ -7,6 +7,7 @@ import { segmentFurigana, parseBracketFurigana, sentenceParts } from '../src/fur
 import { conjugateVerb, derivedFrom, formNames, lookupVerbByForm } from '../src/conjugator.js';
 import { verbGrid } from '../src/pages/grammar.js';
 import { speak } from '../src/audio.js';
+import { lineLimit, MAX_LINE_WIDTH } from './lib/limits.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const json = file => JSON.parse(readFileSync(join(root, file)));
@@ -15,8 +16,8 @@ const files = readdirSync(root, { recursive: true }).filter(file =>
 let longest = 0;
 for (const file of files) {
   const lines = readFileSync(join(root, file), 'utf8').trimEnd().split(/\r?\n/);
-  const limit = file === 'style.css' ? 1200 : 550;
-  assert.ok(lines.length <= limit && lines.every(line => [...line].length <= 120), file);
+  const limit = lineLimit(file);
+  assert.ok(lines.length <= limit && lines.every(line => [...line].length <= MAX_LINE_WIDTH), file);
   longest = Math.max(longest, lines.length);
 }
 assert.deepEqual(json('package.json'), { private: true, type: 'module' });

@@ -178,6 +178,7 @@ const seed = {
   audioUrl: 'https://example.test/audio'
 };
 memory.set(mediaKey, JSON.stringify([['缓存', [seed]]]));
+
 const translated = [];
 globalThis.fetch = async url => {
   if (url.pathname.endsWith('/data/kana.json')) return Response.json(JSON.parse(read('data/kana.json')));
@@ -187,6 +188,7 @@ globalThis.fetch = async url => {
     translated.push(jp);
     return Response.json({ responseData: { translatedText: '中文' + jp } });
   }
+
   assert.equal(url.hostname, 'apiv2.immersionkit.com');
   const rows = Array.from({ length: 5 }, (_, i) => ({
     image: 'https://example.test/' + i,
@@ -197,6 +199,7 @@ globalThis.fetch = async url => {
   }));
   return Response.json({ examples: rows });
 };
+
 const { animeTitleCn, cleanAnimeLine, fetchAnimeList } = await import('../src/media.js');
 const spec = read('docs/releases/v1.4.0.md').split('## 四、附表')[1].split('## 五、验收')[0];
 const titles = [...spec.matchAll(/`([a-z0-9 ]+)`：([^｜\n]+)/g)];
@@ -210,6 +213,7 @@ assert.equal(animeTitleCn('Hunter × Hunter'), '全职猎人');
 assert.equal(animeTitleCn('new game '), 'NEW GAME!');
 assert.equal(animeTitleCn(' 番組 '), '番組');
 assert.equal(animeTitleCn('some_new_anime'), 'Some New Anime');
+
 const line = cleanAnimeLine(seed.jp, seed.furigana, seed.cn);
 assert.deepEqual(line, { jp: '絆 です', furigana: '絆[きずな] です', cn: '羁绊' });
 const parsed = parseBracketFurigana(line.furigana, line.jp);
@@ -217,6 +221,7 @@ assert.equal(parsed.map(p => p.text).join(''), line.jp);
 assert.equal(parsed[0].rt, 'きずな');
 assert.equal(cleanAnimeLine('(学生時代のクロワ ) シャリオ！').jp, '(学生時代のクロワ ) シャリオ！');
 assert.equal(cleanAnimeLine('絆(きずな)', '別[べつ]').jp, '絆(きずな)');
+
 for (const key of ['缓存', '种子', '勉強する']) {
   const [media] = await fetchAnimeList(key, { enableAnimeMedia: true });
   assert.equal(media.source, '千与千寻');

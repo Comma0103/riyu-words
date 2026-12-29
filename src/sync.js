@@ -218,6 +218,7 @@ export function download(name, text, type) {
 
 let reminderTime = '20:30';
 let timer;
+
 export function currentReminderTime() {
   return reminderTime;
 }

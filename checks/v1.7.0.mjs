@@ -11,6 +11,7 @@ import {
   applySetAnswer, buildSetRound, checkSetAnswer, setItemStatus, setSummary, summarizeSetRound
 } from '../src/sets.js';
 import { exportJson, loadSave, parseImportJson, saveKey, writeSave } from '../src/store.js';
+import { lineLimit, MAX_LINE_WIDTH } from './lib/limits.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
@@ -21,8 +22,8 @@ const sources = readdirSync(root, { recursive: true }).filter(file =>
   !file.startsWith('.git/') && /\.(html|css|m?js|py)$/.test(file));
 for (const path of sources) {
   const lines = read(path).trimEnd().split(/\r?\n/);
-  assert.ok(lines.length <= (path === 'style.css' ? 1200 : 550), path);
-  assert.ok(lines.every(line => [...line].length <= 120), path);
+  assert.ok(lines.length <= lineLimit(path), path);
+  assert.ok(lines.every(line => [...line].length <= MAX_LINE_WIDTH), path);
 }
 
 const categories = JSON.parse(read('data/sets.json'));
@@ -74,6 +75,7 @@ for (const set of categories) {
     const round = buildSetRound(set, null, { mode, count: 0 });
     assert.equal(round.length, set.items.length);
     unique(round.map(q => q.item.id));
+
     for (const q of round) {
       const { options, item } = q;
       assert.equal(q.kind, mode);
@@ -83,6 +85,7 @@ for (const set of categories) {
         assert.deepEqual(options, []);
         continue;
       }
+
       assert.equal(options.length, 4);
       unique(options.map(o => o.value));
       unique(options.map(o => o.text));
@@ -103,6 +106,7 @@ for (const set of categories) {
     }
   }
 }
+
 assert.equal(JSON.stringify(categories), JSON.stringify(JSON.parse(read('data/sets.json'))));
 console.log('护栏通过，12 类、258 项、137 个雷区、' + readings + ' 个读音，逐项核对注音、干扰项和三种题型');
 
@@ -119,7 +123,13 @@ const [a, b, c, d, e] = countries.items;
 const saved = { [a.id]: weak, [b.id]: weak, [c.id]: practicing, [d.id]: mastered };
 const sample = { ...countries, items: [a, b, c, d, e, countries.items[5]] };
 assert.deepEqual(setSummary(sample, saved), {
-  total: 6, mastered: 1, weak: 2, practicing: 1, unseen: 2, trapCount: 2, trapWeak: 3
+  total: 6,
+  mastered: 1,
+  weak: 2,
+  practicing: 1,
+  unseen: 2,
+  trapCount: 2,
+  trapWeak: 3
 });
 const mixed = buildSetRound(countries, saved);
 assert.equal(mixed.length, 10);
@@ -185,10 +195,12 @@ const storage = {
   },
   removeItem: key => memory.delete(key)
 };
+
 const data = loadSave(storage);
 assert.equal(data.version, 1);
 assert.equal(Object.keys(data.settings).length, 12);
 assert.deepEqual(data.sets, {});
+
 const old = { ...data };
 delete old.sets;
 const oldText = JSON.stringify(old);
@@ -197,8 +209,10 @@ writeSave(old, storage);
 assert.deepEqual(loadSave(storage).sets, {});
 assert.equal(JSON.stringify(old), oldText);
 assert.equal(storage.getItem(saveKey), oldText);
+
 const withSets = { ...data, sets: saved };
 assert.deepEqual(parseImportJson(exportJson(withSets)), withSets);
+
 const invalid = [null, [], 1, { a: null }, { a: [] }, { a: {} }];
 for (const key of ['right', 'wrong', 'streak']) {
   for (const value of [-1, 1.5, '1', undefined]) invalid.push({ a: { ...weak, [key]: value } });
@@ -206,6 +220,7 @@ for (const key of ['right', 'wrong', 'streak']) {
 for (const lastDate of ['2026-2-01', '2026-02-30', '2026-13-01', null, 123]) {
   invalid.push({ a: { ...weak, lastDate } });
 }
+
 for (const sets of invalid) {
   const bad = { ...data, sets };
   assert.throws(() => parseImportJson(JSON.stringify(bad)), /集合专练/);
@@ -401,6 +416,7 @@ assert.equal(all(main, 'option').length, 4);
 assert.ok(group.items.slice(-10).every(item => audio.includes(item.kana)));
 assert.equal(audio.length, 21);
 await flush();
+
 failWrite = true;
 press('2');
 assert.match(walk(main).find(n => n.role === 'alert').textContent, /未能保存/);
@@ -411,12 +427,14 @@ assert.equal(writes, 1);
 assert.equal(loadSave().sets[group.items.at(-1).id].wrong, 1);
 assert.deepEqual(loadSave().studyDays, [day]);
 assert.ok(find('drill-miss'));
+
 press(' ');
 assert.deepEqual(played.at(-1), ['いちだい', .9]);
 press('Enter');
 assert.ok(find('set-listen'));
 assert.deepEqual(played.at(-1), ['いちまい', .9]);
 assert.equal(played.length, 3);
+
 press('ArrowLeft');
 assert.ok(find('set-review'));
 press('1');
@@ -424,6 +442,7 @@ press('ArrowRight');
 assert.equal(played.length, 3);
 press(' ');
 assert.equal(played.length, 4);
+
 find('option').click();
 assert.equal(writes, 2);
 press('Enter');
@@ -432,6 +451,7 @@ input.value = 'ik';
 assert.ok(press('1') && press(' '));
 refresh();
 assert.equal(main.querySelector('input'), input);
+
 const back = find('history-back');
 back.onpointerdown({ button: 0 });
 await wait(475);
@@ -443,6 +463,7 @@ assert.ok(find('set-review'));
 assert.equal(main.querySelector('input'), undefined);
 press(' ');
 assert.deepEqual(played.at(-1), ['いちだい', .9]);
+
 find('history-forward').oncontextmenu(new Event('contextmenu'));
 assert.equal(all(main, 'history-entry').length, 2);
 find('history-live').click();
@@ -460,6 +481,7 @@ for (let i = 2; i < 10; i++) {
   assert.equal(writes, i + 1);
   press('Enter');
 }
+
 assert.ok(find('set-summary') && !find('sub-tabs'));
 assert.match(words(), /9 \/ 10 题 · 正确率 90%/);
 assert.match(words(), /恭喜/);
@@ -468,10 +490,12 @@ find('history-forward').oncontextmenu(new Event('contextmenu'));
 click('返回本轮小结');
 assert.ok(find('set-summary'));
 assert.equal(writes, 10);
+
 click('再刷本轮错题（1 项）');
 assert.match(words(), /第 1 \/ 1 题/);
 assert.ok(find('history-back').disabled);
 click('退出本轮');
+
 click('防坑四选一');
 click('只刷雷区/易错（19 项）');
 assert.match(words(), /第 1 \/ 19 题/);
@@ -484,6 +508,7 @@ assert.match(words(), /第 1 \/ 19 题/);
 click('退出本轮');
 click('← 返回冰箱贴墙');
 assert.match(words(), /易错 19/);
+
 find('magnet').click();
 assert.ok(audio.includes('ちゅうごく'));
 click('防坑四选一');
@@ -491,6 +516,7 @@ click('开始练习');
 assert.ok(byTag('rt').length);
 click('退出本轮');
 click('← 返回冰箱贴墙');
+
 all(main, 'magnet')[1].click();
 assert.ok(audio.includes('に') && audio.includes('よん'));
 click('综合刷题');

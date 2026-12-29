@@ -1,10 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { connectAutoSync } from '../src/autoSync.js';
 import { createEquivalents } from '../src/equivalents.js';
@@ -15,12 +10,15 @@ import {
   answerStep, continueStep, createSession, dailyTotals, extraWords, resumeSession, startGroup
 } from '../src/session.js';
 import { loadSave, saveSave, writeSave } from '../src/store.js';
+import { launchChrome } from './lib/chrome.mjs';
+import { MAX_CSS_LINES, MAX_FILE_LINES, MAX_LINE_WIDTH } from './lib/limits.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = file => readFileSync(new URL(file, root), 'utf8');
 const files = readdirSync(root, { recursive: true }).filter(file => !file.startsWith('.git/'));
 assert.ok(!files.includes('node_modules'));
 assert.deepEqual(JSON.parse(read('package.json')), { private: true, type: 'module' });
+
 let lines = 0;
 let width = 0;
 for (const file of files.filter(path => /\.(html|css|m?js|py)$/.test(path))) {
@@ -28,10 +26,13 @@ for (const file of files.filter(path => /\.(html|css|m?js|py)$/.test(path))) {
   if (file === 'style.css') continue;
   lines = Math.max(lines, code.length);
   width = Math.max(width, ...code.map(line => [...line].length));
-  assert.ok(lines <= 550 && width <= 120, file);
+  assert.ok(lines <= MAX_FILE_LINES && width <= MAX_LINE_WIDTH, file);
 }
+
 const css = read('style.css').trimEnd().split(/\r?\n/);
-assert.ok(css.length <= 1200 && css.every(line => [...line].length <= 120 && !/;.*;/.test(line)));
+assert.ok(css.length <= MAX_CSS_LINES &&
+  css.every(line => [...line].length <= MAX_LINE_WIDTH && !/;.*;/.test(line)));
+
 for (const file of ['src/gistMerge.js', 'src/session.js']) {
   assert.doesNotMatch(read(file), /\b(window|document|localStorage|fetch)\b/);
 }
@@ -80,7 +81,9 @@ function step(data, correct = true, slash = false) {
   } else {
     continueStep(s, groups);
   }
-  if (!s.queue.length && !s.review.length && !s.spot.length && !s.fresh.length) data.session = null;
+
+  const groupAndReviewsDone = !s.queue.length && !s.review.length && !s.spot.length;
+  if (groupAndReviewsDone && !s.fresh.length) data.session = null;
   data.updatedAt = new Date(Date.parse(data.updatedAt) + 1).toISOString();
 }
 
@@ -385,95 +388,42 @@ function preparePage(data) {
   };
 }
 
-const chrome = process.env.CHROME_PATH || [
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/usr/bin/google-chrome', '/usr/bin/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-].find(path => existsSync(path));
-assert.ok(chrome, '请用 CHROME_PATH 指定 Chrome 的位置。');
-const profile = mkdtempSync(join(tmpdir(), 'riyu-check-'));
-const server = createServer((req, res) => {
-  const path = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html';
-  const types = { js: 'text/javascript', css: 'text/css', html: 'text/html', json: 'application/json' };
-  const mime = types[path.split('.').at(-1)] || 'application/octet-stream';
-  if (!files.includes(path) || path.endsWith('.local.json')) return res.writeHead(404).end();
-  res.setHeader('Content-Type', mime);
-  res.end(readFileSync(new URL(path, root)));
-});
-server.listen(0, '127.0.0.1');
-await once(server, 'listening');
-const browser = spawn(chrome, [
-  '--headless', '--mute-audio', '--no-first-run', '--disable-background-networking',
-  '--user-data-dir=' + profile, '--remote-debugging-pipe', 'about:blank'
-], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
-const ended = once(browser, 'exit');
-let serial = 0;
-let buffer = '';
-const errors = [];
-const jobs = new Map();
-browser.stdio[4].setEncoding('utf8').on('data', chunk => {
-  const messages = (buffer + chunk).split('\0');
-  buffer = messages.pop();
-  for (const text of messages) {
-    const { id, method, params, result, error } = JSON.parse(text);
-    if (method === 'Runtime.exceptionThrown') errors.push(params.exceptionDetails.text);
-    if (method === 'Runtime.consoleAPICalled' && params.type === 'error') errors.push(params.args);
-    if (method === 'Log.entryAdded' && params.entry.level === 'error') errors.push(params.entry.text);
-    jobs.get(id)?.(result, error);
-    jobs.delete(id);
-  }
-});
-
-function send(method, params = {}, sessionId) {
-  const id = ++serial;
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(method)), 10000);
-    jobs.set(id, (result, error) => {
-      clearTimeout(timer);
-      if (error) reject(new Error(error.message));
-      else resolve(result);
-    });
-    browser.stdio[3].write(JSON.stringify({ method, params, sessionId, id }) + '\0');
-  });
-}
+const { openTab, close, errors } = await launchChrome({ root, files });
 
 async function checkPage(width) {
-  const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
-  const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
-  const command = (method, params) => send(method, params, sessionId);
+  const initScript = '(' + preparePage + ')(' + JSON.stringify(last) + ')';
+  const { run, wait, closeTab } = await openTab({ width, initScript, waitAttempts: 350 });
 
-  async function run(expression) {
-    const result = await command('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
-    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception.description);
-    return result.result.value;
-  }
-
-  async function wait(condition) {
-    for (let i = 0; i < 350; i++) {
-      if (await run(condition)) return;
-      await delay(30);
-    }
-    assert.fail(condition + ' ' + await run('document.body.innerText.slice(0, 200)'));
-  }
-
-  for (const name of ['Runtime', 'Log', 'Page']) await command(name + '.enable');
-  await command('Emulation.setDeviceMetricsOverride', { width, height: 850, deviceScaleFactor: 1, mobile: false });
-  const source = '(' + preparePage + ')(' + JSON.stringify(last) + ')';
-  await command('Page.addScriptToEvaluateOnNewDocument', { source });
-  await command('Page.navigate', { url: 'http://127.0.0.1:' + server.address().port + '/' });
   await wait("document.querySelector('.answers button') && synced()");
-  await run('for (let i = 0; i < 3; i++) { answer(); next(); }');
+  await run(`
+    for (let i = 0; i < 3; i++) {
+      answer();
+      next();
+    }
+  `);
   await wait('synced() && cloud.session?.queue.length === 7');
   assert.ok(await run("document.body.innerText.includes('剩余 7 题')"));
-  await run('for (let i = 0; i < 6; i++) { answer(); next(); } answer()');
+
+  await run(`
+    for (let i = 0; i < 6; i++) {
+      answer();
+      next();
+    }
+    answer()
+  `);
   assert.equal(await run('saved().session.done.new'), 30);
 
   if (width === 375) {
     await run('window.hold = true');
     await wait('typeof window.release === "function"');
-    await run('next(); release()');
+    await run(`
+      next();
+      release()
+    `);
   } else {
     await run('next()');
   }
+
   const completed = "document.body.innerText.includes('今天的计划已完成')";
   await wait(completed);
   const overview = "document.body.innerText.includes('今日复习 70/70 · 今日新词 30/30')";
@@ -483,20 +433,18 @@ async function checkPage(width) {
   assert.ok(await run(completed + ' && ' + overview));
   assert.equal(await run('saved().session'), null);
   assert.deepEqual(await run('uploads'), width === 375 ? [7, 1, null] : [7, null]);
+
   assert.equal(await run('localStorage.getItem("jp_recovery_points_v1")'), null);
   assert.equal(await run('innerWidth'), width);
   assert.ok(await run('document.documentElement.scrollWidth <= innerWidth'));
   assert.deepEqual(errors, []);
   console.log('Chrome', width, 'px，5 秒自动同步后 70/70、30/30，完成页稳定，无横向溢出，控制台错误 0');
-  await send('Target.closeTarget', { targetId });
+  await closeTab();
 }
 
 try {
   for (const width of [1152, 375]) await checkPage(width);
 } finally {
-  browser.kill();
-  await ended;
-  server.close();
-  rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+  await close();
 }
 console.log('v1.7.3 自检全部通过');

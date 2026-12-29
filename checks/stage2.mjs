@@ -5,11 +5,13 @@ import { fileURLToPath } from 'node:url';
 import { loadSave } from '../src/store.js';
 import { afterAnswer, buildSessionBatch, pickChoices } from '../src/quiz.js';
 import { getActiveQuestions, questions } from '../src/questions/index.js';
+import { lineLimit, MAX_LINE_WIDTH } from './lib/limits.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = name => readFileSync(join(root, name), 'utf8');
 let longest = 0;
 let fileCount = 0;
+
 function checkFolder(folder) {
   for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
     if (entry.name === '.git') continue;
@@ -18,13 +20,14 @@ function checkFolder(folder) {
     if (entry.isDirectory()) checkFolder(name);
     if (!/\.(?:m?js|css|html|py)$/.test(name)) continue;
     const lines = read(name).trimEnd().split(/\r?\n/);
-    const limit = name === 'style.css' ? 1200 : 550;
+    const limit = lineLimit(name);
     assert.ok(lines.length <= limit, name + ' 超过 ' + limit + ' 行');
-    assert.ok(lines.every(line => [...line].length <= 120), name + ' 有行超过 120 个字符');
+    assert.ok(lines.every(line => [...line].length <= MAX_LINE_WIDTH), name + ' 有行超过 ' + MAX_LINE_WIDTH + ' 个字符');
     longest = Math.max(longest, lines.length);
     fileCount++;
   }
 }
+
 checkFolder('');
 assert.deepEqual(JSON.parse(read('package.json')), { private: true, type: 'module' });
 console.log(`代码：${fileCount} 个文件，最长 ${longest} 行，第三方依赖 0 个`);
@@ -34,10 +37,12 @@ for (const id of ['biaori-1', 'acg-core']) assert.ok(manifest.some(deck => deck.
 const words = [];
 const keys = ['id', 'deckId', 'lesson', 'kanji', 'kana', 'pitch', 'pos', 'transitivity', 'pairWordId',
   'meaningCn', 'originHint', 'mnemonic', 'emoji', 'imageUrl', 'audioUrl', 'examples'];
+
 for (const deck of manifest) {
   const entries = JSON.parse(read(deck.file));
   assert.equal(entries.length, deck.wordCount);
   assert.ok(entries.length >= (deck.id === 'biaori-1' ? 30 : 15));
+
   for (const word of entries) {
     assert.deepEqual(Object.keys(word).sort(), [...keys].sort());
     assert.equal(word.deckId, deck.id);
@@ -46,6 +51,7 @@ for (const deck of manifest) {
     for (const key of ['id', 'kanji', 'kana', 'pitch', 'pos', 'meaningCn']) assert.ok(word[key].trim());
     assert.ok(['', 'auto', 'trans'].includes(word.transitivity));
     assert.ok(Array.isArray(word.examples) && word.examples.length > 0);
+
     for (const example of word.examples) {
       for (const key of ['jp', 'cn', 'kana', 'source']) assert.ok(example[key].trim());
       assert.ok(Array.isArray(example.grammarIds));
@@ -55,6 +61,7 @@ for (const deck of manifest) {
   console.log(deck.title + '：' + entries.length + ' 词，字段、读音、例句齐全');
 }
 assert.equal(new Set(words.map(w => w.id)).size, words.length);
+
 const textbook = words.filter(w => w.deckId === 'biaori-1');
 const originalLessons = [
   '学生 先生 留学生 教授 店員 会社員 大学 父 中国人 日本人',
@@ -69,6 +76,7 @@ for (const [i, list] of originalLessons.entries()) {
   }
 }
 console.log('原有前两课 22 个词条的 ID、词形和课次均正确');
+
 assert.ok(['名', '动1', '动2', '动3', '形1'].every(pos => textbook.some(w => w.pos === pos)));
 for (const [auto, trans] of [['始まる', '始める'], ['決まる', '決める']]) {
   const a = textbook.find(w => w.kanji === auto);

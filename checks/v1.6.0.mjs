@@ -25,6 +25,7 @@ assert.deepEqual(new Set(questions.map(q => q.type)), new Set(['choice', 'conjug
 assert.deepEqual(new Set(questions.map(q => q.source)), new Set(['标日课后型', '日常场景', 'JLPT N5 风']));
 
 const han = /\p{sc=Han}/u;
+
 function aligned(jp, kana) {
   assert.ok(jp && kana);
   const parts = segmentFurigana(jp, kana);
@@ -295,6 +296,7 @@ globalThis.fetch = async url => {
   if (file.startsWith('drills/')) requests.push(file);
   return { ok: true, json: () => JSON.parse(readFileSync(url)) };
 };
+
 const spoken = [];
 globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
 globalThis.speechSynthesis = { speak: u => spoken.push(u.text) };
@@ -302,12 +304,14 @@ Object.assign(data.settings, { enableAnimeMedia: false, enableSound: false });
 writeSave(data);
 await import('../src/app.js');
 await flush();
+
 const find = name => main.querySelector('.' + name);
 const button = label => walk(main).find(n => n.tag === 'button' && n.textContent === label);
 const press = key => window.dispatchEvent(Object.assign(new Event('keydown'), { key }));
 const refresh = () => window.dispatchEvent(Object.assign(new Event('storage'), { key: saveKey }));
 assert.ok(find('study'));
 assert.deepEqual(requests, []);
+
 const click = new Event('click');
 Object.defineProperty(click, 'target', { value: nav.children[3] });
 nav.dispatchEvent(click);
@@ -315,6 +319,7 @@ await flush();
 assert.deepEqual(requests, ['drills/manifest.json', 'drills/biaori-1.json']);
 assert.equal(all(main, 'drill-point').length, 32);
 assert.equal(find('drill-map').tag, 'details');
+
 button('第 1 单元').click();
 assert.match(find('drill-stats').firstElementChild.textContent, /80 题/);
 all(main, 'lesson-chip')[7].click();

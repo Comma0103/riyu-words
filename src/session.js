@@ -135,13 +135,20 @@ export function startGroup(s, words, getQuestions) {
   // 另一册的词留到轮到它时再读。
   while (group.length < 5 && byId.has(s[pool][0])) group.push(byId.get(s[pool].shift()));
   if (!group.length) throw new Error('找不到本组词条，请检查词书。');
+
   const steps = s.kind === 'new' ? buildSessionBatch(group, getQuestions) : group.map(word => ({
-    word, question: shuffle(getQuestions(word))[0], firstMeet: false
+    word,
+    question: shuffle(getQuestions(word))[0],
+    firstMeet: false
   }));
+
   s.group = ids(group);
   s.mistakes = {};
   s.queue = steps.map(({ word, question, firstMeet }) => ({
-    wordId: word.id, questionId: question.id, firstMeet, choices: ids(pickChoices(word, words))
+    wordId: word.id,
+    questionId: question.id,
+    firstMeet,
+    choices: ids(pickChoices(word, words))
   }));
 }
 

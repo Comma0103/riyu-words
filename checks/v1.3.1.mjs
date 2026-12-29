@@ -43,7 +43,9 @@ const pitches = [
 ];
 for (const [kana, pitch, parts, levels, drop] of pitches) {
   assert.deepEqual(pitchMorae(kana, pitch), parts.split(' ').map((text, i) => ({
-    text, high: levels[i] === '高', drop: i + 1 === drop
+    text,
+    high: levels[i] === '高',
+    drop: i + 1 === drop
   })));
 }
 for (const unknown of ['', '不详', '⑦']) assert.deepEqual(pitchMorae('きょう', unknown), []);
@@ -90,6 +92,7 @@ class Control extends EventTarget {
 
 const walk = node => [node, ...node.children.filter(n => n instanceof Control).flatMap(walk)];
 const find = (node, predicate) => walk(node).find(predicate);
+
 globalThis.document = Object.assign(new EventTarget(), {
   createElement: tag => new Control(tag),
   createDocumentFragment: () => new Control('fragment'),
@@ -101,11 +104,20 @@ const storage = { getItem: key => key === 'jp_study_save_v1' ? '{"settings":{"en
 globalThis.window = Object.assign(new EventTarget(), { localStorage: storage });
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage });
 globalThis.Option = class {};
+
 const grammar = { particles: [], changes: [] };
 const deck = { id: 'biaori-1', title: '新标日', wordCount: 2 };
 const word = {
-  id: 'a', deckId: deck.id, lesson: 1, kanji: '経験する', kana: 'けいけんする', pos: '动3',
-  meaningCn: '经历', pitch: '⓪', emoji: '📔', examples: [{ jp: '経験する。', cn: '经历。', grammarIds: [] }]
+  id: 'a',
+  deckId: deck.id,
+  lesson: 1,
+  kanji: '経験する',
+  kana: 'けいけんする',
+  pos: '动3',
+  meaningCn: '经历',
+  pitch: '⓪',
+  emoji: '📔',
+  examples: [{ jp: '経験する。', cn: '经历。', grammarIds: [] }]
 };
 const eat = { ...word, id: 'b', kanji: '食べる', kana: 'たべる', pos: '动2', meaningCn: '吃' };
 const settings = { currentDeckId: deck.id, currentLesson: 0, speechRate: 1, enableAnimeMedia: false };
@@ -113,6 +125,7 @@ const signal = new AbortController().signal;
 const page = new Control('section');
 const sounds = [];
 const options = { word, choices: [word, eat], speak: text => sounds.push(text), settings };
+
 for (const firstMeet of [true, false, undefined]) {
   sounds.length = 0;
   page.replaceChildren();
@@ -149,13 +162,31 @@ assert.equal(rows[0].children[0].textContent, '食べる');
 const today = '2026-12-08';
 const step = { wordId: word.id, questionId: 'jp-to-cn', firstMeet: true, choices: ['a', 'b'] };
 const session = {
-  day: today, deckId: deck.id, lesson: 0, kind: 'new', fresh: [], review: [], spot: [], group: ['a'],
-  queue: [step], revealed: null, mistakes: {}, done: { new: 0, review: 0 }
+  day: today,
+  deckId: deck.id,
+  lesson: 0,
+  kind: 'new',
+  fresh: [],
+  review: [],
+  spot: [],
+  group: ['a'],
+  queue: [step],
+  revealed: null,
+  mistakes: {},
+  done: { new: 0, review: 0 }
 };
+
 sounds.length = 0;
 renderStudyPage(page, {
-  deck, today, words: [word, eat], data: { session, settings, studyDays: [], records: {} },
-  speak: options.speak, deckOf: () => deck.id, persist: () => true, grammar, signal
+  deck,
+  today,
+  words: [word, eat],
+  data: { session, settings, studyDays: [], records: {} },
+  speak: options.speak,
+  deckOf: () => deck.id,
+  persist: () => true,
+  grammar,
+  signal
 });
 assert.deepEqual(sounds, ['けいけんする']);
 walk(page).filter(n => n.className === 'option')[1].onclick();
@@ -179,6 +210,7 @@ console.log('初见自动读 1 次，巩固、未传参数和初见答错重做�
 
 renderDictPage(page, { decks: [deck], grammar, loadAll: async () => [word, eat], signal });
 const search = find(page, n => n.type === 'search');
+
 async function query(term) {
   search.value = term;
   search.oninput();

@@ -194,6 +194,7 @@ async function search(kanji) {
     const response = await fetch(url, { signal: controller.signal });
     if (!response.ok) return [];
     const data = await response.json();
+
     const isUrl = value => typeof value === 'string' && /^https?:\/\//.test(value);
     const hasText = value => typeof value === 'string' && value.trim();
     const list = [];
@@ -213,6 +214,7 @@ async function search(kanji) {
       }));
       if (list.length === 5) break;
     }
+
     remember(kanji, list);
     return list;
   } catch {
@@ -272,6 +274,7 @@ export function prefetchMedia(words, settings) {
 }
 
 const translating = new Map();
+
 export async function translateAnime(kanji, media) {
   if (media.cn) return media.cn;
   if (!media.jp) return media.en || '';

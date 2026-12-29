@@ -8,6 +8,7 @@ import {
 import { renderDictPage } from '../src/pages/dict.js';
 import { renderSetsView } from '../src/setsView.js';
 import { loadSave, saveKey } from '../src/store.js';
+import { lineLimit, MAX_LINE_WIDTH } from './lib/limits.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = file => readFileSync(new URL(file, root), 'utf8');
@@ -23,8 +24,8 @@ assert.doesNotMatch(read('style.css'), /;[ \t]*[\w-]+[ \t]*:/);
 for (const file of readdirSync(root, { recursive: true })) {
   if (file.startsWith('.git/') || !/\.(html|css|m?js|py)$/.test(file)) continue;
   const lines = read(file).trimEnd().split(/\r?\n/);
-  assert.ok(lines.length <= (file === 'style.css' ? 1200 : 550), file);
-  assert.ok(lines.every(line => [...line].length <= 120), file);
+  assert.ok(lines.length <= lineLimit(file), file);
+  assert.ok(lines.every(line => [...line].length <= MAX_LINE_WIDTH), file);
 }
 
 const memory = new Map();
@@ -350,6 +351,7 @@ globalThis.document = Object.assign(new EventTarget(), {
   createElement: tag => new Control(tag),
   createDocumentFragment: () => new Control('fragment')
 });
+
 const [deck] = json('data/manifest.json');
 const words = json(deck.file);
 const signal = new AbortController().signal;
@@ -361,6 +363,7 @@ renderDictPage(page, {
   speak,
   signal
 });
+
 const input = find('dict-search');
 input.value = '道';
 mock.timers.enable({ apis: ['setTimeout'] });
@@ -371,6 +374,7 @@ try {
 } finally {
   mock.timers.reset();
 }
+
 assert.ok(find('word-head'));
 jpod(road);
 assert.equal(players.length, before + 1);

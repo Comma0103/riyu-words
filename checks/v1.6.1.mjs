@@ -220,16 +220,19 @@ async function study() {
       return allow;
     }
   });
+
   assert.ok(back().disabled);
   key('1');
   allow = false;
   click('next');
   assert.ok(back().disabled);
+
   allow = true;
   click('next');
   click('slash');
   key('2');
   click('next');
+
   const current = find('answers');
   const saved = persists;
   const reads = sounds.length;
@@ -239,6 +242,7 @@ async function study() {
   for (const shortcut of ['x', 'X', '1', '2', '3', '4']) key(shortcut);
   key(' ');
   assert.equal(sounds.at(-1), words[2].kana);
+
   await hold(back());
   entries().at(-1).click();
   assert.match(content(page), /回看第 1 .*答对了/);
@@ -250,6 +254,7 @@ async function study() {
   assert.equal(find('answers'), current);
   assert.equal(sounds.length, reads + 1);
   assert.equal(persists, saved);
+
   for (let i = 0; i < 8 && find('slash'); i++) click('slash');
   assert.match(content(page), /今天的计划已完成/);
   const done = persists;
@@ -282,11 +287,13 @@ async function drill() {
       return drill;
     }
   });
+
   button('只刷本考点').click();
   assert.ok(back().disabled);
   key('4');
   assert.ok(back().disabled && find('feedback'));
   key('Enter');
+
   const second = find('drill-card');
   back().click();
   assert.ok(find('drill-review'));
@@ -298,6 +305,7 @@ async function drill() {
   assert.equal(sounds.at(-1), bank.questions[0].fullJp);
   key('ArrowRight');
   assert.equal(second, find('drill-card'));
+
   key('1');
   const revealed = find('drill-feedback');
   key('ArrowLeft');
@@ -307,6 +315,7 @@ async function drill() {
   key('Enter');
   key('2');
   key('Enter');
+
   const tiles = [...find('order-tiles').children];
   tiles[0].click();
   const chosen = find('order-slots').firstElementChild;
@@ -317,11 +326,13 @@ async function drill() {
   assert.equal(find('order-slots').firstElementChild, chosen);
   assert.ok(tiles.every((tile, i) => find('order-tiles').children[i] === tile));
   assert.equal(count, 3);
+
   tiles.slice(1).forEach(tile => tile.click());
   button('检查答案').click();
   key('Enter');
   key('3');
   key('Enter');
+
   const report = find('drill-summary');
   assert.ok(report);
   await hold(back());
@@ -333,6 +344,7 @@ async function drill() {
   entries().at(-1).click();
   assert.equal(find('drill-summary'), report);
   assert.equal(count, 5);
+
   button('再来一轮').click();
   assert.ok(back().disabled);
   events.abort();
@@ -358,6 +370,7 @@ async function exam(title) {
     signal: events.signal,
     back: () => { left = true; }
   });
+
   for (let i = 0; i < 3; i++) {
     const word = words[i];
     if (i) {
@@ -374,6 +387,7 @@ async function exam(title) {
     assert.equal(line.textContent, word.kanji + '（' + word.kana + '） · ' + word.meaningCn);
     key('Enter');
   }
+
   assert.match(content(page), /测验完成.*答对 3 \/ 3 题/);
   await hold(back());
   entries().at(-1).click();
@@ -385,6 +399,7 @@ async function exam(title) {
   entries().at(-1).click();
   assert.match(content(page), /测验完成.*答对 3 \/ 3 题/);
   assert.equal(writes - before, wrongPractice ? 3 : 0);
+
   button('返回词书').click();
   assert.ok(left && !key('ArrowLeft'));
   events.abort();
@@ -401,6 +416,7 @@ async function kana() {
   for (const [name, value] of Object.entries(filters)) {
     panel.append(Object.assign(new Control('select'), { name, value }));
   }
+
   page.replaceChildren(panel);
   for (const name of ['kana-grid', 'selection', 'reading', 'replay', 'origins', 'reset-kana']) {
     page.append(new Control('div', name));
@@ -410,12 +426,14 @@ async function kana() {
   for (const name of fields) form.append(new Control('div', name));
   const submit = () => form.onsubmit({ preventDefault() {} });
   globalThis.fetch = async () => Response.json(read('kana'));
+
   await renderKanaPage(page, {
     settings,
     speak,
     loadWords: async () => [words[0]],
     signal: events.signal
   });
+
   const before = writes;
   find('practice-answer').firstElementChild.value = 'xxx';
   await submit();
@@ -426,6 +444,7 @@ async function kana() {
   for (const target of [input, select('题型'), new Control('textarea')]) {
     for (const code of ['ArrowLeft', 'ArrowRight', 'Escape']) assert.ok(!key(code, target));
   }
+
   key('ArrowLeft');
   assert.ok(form.hidden && !review.hidden && find('practice-origins', review));
   assert.match(content(review), /xxx.*正确答案 · あ · a/);
@@ -435,11 +454,13 @@ async function kana() {
   assert.ok(!form.hidden && review.hidden);
   assert.equal(find('practice-answer').firstElementChild, input);
   assert.equal(input.value, 'ka');
+
   select('粒度').value = '真词';
   await select('粒度').onchange();
   find('practice-answer').firstElementChild.value = 'gakusei';
   await submit();
   await submit();
+
   select('题型').value = '罗马音拼假名';
   await select('题型').onchange();
   const slots = find('kana-slots');
@@ -449,6 +470,7 @@ async function kana() {
   assert.ok(find('kana-word-card', review));
   find('replay', review).click();
   assert.equal(sounds.at(-1), words[0].kana);
+
   await hold(back());
   entries()[0].click();
   assert.match(content(review), /回看第 1 \/ 2/);
@@ -457,6 +479,7 @@ async function kana() {
   key('Escape');
   assert.equal(find('kana-slots').firstElementChild, first);
   assert.equal(writes - before, 2);
+
   back().click();
   await select('范围').onchange();
   assert.ok(review.hidden && !form.hidden);

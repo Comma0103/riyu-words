@@ -9,6 +9,7 @@ import { loadSave, parseImportJson, saveSave } from '../src/store.js';
 import {
   answerStep, continueStep, createSession, dailyTotals, extraWords, pendingPool, startGroup
 } from '../src/session.js';
+import { lineLimit, MAX_LINE_WIDTH } from './lib/limits.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = file => readFileSync(join(root, file), 'utf8');
@@ -19,6 +20,7 @@ const lower = json(manifest.find(d => d.id === 'biaori-2').file);
 const acg = json(manifest.find(d => d.id === 'acg-core').file);
 const owner = id => manifest.find(d => id.startsWith(d.id.replaceAll('-', '') + '_'))?.id;
 const lines = [];
+
 function visit(dir) {
   for (const item of readdirSync(join(root, dir), { withFileTypes: true })) {
     if (item.name === '.git') continue;
@@ -27,26 +29,29 @@ function visit(dir) {
     if (item.isDirectory()) visit(file);
     else if (/\.(?:html|css|m?js|py)$/.test(file)) {
       const code = read(file).trimEnd().split(/\r?\n/);
-      const limit = file === 'style.css' ? 1200 : 550;
-      assert.ok(code.length <= limit && code.every(line => [...line].length <= 120), file);
+      const limit = lineLimit(file);
+      assert.ok(code.length <= limit && code.every(line => [...line].length <= MAX_LINE_WIDTH), file);
       lines.push(code.length);
     }
   }
 }
+
 visit('');
 assert.deepEqual(json('package.json'), { private: true, type: 'module' });
 assert.equal(json('manifest.webmanifest').short_name, '日雨单词');
-console.log(`代码 ${lines.length} 个文件，最长 ${Math.max(...lines)} 行，单行不超 120 字符，第三方依赖 0 个`);
+console.log(`代码 ${lines.length} 个文件，最长 ${Math.max(...lines)} 行，单行不超 ${MAX_LINE_WIDTH} 字符，第三方依赖 0 个`);
 
 const memory = new Map();
 const storage = { getItem: key => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, value) };
 let data = loadSave(storage);
 assert.equal(data.session, null);
 assert.equal(data.settings.enableSound, true);
+
 const legacy = { ...data };
 delete legacy.session;
 assert.deepEqual(parseImportJson(JSON.stringify(legacy)), legacy);
 assert.throws(() => parseImportJson(JSON.stringify({ ...legacy, session: {} })));
+
 data.settings.dailyNewLimit = 5;
 const today = '2026-12-01';
 let s = createSession(upper, data, today, owner);
@@ -58,6 +63,7 @@ assert.deepEqual(s.queue.slice(5).map(q => q.wordId), s.group);
 assert.ok(s.queue.slice(5).every(q => !q.firstMeet && q.questionId !== 'jp-to-cn'));
 const only = buildSessionBatch(upper, w => active(w).filter(q => q.id === 'jp-to-cn'));
 assert.ok(only.every(step => step.question.id === 'jp-to-cn'));
+
 function reload() {
   data.session = s;
   saveSave(data, storage);
@@ -66,16 +72,19 @@ function reload() {
   assert.deepEqual(backup.session, s);
   s = backup.session;
 }
+
 function answer(correct) {
   const record = answerStep(s, data.records, correct);
   if (record) data.records[record.wordId] = record;
   assert.equal(s.revealed, correct);
 }
+
 const first = s.queue[0];
 answer(false);
 continueStep(s);
 assert.deepEqual(s.queue.at(-1), first);
 assert.equal(s.queue[0].wordId, s.group[1]);
+
 reload();
 answer(true);
 reload();
@@ -84,6 +93,7 @@ for (let i = 0; i < 3; i++) {
   answer(true);
   continueStep(s);
 }
+
 const practice = s.queue[0];
 answer(false);
 continueStep(s);
@@ -92,14 +102,22 @@ while (s.queue.length) {
   answer(true);
   continueStep(s);
 }
+
 assert.equal(s.done.new, 5);
 assert.deepEqual(dailyTotals(s), { new: 5, review: 0 });
 assert.equal(data.records[first.wordId].wrongCount, 2);
 assert.deepEqual(extraWords(upper, data.records, 0), upper.slice(5, 10).map(w => w.id));
 console.log('5 道初见 + 5 道巩固，两轮错题均留到组尾；第 2 词题面、选项和揭晓均可恢复；加餐取随后 5 词');
 
-const record = (w, stage) => ({ wordId: w.id, stage, lastDate: '2026-11-29', nextDate: today,
-  wrongCount: 0, slashed: false });
+const record = (w, stage) => ({
+  wordId: w.id,
+  stage,
+  lastDate: '2026-11-29',
+  nextDate: today,
+  wrongCount: 0,
+  slashed: false
+});
+
 data.records = Object.fromEntries([record(upper[0], 1), record(lower[0], 3), record(acg[0], 6)]
   .map(r => [r.wordId, r]));
 s = createSession(upper, data, today, owner);
@@ -130,20 +148,26 @@ try {
     timeout = ms;
     return timer(fn, ms, ...args);
   };
+
   const word = { kanji: '预取测试词' };
   globalThis.fetch = async url => {
     if (url.hostname !== 'apiv2.immersionkit.com') return { ok: false };
     requests++;
     const examples = Array.from({ length: 6 }, (_, i) => ({
-      image: 'https://example.test/' + i, sound: 'https://example.test/audio', sentence: '例文', title: '番組'
+      image: 'https://example.test/' + i,
+      sound: 'https://example.test/audio',
+      sentence: '例文',
+      title: '番組'
     }));
     return { ok: true, json: async () => ({ examples: [null, {}, ...examples] }) };
   };
+
   await prefetchMedia([word, word], data.settings);
   const list = await fetchAnimeList(word.kanji, data.settings);
   assert.equal(list.length, 5);
   assert.deepEqual(await fetchAnimeMedia(word.kanji, data.settings), list[0]);
   assert.equal(timeout, 8000);
+
   const rows = JSON.parse(storage.getItem(key));
   assert.equal(rows.length, 300);
   assert.equal(rows[0][0], '1');
@@ -151,11 +175,13 @@ try {
   assert.deepEqual(await reloaded.fetchAnimeList(word.kanji, data.settings), list);
   assert.deepEqual(await fetchAnimeList('关闭', { enableAnimeMedia: false }), []);
   assert.equal(requests, 1);
+
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: undefined });
   const offlineCache = await import('../src/media.js?memory');
   await offlineCache.fetchAnimeList('内存', data.settings);
   assert.deepEqual(await offlineCache.fetchAnimeList('内存', data.settings), list);
   assert.equal(requests, 2);
+
   globalThis.fetch = async () => { throw new Error('离线'); };
   assert.deepEqual(await fetchAnimeList('离线', data.settings), []);
   globalThis.setTimeout = fn => timer(fn, 0);

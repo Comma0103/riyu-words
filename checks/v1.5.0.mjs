@@ -63,6 +63,7 @@ assert.equal(shortDeckTitle(n5.title), 'JLPT N5');
 assert.equal(shortDeckTitle('ACG 二次元高频词'), 'ACG');
 
 const today = '2026-12-14';
+
 function record(wordId, stage = 1, slashed = false) {
   return { wordId, stage, slashed, lastDate: '2026-12-12', nextDate: today, wrongCount: 0 };
 }

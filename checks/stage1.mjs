@@ -3,9 +3,11 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exportJson, loadSave, parseImportJson, saveSave } from '../src/store.js';
+import { lineLimit, MAX_LINE_WIDTH } from './lib/limits.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const files = [];
+
 function visit(folder) {
   for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
     if (entry.name === '.git') continue;
@@ -15,6 +17,7 @@ function visit(folder) {
     else files.push(path);
   }
 }
+
 visit('');
 const required = [
   'package.json', 'README.md', 'index.html', 'style.css', 'src/store.js', 'src/audio.js',
@@ -30,9 +33,9 @@ console.log('依赖：0 个依赖字段，无 node_modules');
 const scripts = files.filter(path => /\.(html|css|m?js|py)$/.test(path));
 const lengths = scripts.map(path => {
   const lines = read(path).trimEnd().split(/\r?\n/);
-  const limit = path === 'style.css' ? 1200 : 550;
+  const limit = lineLimit(path);
   assert.ok(lines.length <= limit, path + ' 超过 ' + limit + ' 行');
-  assert.ok(lines.every(line => [...line].length <= 120), path + ' 行过长');
+  assert.ok(lines.every(line => [...line].length <= MAX_LINE_WIDTH), path + ' 行过长');
   return lines.length;
 });
 console.log('代码：' + scripts.length + ' 个文件，最长 ' + Math.max(...lengths) + ' 行');
@@ -68,6 +71,7 @@ const storage = {
 };
 const key = 'jp_study_save_v1';
 const data = loadSave(storage);
+
 assert.deepEqual(data.settings, {
   currentDeckId: 'biaori-1',
   currentLesson: 0,
@@ -85,8 +89,10 @@ assert.deepEqual(data.settings, {
 assert.deepEqual(data.records, {});
 assert.deepEqual(data.studyDays, []);
 assert.equal(data.version, 1);
+
 storage.setItem(key, '{"settings":{"dailyNewLimit":3}}');
 assert.deepEqual(loadSave(storage).settings, { ...data.settings, dailyNewLimit: 3 });
+
 data.settings.speechRate = 0.75;
 data.studyDays.push('2026-11-30');
 data.updatedAt = '2000-01-01T00:00:00Z';
@@ -94,6 +100,7 @@ saveSave(data, storage);
 assert.notEqual(data.updatedAt, '2000-01-01T00:00:00Z');
 assert.deepEqual(JSON.parse(storage.getItem(key)), data);
 assert.deepEqual(loadSave(storage), data);
+
 assert.equal(exportJson(data), JSON.stringify(data, null, 2));
 assert.deepEqual(parseImportJson(exportJson(data)), data);
 for (const invalid of ['{', 'null', '{}', JSON.stringify({ ...data, records: [] })]) {

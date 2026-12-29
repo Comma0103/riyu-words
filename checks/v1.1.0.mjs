@@ -9,6 +9,7 @@ import { localDate, shiftDate } from '../src/scheduler.js';
 import { createSession } from '../src/session.js';
 import { loadSave, saveSave, writeSave } from '../src/store.js';
 import { mergeSave, syncWithGist } from '../src/sync.js';
+import { lineLimit, MAX_LINE_WIDTH } from './lib/limits.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
@@ -18,8 +19,8 @@ assert.ok(!files.includes('node_modules'));
 assert.deepEqual(json('package.json'), { private: true, type: 'module' });
 const sizes = files.filter(path => /\.(html|css|m?js|py)$/.test(path)).map(path => {
   const lines = read(path).trimEnd().split(/\r?\n/);
-  const limit = path === 'style.css' ? 1200 : 550;
-  assert.ok(lines.length <= limit && lines.every(line => [...line].length <= 120), path);
+  const limit = lineLimit(path);
+  assert.ok(lines.length <= limit && lines.every(line => [...line].length <= MAX_LINE_WIDTH), path);
   return lines.length;
 });
 console.log(`${sizes.length} 个代码文件，最长 ${Math.max(...sizes)} 行，行宽与零依赖通过`);

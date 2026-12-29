@@ -1,11 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
+import { readdirSync, readFileSync } from 'node:fs';
 import { connectAutoSync } from '../src/autoSync.js';
 import { createEquivalents } from '../src/equivalents.js';
 import { cloudSettings, hasProgress, mergeSave } from '../src/gistMerge.js';
@@ -16,12 +10,15 @@ import { shiftDate } from '../src/scheduler.js';
 import { createSession, dailyTotals, resumeSession } from '../src/session.js';
 import { loadSave, saveKey, saveSave, writeSave } from '../src/store.js';
 import { findBackupGist, listCloudRecovery, pullCloudVersion, pushGist, syncWithGist } from '../src/sync.js';
+import { launchChrome } from './lib/chrome.mjs';
+import { MAX_CSS_LINES, MAX_FILE_LINES, MAX_LINE_WIDTH } from './lib/limits.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = file => readFileSync(new URL(file, root), 'utf8');
 const files = readdirSync(root, { recursive: true }).filter(file => !file.startsWith('.git/'));
 assert.ok(!files.includes('node_modules'));
 assert.deepEqual(JSON.parse(read('package.json')), { private: true, type: 'module' });
+
 let lines = 0;
 let width = 0;
 for (const file of files.filter(path => /\.(html|css|m?js|py)$/.test(path))) {
@@ -29,10 +26,13 @@ for (const file of files.filter(path => /\.(html|css|m?js|py)$/.test(path))) {
   if (file === 'style.css') continue;
   lines = Math.max(lines, code.length);
   width = Math.max(width, ...code.map(line => [...line].length));
-  assert.ok(lines <= 550 && width <= 120, file);
+  assert.ok(lines <= MAX_FILE_LINES && width <= MAX_LINE_WIDTH, file);
 }
+
 const css = read('style.css').trimEnd().split(/\r?\n/);
-assert.ok(css.length <= 1200 && css.every(line => [...line].length <= 120 && !/;.*;/.test(line)));
+assert.ok(css.length <= MAX_CSS_LINES &&
+  css.every(line => [...line].length <= MAX_LINE_WIDTH && !/;.*;/.test(line)));
+
 for (const file of ['src/gistMerge.js', 'src/session.js']) {
   assert.doesNotMatch(read(file), /\b(window|document|localStorage|fetch)\b/);
 }
@@ -336,10 +336,15 @@ function preparePage(data) {
   localStorage.jp_study_save_v1 = JSON.stringify(data);
   localStorage.jp_speech_prefs_v1 = JSON.stringify({ humanWordAudio: false });
   window.saved = () => JSON.parse(localStorage.jp_study_save_v1);
+
   window.dirty = 0;
   window.addEventListener('study-save', () => window.dirty++);
   window.ask = [];
-  window.confirm = message => { ask.push(message); return false; };
+  window.confirm = message => {
+    ask.push(message);
+    return false;
+  };
+
   window.clickText = text => [...document.querySelectorAll('button')].find(b => b.textContent === text).click();
   window.input = (name, value) => {
     const box = document.querySelector('[name="' + name + '"]');
@@ -376,84 +381,17 @@ function preparePage(data) {
   };
 }
 
-const chrome = process.env.CHROME_PATH || [
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/usr/bin/google-chrome', '/usr/bin/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-].find(path => existsSync(path));
-assert.ok(chrome, '请用 CHROME_PATH 指定 Chrome 的位置。');
-const profile = mkdtempSync(join(tmpdir(), 'riyu-check-'));
-const server = createServer((req, res) => {
-  const path = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html';
-  const types = { js: 'text/javascript', css: 'text/css', html: 'text/html', json: 'application/json' };
-  const mime = types[path.split('.').at(-1)] || 'application/octet-stream';
-  if (!files.includes(path) || path.endsWith('.local.json')) return res.writeHead(404).end();
-  res.setHeader('Content-Type', mime);
-  res.end(readFileSync(new URL(path, root)));
-});
-server.listen(0, '127.0.0.1');
-await once(server, 'listening');
-const browser = spawn(chrome, [
-  '--headless', '--mute-audio', '--no-first-run', '--disable-background-networking',
-  '--user-data-dir=' + profile, '--remote-debugging-pipe', 'about:blank'
-], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
-const ended = once(browser, 'exit');
-let serial = 0;
-let buffer = '';
-const errors = [];
-const jobs = new Map();
-browser.stdio[4].setEncoding('utf8').on('data', chunk => {
-  const messages = (buffer + chunk).split('\0');
-  buffer = messages.pop();
-  for (const text of messages) {
-    const { id, method, params, result, error } = JSON.parse(text);
-    if (method === 'Runtime.exceptionThrown') errors.push(params.exceptionDetails.text);
-    if (method === 'Runtime.consoleAPICalled' && params.type === 'error') errors.push(params.args);
-    if (method === 'Log.entryAdded' && params.entry.level === 'error') errors.push(params.entry.text);
-    jobs.get(id)?.(result, error);
-    jobs.delete(id);
-  }
-});
-
-function send(method, params = {}, sessionId) {
-  const id = ++serial;
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(method)), 10000);
-    jobs.set(id, (result, error) => {
-      clearTimeout(timer);
-      if (error) reject(new Error(error.message));
-      else resolve(result);
-    });
-    browser.stdio[3].write(JSON.stringify({ method, params, sessionId, id }) + '\0');
-  });
-}
+const { openTab, close, errors } = await launchChrome({ root, files });
 
 async function checkPage(width) {
-  const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
-  const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
-  const command = (method, params) => send(method, params, sessionId);
-
-  async function run(expression) {
-    const result = await command('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
-    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception.description);
-    return result.result.value;
-  }
-
-  async function wait(condition) {
-    for (let i = 0; i < 200; i++) {
-      if (await run(condition)) return;
-      await delay(30);
-    }
-    assert.fail(condition + ' ' + await run('document.body.innerText.slice(0, 200)'));
-  }
-
-  for (const name of ['Runtime', 'Log', 'Page']) await command(name + '.enable');
-  await command('Emulation.setDeviceMetricsOverride', { width, height: 850, deviceScaleFactor: 1, mobile: false });
   const settings = { ...empty.settings, gistId: 'abc', enableAnimeMedia: false, enableSound: false };
   const fixture = JSON.stringify({ ...empty, settings, session: null });
-  await command('Page.addScriptToEvaluateOnNewDocument', { source: '(' + preparePage + ')(' + fixture + ')' });
-  await command('Page.navigate', { url: 'http://127.0.0.1:' + server.address().port + '/' });
+  const initScript = '(' + preparePage + ')(' + fixture + ')';
+  const { run, wait, closeTab } = await openTab({ width, initScript });
+
   await wait("document.body?.innerText.includes('正在同步云端进度')");
   assert.equal(await run('saved().session'), null);
+
   if (width === 375) {
     await wait("document.querySelector('.study') !== null");
     const elapsed = await run('performance.now()');
@@ -461,6 +399,7 @@ async function checkPage(width) {
     console.log('首轮同步未返回，Chrome 在', Math.round(elapsed), 'ms 时已显示学习页');
   }
   await run('release()');
+
   await wait("document.querySelector('#cloud-status').textContent === '已同步' && saved().session");
   await run("document.querySelector('[data-page=settings]').click()");
   await wait("document.querySelector('[name=gistToken]') !== null");
@@ -468,6 +407,7 @@ async function checkPage(width) {
   await run("document.querySelectorAll('details').forEach(d => { d.open = true; })");
   await wait("document.querySelector('details input').value.length > 0");
   assert.deepEqual(await run('requests'), ['GET']);
+
   await run("clickText('上传到云端')");
   assert.deepEqual(await run('ask'), ['当前设备还没有学习记录，上传会覆盖云端备份。确认继续吗？']);
   assert.deepEqual(await run('requests'), ['GET']);
@@ -476,21 +416,30 @@ async function checkPage(width) {
   assert.deepEqual(await run('requests'), ['GET', 'GET', 'GET']);
   await run("clickText('查看摘要')");
   await wait("document.body.innerText.includes('恢复到此版本')");
+
   const rows = await run("document.querySelectorAll('.recovery-row').length");
   assert.equal(rows, width === 375 ? 16 : 15);
   if (width === 375) assert.ok(await run("document.body.innerText.includes('云端合并前')"));
   assert.ok(await run("document.body.innerText.includes('15新/60复')"));
+
   assert.equal(await run('innerWidth'), width);
-  const overflow = await run('document.documentElement.scrollWidth - innerWidth');
-  assert.equal(overflow, 0);
+  assert.ok(await run('document.documentElement.scrollWidth <= innerWidth'));
 
   const before = await run('saved().updatedAt');
-  await run("var device = document.querySelector('details input'); device.value = '书房'; device.onchange()");
+  await run(`
+    var device = document.querySelector('details input');
+    device.value = '书房';
+    device.onchange()
+  `);
   assert.equal(await run("JSON.parse(localStorage.jp_device_meta_v1).name"), '书房');
-  await run("input('gistToken', ''); input('gistId', 'xyz')");
+  await run(`
+    input('gistToken', '');
+    input('gistId', 'xyz')
+  `);
   assert.equal(await run('saved().updatedAt'), before);
   assert.equal(await run('dirty'), 0);
   assert.ok(await run('saved().session'));
+
   await run("input('dailyNewLimit', 30)");
   assert.equal(await run('saved().session'), null);
   await run("document.querySelector('[data-page=study]').click()");
@@ -499,6 +448,7 @@ async function checkPage(width) {
   await wait("document.querySelector('[name=dailyReviewCap]') !== null");
   await run("input('dailyReviewCap', 70)");
   assert.equal(await run('saved().session'), null);
+
   await run(`(async () => {
     const file = document.querySelector('input[type=file]');
     const data = saved();
@@ -510,22 +460,23 @@ async function checkPage(width) {
   })()`);
   await wait("document.body.textContent.includes('导入备份前')");
   assert.equal(await run("saved().settings.dailyNewLimit"), 8);
-  await run("window.confirm = () => true; clickText('恢复此版本')");
+
+  await run(`
+    window.confirm = () => true;
+    clickText('恢复此版本')
+  `);
   await wait("document.body.textContent.includes('已恢复到本机。')");
   assert.equal(await run("saved().settings.dailyNewLimit"), 30);
   assert.equal(await run("JSON.parse(localStorage.jp_recovery_points_v1)[0].reason"), '回滚前');
   assert.deepEqual(await run('requests'), ['GET', 'GET', 'GET', 'GET']);
   assert.deepEqual(errors, []);
-  console.log('Chrome', width, 'px，展开同步和回滚，5 台设备、10 份历史，横向溢出', overflow, 'px，控制台错误', errors.length);
-  await send('Target.closeTarget', { targetId });
+  console.log('Chrome', width, 'px，展开同步和回滚，5 台设备、10 份历史，无横向溢出，控制台错误', errors.length);
+  await closeTab();
 }
 
 try {
   for (const width of [1152, 375]) await checkPage(width);
 } finally {
-  browser.kill();
-  await ended;
-  server.close();
-  rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+  await close();
 }
 console.log('v1.7.2 自检全部通过');

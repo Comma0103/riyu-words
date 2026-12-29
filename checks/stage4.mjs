@@ -5,11 +5,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { conjugateVerb } from '../src/conjugator.js';
+import { lineLimit, MAX_LINE_WIDTH } from './lib/limits.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = name => readFileSync(join(root, name), 'utf8');
 const json = name => JSON.parse(read(name));
 const lengths = [];
+
 function visit(dir) {
   for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
     if (entry.name === '.git') continue;
@@ -18,13 +20,14 @@ function visit(dir) {
     if (entry.isDirectory()) visit(path);
     else if (/\.(?:html|css|m?js|py)$/.test(path)) {
       const lines = read(path).trimEnd().split(/\r?\n/);
-      const limit = path === 'style.css' ? 1200 : 550;
+      const limit = lineLimit(path);
       assert.ok(lines.length <= limit, path + ' 超过 ' + limit + ' 行');
-      assert.ok(lines.every(line => [...line].length <= 120), path + ' 有行超过 120 字符');
+      assert.ok(lines.every(line => [...line].length <= MAX_LINE_WIDTH), path + ' 有行超过 ' + MAX_LINE_WIDTH + ' 字符');
       lengths.push(lines.length);
     }
   }
 }
+
 visit('');
 assert.deepEqual(json('package.json'), { private: true, type: 'module' });
 console.log(`代码与脚本 ${lengths.length} 个，最长 ${Math.max(...lengths)} 行，第三方依赖 0 个`);
@@ -57,6 +60,7 @@ const groups = {
     '来る くる 来ます 来て 来た 来ない 来られる 来よう 来れば 来られる 来させる 来させられる 来い'
   ]
 };
+
 let cases = 0;
 for (const [pos, rows] of Object.entries(groups)) {
   for (const row of rows) {
@@ -120,6 +124,7 @@ try {
     build('--convert', input, 'check', output);
     assert.deepEqual(JSON.parse(readFileSync(output)), [word]);
   }
+
   const input = join(temp, 'bad.json');
   for (const patch of [{ pairWordId: 'missing' }, { meaningCn: ' ' },
     { examples: [{ ...word.examples[0], grammarIds: ['missing'] }] }]) {
@@ -128,6 +133,7 @@ try {
     assert.deepEqual(JSON.parse(readFileSync(output)), [word], '失败时覆盖了原文件');
   }
   console.log('本地 JSON、CSV、TSV 均可转换，缺释义、坏配对和未知语法标签均被拒绝');
+
   cpSync(join(root, 'data'), join(temp, 'data'), { recursive: true });
   mkdirSync(join(temp, 'scripts'));
   const script = join(temp, 'scripts/build-decks.mjs');
@@ -136,6 +142,7 @@ try {
   const outdated = JSON.parse(manifestBefore);
   outdated[0].wordCount = 0;
   writeFileSync(manifestPath, JSON.stringify(outdated));
+
   const localBuild = (...args) => execFileSync(process.execPath, [script, ...args], { stdio: 'pipe' });
   assert.throws(() => localBuild('--check'));
   localBuild();

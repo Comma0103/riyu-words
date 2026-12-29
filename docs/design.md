@@ -282,5 +282,6 @@ src/
     drill.js             # 刷题子标签、综合刷题与按需加载集合专练
     grammar.js           # 微语法页、动词活用表与反查结果高亮
 checks/                  # 阶段与版本自检脚本（stage1.mjs ~ stage7.mjs, v1.1.0.mjs ...）
+  lib/                   # 自检共用的行数与行宽上限（limits.mjs）和 Chrome 测试工具（chrome.mjs）
 scripts/                 # 离线词库转换校验脚本（阶段 4）
 ```

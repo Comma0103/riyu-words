@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sentenceParts } from '../src/furigana.js';
 import { verbGrid } from '../src/pages/grammar.js';
+import { lineLimit, MAX_LINE_WIDTH } from './lib/limits.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = path => readFileSync(join(root, path), 'utf8');
@@ -42,11 +43,11 @@ let styleLines = 0;
 for (const file of files) {
   if (!/\.(html|css|m?js|py)$/.test(file)) continue;
   const lines = read(file).replace(/\r?\n$/, '').split(/\r?\n/);
-  const limit = file === 'style.css' ? 1200 : 550;
+  const limit = lineLimit(file);
   assert.ok(lines.length <= limit, file + ' 超过 ' + limit + ' 行');
   for (const [index, line] of lines.entries()) {
     const width = [...line].length;
-    assert.ok(width <= 120, file + ' 第 ' + (index + 1) + ' 行过长');
+    assert.ok(width <= MAX_LINE_WIDTH, file + ' 第 ' + (index + 1) + ' 行过长');
     widest = Math.max(widest, width);
   }
   if (file === 'style.css') styleLines = lines.length;

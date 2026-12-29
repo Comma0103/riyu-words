@@ -11,10 +11,12 @@ import { connectLocalSave } from '../src/localClient.js';
 import { loadSave, parseImportJson, saveKey, saveSave } from '../src/store.js';
 import { createSession, startGroup } from '../src/session.js';
 import { getActiveQuestions } from '../src/questions/index.js';
+import { lineLimit, MAX_LINE_WIDTH } from './lib/limits.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = file => readFileSync(join(root, file), 'utf8');
 const lengths = [];
+
 function inspect(folder) {
   for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
     if (entry.name === '.git') continue;
@@ -23,12 +25,13 @@ function inspect(folder) {
     if (entry.isDirectory()) inspect(file);
     else if (/\.(html|css|m?js|py)$/.test(file)) {
       const code = read(file).trimEnd().split(/\r?\n/);
-      const limit = file === 'style.css' ? 1200 : 550;
-      assert.ok(code.length <= limit && code.every(line => [...line].length <= 120), file);
+      const limit = lineLimit(file);
+      assert.ok(code.length <= limit && code.every(line => [...line].length <= MAX_LINE_WIDTH), file);
       lengths.push(code.length);
     }
   }
 }
+
 inspect('');
 assert.deepEqual(JSON.parse(read('package.json')), { private: true, type: 'module' });
 if (process.platform !== 'win32') assert.equal(statSync(join(root, '启动日雨单词.command')).mode & 0o777, 0o755);
@@ -101,27 +104,39 @@ try {
     delivered = request(path, { method: 'POST', body });
     return true;
   } });
+
   let pushed;
   globalThis.fetch = (path, options) => {
     const response = request(path, options);
     if (path === '/api/local-save' && options?.method === 'POST') pushed = response;
     return response;
   };
+
   memory.clear();
   await connectLocalSave(saveKey, parseImportJson);
   assert.deepEqual(loadSave(), disk);
+
   const latest = loadSave();
   latest.session = createSession(deck, latest, '2026-01-02', () => manifest[0].id);
   startGroup(latest.session, deck, w => getActiveQuestions(w, latest.settings));
-  for (const w of deck.slice(0, 500)) latest.records[w.id] = { wordId: w.id, stage: 1, slashed: false,
-    lastDate: '2026-01-01', nextDate: '2026-01-02', wrongCount: 0, lastStudyKind: 'new' };
+  for (const w of deck.slice(0, 500)) latest.records[w.id] = {
+    wordId: w.id,
+    stage: 1,
+    slashed: false,
+    lastDate: '2026-01-01',
+    nextDate: '2026-01-02',
+    wrongCount: 0,
+    lastStudyKind: 'new'
+  };
   saveSave(latest);
   assert.equal((await pushed).status, 204);
   assert.deepEqual(await getSave(), latest);
+
   await post('local-save', JSON.stringify(disk));
   assert.deepEqual(await getSave(), latest);
   assert.equal((await post('bye?tab=bad', '{')).status, 400);
   assert.deepEqual(await getSave(), latest);
+
   await post('heartbeat?tab=a');
   window.dispatchEvent(new Event('pagehide'));
   assert.equal((await delivered).status, 204);

@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { deckStats } from '../src/dictionary.js';
 import { renderDecksPage } from '../src/pages/decks.js';
 import { loadSave, writeSave } from '../src/store.js';
+import { lineLimit, MAX_LINE_WIDTH } from './lib/limits.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
@@ -10,8 +11,8 @@ const files = readdirSync(root, { recursive: true }).filter(path => !path.starts
 assert.ok(!files.includes('node_modules'));
 const sizes = files.filter(path => /\.(html|css|m?js|py)$/.test(path)).map(path => {
   const lines = read(path).trimEnd().split(/\r?\n/);
-  const limit = path === 'style.css' ? 1200 : 550;
-  assert.ok(lines.length <= limit && lines.every(line => [...line].length <= 120), path);
+  const limit = lineLimit(path);
+  assert.ok(lines.length <= limit && lines.every(line => [...line].length <= MAX_LINE_WIDTH), path);
   return lines.length;
 });
 console.log(`${sizes.length} 个代码文件，最长 ${Math.max(...sizes)} 行，行宽与零依赖通过`);
@@ -23,8 +24,15 @@ const first = decks[0];
 const words = JSON.parse(read(first.file));
 const records = {};
 for (const w of words.slice(0, 15)) {
-  records[w.id] = { wordId: w.id, stage: 1, slashed: false, lastDate: '2026-12-01',
-    nextDate: '2026-12-02', wrongCount: 0, lastStudyKind: 'new' };
+  records[w.id] = {
+    wordId: w.id,
+    stage: 1,
+    slashed: false,
+    lastDate: '2026-12-01',
+    nextDate: '2026-12-02',
+    wrongCount: 0,
+    lastStudyKind: 'new'
+  };
 }
 assert.deepEqual(deckStats(first, records, deckOf), { mastered: 0, learned: 15, total: first.wordCount });
 records[words[0].id].slashed = true;
@@ -41,38 +49,47 @@ class NodeStub {
     this.attrs = {};
     this.textContent = '';
   }
+
   append(...items) {
     for (const item of items) {
       this.children.push(typeof item === 'string' ? { tag: '#text', textContent: item } : item);
     }
   }
+
   replaceChildren(...items) {
     this.children = [];
     this.append(...items);
   }
+
   setAttribute(k, v) { this.attrs[k] = String(v); }
+
   add(opt) { this.append(opt); }
+
   createTHead() {
     const head = new NodeStub('thead');
     this.append(head);
     return head;
   }
+
   createTBody() {
     const body = new NodeStub('tbody');
     this.append(body);
     return body;
   }
+
   insertRow() {
     const row = new NodeStub('tr');
     this.append(row);
     return row;
   }
+
   insertCell() {
     const cell = new NodeStub('td');
     this.append(cell);
     return cell;
   }
 }
+
 const textOf = n => n.textContent + (n.children || []).map(textOf).join('');
 const findAll = (n, tag) => [
   ...(n.tag === tag ? [n] : []),

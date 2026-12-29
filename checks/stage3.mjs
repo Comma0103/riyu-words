@@ -5,11 +5,13 @@ import { fileURLToPath } from 'node:url';
 import { applyReviewResult, buildDailyPlan, shiftDate, streak } from '../src/scheduler.js';
 import { buildReminderIcs, pullGist, pushGist } from '../src/sync.js';
 import { loadSave } from '../src/store.js';
+import { lineLimit, MAX_LINE_WIDTH } from './lib/limits.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = file => readFileSync(join(root, file), 'utf8');
 let codeCount = 0;
 let longest = 0;
+
 function inspect(folder) {
   for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
     if (entry.name === '.git') continue;
@@ -18,14 +20,15 @@ function inspect(folder) {
     if (entry.isDirectory()) inspect(file);
     else if (/\.(m?js|css|html|py)$/.test(file)) {
       const lines = read(file).trimEnd().split(/\r?\n/);
-      const limit = file === 'style.css' ? 1200 : 550;
+      const limit = lineLimit(file);
       assert.ok(lines.length <= limit, file + ' 超过 ' + limit + ' 行');
-      assert.ok(lines.every(line => [...line].length <= 120), file + ' 行过长');
+      assert.ok(lines.every(line => [...line].length <= MAX_LINE_WIDTH), file + ' 行过长');
       longest = Math.max(longest, lines.length);
       codeCount++;
     }
   }
 }
+
 inspect('');
 assert.deepEqual(JSON.parse(read('package.json')), { private: true, type: 'module' });
 console.log(`代码 ${codeCount} 个文件，最长 ${longest} 行，第三方依赖 0 个`);
@@ -36,13 +39,16 @@ const words = Array.from({ length: 120 }, (_, i) => ({ id: String(i), lesson: 1,
 const today = '2026-12-31';
 const tomorrow = '2027-01-01';
 const records = {};
+
 function plan(day, options = settings) {
   return buildDailyPlan(words, records, options, day);
 }
+
 for (const word of plan(today).fresh) records[word.id] = applyReviewResult(null, word.id, true, today);
 assert.equal(Object.keys(records).length, 10);
 assert.equal(plan(today).fresh.length, 0);
 assert.deepEqual(plan(tomorrow).review, words.slice(0, 10));
+
 let record = null;
 let day = today;
 for (const [i, gap] of [1, 2, 4, 7, 15, 30].entries()) {
@@ -60,14 +66,21 @@ for (const word of words.slice(0, 115)) {
   let stage = i < 90 ? 3 : 1;
   if (i >= 100) stage = 6;
   records[word.id] = {
-    wordId: word.id, stage, slashed: i >= 110, wrongCount: 0,
-    lastDate: today, nextDate: tomorrow, lastStudyKind: 'review'
+    wordId: word.id,
+    stage,
+    slashed: i >= 110,
+    wrongCount: 0,
+    lastDate: today,
+    nextDate: tomorrow,
+    lastStudyKind: 'review'
   };
 }
+
 const daily = plan(tomorrow);
 assert.equal(daily.review.length, 60);
 assert.deepEqual(daily.review.slice(0, 10), words.slice(90, 100));
 assert.equal(new Set(daily.spot).size, 5);
+
 for (const word of daily.review) {
   records[word.id] = applyReviewResult(records[word.id], word.id, true, tomorrow);
 }
@@ -80,11 +93,13 @@ for (const word of daily.spot) {
   assert.equal(failed.nextDate, '2027-01-02');
   assert.deepEqual(applyReviewResult(failed, word.id, true, tomorrow, 'spot'), failed);
 }
+
 assert.equal(plan(tomorrow).review.length, 0);
 assert.equal(plan(tomorrow).spot.length, 0);
 assert.ok(daily.spot.every(w => plan('2027-01-02').review.includes(w)));
 const slashed = { ...record, slashed: true, lastDate: today };
 assert.equal(applyReviewResult(slashed, 'a', false, tomorrow).slashed, false);
+
 const oldSave = { ...records, old: { ...records['0'], lastDate: tomorrow, lastStudyKind: undefined } };
 const crossDeck = [{ id: 'next', deckId: 'acg-core', lesson: 2 }];
 const other = { ...settings, currentDeckId: 'acg-core', dailyNewLimit: 1 };

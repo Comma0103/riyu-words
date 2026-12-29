@@ -58,7 +58,8 @@ function chooseWrong(a, b, newer) {
 function mergeSettings(local, remote, base, preferred) {
   const settings = { ...remote.settings, ...local.settings, ...preferred.settings };
   for (const key of Object.keys(settings)) {
-    if (key === 'gistId' || key === 'gistToken' || !Object.hasOwn(base?.settings || {}, key)) continue;
+    if (key === 'gistId' || key === 'gistToken') continue;
+    if (!Object.hasOwn(base?.settings || {}, key)) continue;
     const original = base.settings[key];
     const localChanged = !sameData(local.settings[key], original);
     const remoteChanged = Object.hasOwn(remote.settings, key) && !sameData(remote.settings[key], original);

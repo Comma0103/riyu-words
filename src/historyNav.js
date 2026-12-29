@@ -5,7 +5,8 @@ export function createHistoryState() {
   let cursor = null;
 
   function goTo(index) {
-    if (index === null || (Number.isInteger(index) && index >= 0 && index < items.length)) cursor = index;
+    const inRange = Number.isInteger(index) && index >= 0 && index < items.length;
+    if (index === null || inRange) cursor = index;
   }
 
   function backList() {

@@ -6,7 +6,13 @@ const similar = [
 ];
 
 const aliases = {
-  shi: ['si'], chi: ['ti'], tsu: ['tu'], fu: ['hu'], ji: ['zi', 'di', 'dzi'], zu: ['du', 'dzu'], wo: ['o']
+  shi: ['si'],
+  chi: ['ti'],
+  tsu: ['tu'],
+  fu: ['hu'],
+  ji: ['zi', 'di', 'dzi'],
+  zu: ['du', 'dzu'],
+  wo: ['o']
 };
 
 export function kanaIndex(kana) {

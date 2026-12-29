@@ -78,6 +78,7 @@ function orderBoard(question, mode, submit) {
       start = { x: event.clientX, y: event.clientY };
       button.setPointerCapture(event.pointerId);
     };
+
     button.onpointermove = event => {
       if (!start) return;
       const dx = event.clientX - start.x;
@@ -85,10 +86,12 @@ function orderBoard(question, mode, submit) {
       if (Math.hypot(dx, dy) > 6) moved = true;
       if (moved) button.style.translate = dx + 'px ' + dy + 'px';
     };
+
     button.onpointercancel = () => {
       start = null;
       button.style.translate = '';
     };
+
     button.onpointerup = event => {
       if (!start) return;
       button.onpointercancel();
@@ -98,9 +101,11 @@ function orderBoard(question, mode, submit) {
     };
     tiles.append(button);
   });
+
   slots.ondragenter = slots.ondragover = event => {
     if (dragging !== undefined) event.preventDefault();
   };
+
   slots.ondrop = event => {
     event.preventDefault();
     if (dragging !== undefined) add(dragging);
@@ -280,10 +285,12 @@ export async function renderDrillPage(page, {
     round?.abort();
     const questions = buildDrillRound(bank, drill, options);
     if (!questions.length) return home();
+
     const before = drill;
     const results = [];
     let liveCard;
     let liveKey;
+
     round = new AbortController();
     historyNav = createHistoryNav({
       signal: AbortSignal.any([signal, round.signal]),
@@ -298,10 +305,12 @@ export async function renderDrillPage(page, {
           liveCard = null;
           return;
         }
+
         if (!liveCard) {
           liveCard = page.firstElementChild;
           liveKey = onKey;
         }
+
         const { question } = item;
         const card = element('article', '', 'card drill-card drill-review');
         const title = `回看第 ${index + 1} / ${total} 题 · 第 ${question.lesson} 课 · ${types[question.type]}`;
@@ -309,6 +318,7 @@ export async function renderDrillPage(page, {
         showPrompt(card, question, false);
         card.append(reveal(item));
         page.replaceChildren(card);
+
         onKey = event => {
           if (event.key !== ' ') return;
           event.preventDefault();
